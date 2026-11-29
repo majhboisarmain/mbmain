@@ -1,5 +1,5 @@
 // Majh Boisar - Service Worker for PWA
-const CACHE_NAME = 'majhboisar-v2';
+const CACHE_NAME = 'majhboisar-v3';
 const OFFLINE_URL = '/';
 
 const PRECACHE_ASSETS = [
@@ -35,6 +35,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // Never intercept API calls or non-GET requests so live data always comes fresh from server
+  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
+    return;
+  }
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)

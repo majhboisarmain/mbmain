@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import { pool } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, bookingId } = body;
 
     // Validate missing fields
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -47,6 +48,14 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    // Only mark booking Paid/Confirmed after cryptographic HMAC verification passes
+    if (bookingId) {
+      await pool.query(
+        'UPDATE "HotelBooking" SET "paymentStatus" = $1, "status" = $2 WHERE "id" = $3',
+        ['Paid', 'Confirmed', String(bookingId)]
+      ).catch(() => {});
     }
 
     return NextResponse.json(

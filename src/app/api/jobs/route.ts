@@ -133,7 +133,9 @@ export async function POST(request: NextRequest) {
             whatsapp: contactPhone || '9022388123',
             image: body.image || '',
             location: location || 'Boisar',
-            verified: false
+            verified: false,
+            isIndexable: false,
+            createdBy: 'JobPostEmployer'
           }
         });
         finalBusinessId = newBiz.id;

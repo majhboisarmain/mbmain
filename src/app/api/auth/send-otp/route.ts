@@ -93,11 +93,19 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    // Spring Edge SMS Credentials & Approved Jio DLT Template
-    const apiKey = process.env.SPRING_EDGE_API_KEY || '15391s51i071ueju468t1598a14p17c1pb2';
+    // Spring Edge SMS Credentials & Approved Jio DLT Template (no hardcoded API secret fallback)
+    const apiKey = process.env.SPRING_EDGE_API_KEY;
     const senderId = process.env.SPRING_EDGE_SENDER_ID || 'MAJHBO';
     const dltTemplateId = process.env.SPRING_EDGE_DLT_TEMPLATE_ID || '1277178644966258377';
     const dltEntityId = process.env.SPRING_EDGE_DLT_ENTITY_ID || '1201178573478115376';
+
+    if (!apiKey) {
+      console.error('[Spring Edge SMS] SPRING_EDGE_API_KEY is not configured');
+      return NextResponse.json(
+        { success: false, error: 'SMS gateway is not configured on the server.' },
+        { status: 500 }
+      );
+    }
     
     // Exact Jio Approved Message: "Your MajhBoisar OTP: {#number#}. Do not share."
     const customTemplate = process.env.SPRING_EDGE_MESSAGE_TEMPLATE;

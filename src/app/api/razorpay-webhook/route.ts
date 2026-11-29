@@ -20,24 +20,31 @@ export async function POST(request: NextRequest) {
 
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
 
-    // Signature verification (if secret configured)
-    if (webhookSecret && signature) {
-      const expectedSignature = crypto
-        .createHmac('sha256', webhookSecret)
-        .update(rawBody)
-        .digest('hex');
+    // Fail-closed signature verification: NEVER process webhooks without a configured secret & signature
+    if (!webhookSecret || !signature) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Missing webhook secret or x-razorpay-signature header.' },
+        { status: 401 }
+      );
+    }
 
-      const isMatch =
-        expectedSignature.length === signature.length &&
-        crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(signature));
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(rawBody)
+      .digest('hex');
 
-      if (!isMatch) {
-        console.warn('⚠️ Razorpay webhook signature verification failed.');
-        return NextResponse.json(
-          { error: 'Invalid webhook signature.' },
-          { status: 400 }
-        );
-      }
+    const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+    const actualBuf = Buffer.from(signature, 'utf8');
+    const isMatch =
+      expectedBuf.length === actualBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, actualBuf);
+
+    if (!isMatch) {
+      console.warn('⚠️ Razorpay webhook signature verification failed.');
+      return NextResponse.json(
+        { error: 'Invalid webhook signature.' },
+        { status: 400 }
+      );
     }
 
     const payload = JSON.parse(rawBody);
@@ -54,18 +61,16 @@ export async function POST(request: NextRequest) {
       const notes = payment.notes || {};
       const contact = payment.contact || notes.phone || '';
 
-      // Determine Subscription Tier
+      // Determine Subscription Tier strictly from verified captured amount (never trust downgraded/spoofed notes.tier)
       let tier = 'Starter';
-      if (amountPaise >= 200000) {
+      if (amountPaise >= 149900) {
         tier = 'Enterprise';
-      } else if (amountPaise >= 30000) {
+      } else if (amountPaise >= 99900) {
+        tier = 'Gold';
+      } else if (amountPaise >= 49900) {
         tier = 'Pro';
-      } else if (amountPaise >= 14000) {
+      } else if (amountPaise >= 14900) {
         tier = 'Starter';
-      }
-
-      if (notes.tier || notes.plan) {
-        tier = notes.tier || notes.plan;
       }
 
       console.log(`💰 Payment of ₹${amountPaise / 100} captured. Target Tier: ${tier}. Phone: ${contact}`);

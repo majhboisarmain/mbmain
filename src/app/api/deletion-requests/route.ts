@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma, pool } from '@/lib/db';
-import { internalServerErrorResponse, badRequestResponse } from '@/lib/authGuard';
+import { internalServerErrorResponse, badRequestResponse, unauthorizedResponse } from '@/lib/authGuard';
+import { isAdminRequest, getVerifiedUserPhone } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,9 +17,20 @@ function parseTypeFromReport(listingType: string): 'vehicle' | 'job' | 'blood_do
 
 export async function GET(request: NextRequest) {
   try {
+    const isAdmin = isAdminRequest(request);
+    const verifiedPhone = getVerifiedUserPhone(request);
     const { searchParams } = new URL(request.url);
     const userPhone = searchParams.get('phone');
     const itemId = searchParams.get('itemId');
+
+    if (!isAdmin) {
+      const requestedPhone = (userPhone || '').replace(/\D/g, '').slice(-10);
+      if (!verifiedPhone || !requestedPhone || verifiedPhone !== requestedPhone) {
+        return NextResponse.json([], {
+          headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' },
+        });
+      }
+    }
 
     const where: any = {
       listingType: {
@@ -144,6 +156,9 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    if (!isAdminRequest(request)) {
+      return unauthorizedResponse('Super Admin authentication required to approve or reject deletions.');
+    }
     const body = await request.json();
     const { id, action } = body;
 

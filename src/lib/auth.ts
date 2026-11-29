@@ -1,8 +1,12 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 
-// 1. Minimum 32-character JWT secret from environment variables
-const JWT_SECRET = process.env.JWT_SECRET || 'm4jH_b01s4R_s3cUr3_jwt_t0k3n_k3y_9820123456789_xYz_m4jH';
+// 1. Minimum 32-character JWT secret from environment variables (fail closed in production)
+const ENV_JWT_SECRET = process.env.JWT_SECRET;
+if (!ENV_JWT_SECRET && process.env.NODE_ENV === 'production') {
+  throw new Error('JWT_SECRET environment variable must be configured.');
+}
+const JWT_SECRET = ENV_JWT_SECRET || 'dev_local_only_jwt_secret_key_change_in_prod_32c';
 const BCRYPT_COST_FACTOR = 12;
 
 // In-memory account lockout tracker (IP / User ID based)
@@ -106,23 +110,53 @@ export const HTTP_ONLY_COOKIE_OPTIONS = {
   maxAge: 7 * 24 * 60 * 60, // 7 days
 };
 
+function readCookieFromRequest(request: any, cookieName: string): string | undefined {
+  if (request?.cookies && typeof request.cookies.get === 'function') {
+    return request.cookies.get(cookieName)?.value;
+  }
+  if (request?.headers) {
+    const cookieHeader = typeof request.headers.get === 'function' ? request.headers.get('cookie') || '' : '';
+    const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${cookieName}=([^;]+)`));
+    if (match) return decodeURIComponent(match[1]);
+  }
+  return undefined;
+}
+
 /**
  * Checks if the incoming request has a valid Admin JWT token in cookies
  */
 export function isAdminRequest(request: any): boolean {
   try {
-    let token: string | undefined;
-    if (request?.cookies && typeof request.cookies.get === 'function') {
-      token = request.cookies.get('majh_admin_token')?.value;
-    } else if (request?.headers) {
-      const cookieHeader = typeof request.headers.get === 'function' ? request.headers.get('cookie') || '' : '';
-      const match = cookieHeader.match(/majh_admin_token=([^;]+)/);
-      if (match) token = match[1];
-    }
+    const token = readCookieFromRequest(request, 'majh_admin_token');
     if (!token) return false;
     const payload = verifyJwtToken<{ role?: string }>(token);
     return payload?.role === 'Admin';
   } catch {
     return false;
+  }
+}
+
+/**
+ * Extracts and verifies the authenticated 10-digit user phone from signed HttpOnly cookie.
+ */
+export function getVerifiedUserPhone(request: any): string | null {
+  try {
+    const userToken = readCookieFromRequest(request, 'majh_user_token');
+    if (userToken) {
+      const payload = verifyJwtToken<{ phone?: string; role?: string }>(userToken);
+      const clean = (payload?.phone || '').replace(/\D/g, '').slice(-10);
+      if (clean.length === 10) return clean;
+    }
+    const adminToken = readCookieFromRequest(request, 'majh_admin_token');
+    if (adminToken) {
+      const adminPayload = verifyJwtToken<{ phone?: string; role?: string }>(adminToken);
+      if (adminPayload?.role === 'Admin') {
+        const clean = (adminPayload.phone || '').replace(/\D/g, '').slice(-10);
+        if (clean.length === 10) return clean;
+      }
+    }
+    return null;
+  } catch {
+    return null;
   }
 }

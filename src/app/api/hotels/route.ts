@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
-import { verifyJwtToken } from '@/lib/auth';
+import { verifyJwtToken, isAdminRequest, getVerifiedUserPhone } from '@/lib/auth';
 import { BOISAR_HOTELS } from '@/lib/hotelsData';
 import { uploadGallery, uploadImage } from '@/lib/cloudinary';
 
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
     let query = 'SELECT * FROM "Hotel"';
     const params: any[] = [];
 
-    if (!all) {
+    if (!all || !isAdminRequest(request)) {
       if (phone) {
         const clean10 = phone.replace(/\D/g, '').slice(-10);
         query += ' WHERE "createdBy" LIKE $1 OR "phone" LIKE $1 OR "whatsapp" LIKE $1';
@@ -329,6 +329,30 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Hotel id, slug, or name required' }, { status: 400 });
     }
 
+    const isAdmin = isAdminRequest(request);
+    if (!isAdmin) {
+      const verifiedPhone = getVerifiedUserPhone(request);
+      if (!verifiedPhone) {
+        return NextResponse.json({ error: 'Unauthorized: Login required to update hotel.' }, { status: 401 });
+      }
+      const numericCheck = typeof id === 'number' || (typeof id === 'string' && /^\d+$/.test(id)) ? Number(id) : null;
+      const existingRes = numericCheck
+        ? await pool.query('SELECT "createdBy", "phone", "whatsapp" FROM "Hotel" WHERE "id" = $1', [numericCheck])
+        : slug
+          ? await pool.query('SELECT "createdBy", "phone", "whatsapp" FROM "Hotel" WHERE "slug" = $1', [slug])
+          : await pool.query('SELECT "createdBy", "phone", "whatsapp" FROM "Hotel" WHERE LOWER("name") = LOWER($1)', [name]);
+
+      const existingRow = existingRes.rows[0];
+      if (existingRow) {
+        const c1 = (existingRow.createdBy || '').replace(/\D/g, '').slice(-10);
+        const c2 = (existingRow.phone || '').replace(/\D/g, '').slice(-10);
+        const c3 = (existingRow.whatsapp || '').replace(/\D/g, '').slice(-10);
+        if (verifiedPhone !== c1 && verifiedPhone !== c2 && verifiedPhone !== c3) {
+          return NextResponse.json({ error: 'Forbidden: Only assigned hotel owner or Admin can edit this property.' }, { status: 403 });
+        }
+      }
+    }
+
     const updates: string[] = [];
     const values: any[] = [];
     let idx = 1;
@@ -449,7 +473,7 @@ export async function PATCH(request: NextRequest) {
       updates.push(`"is12hAvailable" = $${idx++}`);
       values.push(offersHourly);
     }
-    if (createdBy !== undefined) {
+    if (isAdmin && createdBy !== undefined) {
       const cleanOwner = createdBy ? String(createdBy).replace(/\D/g, '').slice(-10) : null;
       updates.push(`"createdBy" = $${idx++}`);
       values.push(cleanOwner);
@@ -462,7 +486,7 @@ export async function PATCH(request: NextRequest) {
       updates.push(`"whatsapp" = $${idx++}`);
       values.push(whatsapp);
     }
-    if (status !== undefined) {
+    if (isAdmin && status !== undefined) {
       updates.push(`"status" = $${idx++}`);
       values.push(status);
     }

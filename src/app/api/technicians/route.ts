@@ -170,11 +170,85 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, verified, featured } = body;
+    const {
+      id,
+      name,
+      category,
+      experience,
+      phone,
+      location,
+      visitingFee,
+      timing,
+      allowCalls,
+      rating,
+      reviewsCount,
+      imageBase64,
+      image,
+      verified,
+      featured
+    } = body;
     if (!id) return badRequestResponse('Technician ID is required');
 
     const updateFields: string[] = [];
     const params: any[] = [];
+
+    if (name !== undefined) {
+      params.push(String(name).trim());
+      updateFields.push(`"name" = $${params.length}`);
+    }
+    if (category !== undefined) {
+      params.push(String(category).trim());
+      updateFields.push(`"category" = $${params.length}`);
+    }
+    if (experience !== undefined) {
+      params.push(String(experience).trim());
+      updateFields.push(`"experience" = $${params.length}`);
+    }
+    if (phone !== undefined) {
+      params.push(String(phone).trim());
+      updateFields.push(`"phone" = $${params.length}`);
+    }
+    if (location !== undefined) {
+      params.push(String(location).trim());
+      updateFields.push(`"location" = $${params.length}`);
+    }
+    if (visitingFee !== undefined) {
+      params.push(String(visitingFee).trim());
+      updateFields.push(`"visitingFee" = $${params.length}`);
+    }
+    if (timing !== undefined) {
+      params.push(String(timing).trim());
+      updateFields.push(`"timing" = $${params.length}`);
+    }
+    if (allowCalls !== undefined) {
+      params.push(Boolean(allowCalls));
+      updateFields.push(`"allowCalls" = $${params.length}`);
+    }
+    if (rating !== undefined && !isNaN(Number(rating))) {
+      params.push(Math.min(5, Math.max(1, Number(rating))));
+      updateFields.push(`"rating" = $${params.length}`);
+    }
+    if (reviewsCount !== undefined && !isNaN(Number(reviewsCount))) {
+      params.push(Math.max(0, parseInt(String(reviewsCount), 10)));
+      updateFields.push(`"reviewsCount" = $${params.length}`);
+    }
+
+    const base64Data = imageBase64 || (typeof image === 'string' && image.startsWith('data:image') ? image : null);
+    if (base64Data) {
+      let imageUrl: string | null = null;
+      try {
+        imageUrl = await uploadImage(base64Data);
+      } catch (uploadErr) {
+        console.warn('Technician image upload warning:', uploadErr);
+      }
+      if (imageUrl) {
+        params.push(imageUrl);
+        updateFields.push(`"image" = $${params.length}`);
+      }
+    } else if (image !== undefined) {
+      params.push(image ? String(image).trim() : null);
+      updateFields.push(`"image" = $${params.length}`);
+    }
 
     if (verified !== undefined) {
       params.push(Boolean(verified));

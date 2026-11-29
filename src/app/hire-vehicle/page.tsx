@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { 
-  Car, Search, MapPin, Phone, MessageSquare, Plus, X, 
+import {
+  Car, Search, MapPin, Phone, MessageSquare, Plus, X,
   CheckCircle, Camera, ShieldCheck, Clock, Users, ArrowRight,
   ChevronRight, Sparkles, Navigation, Fuel, Trash2, AlertTriangle, AlertCircle
 } from 'lucide-react';
@@ -153,8 +153,11 @@ function HireVehicleContent() {
   const fetchDbVehicles = async () => {
     try {
       const uDigits = (loggedInUser?.phone || (typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_user_phone') : '') || '').replace(/\D/g, '').slice(-10);
-      const url = uDigits ? `/api/vehicles?userPhone=${uDigits}` : '/api/vehicles';
-      const res = await fetch(url, { cache: 'no-store' });
+      const url = uDigits ? `/api/vehicles?userPhone=${uDigits}&_t=${Date.now()}` : `/api/vehicles?_t=${Date.now()}`;
+      const res = await fetch(url, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
@@ -187,7 +190,7 @@ function HireVehicleContent() {
           setPendingDeletions(pIds);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   // Scroll to top on mount and load registered vehicles
@@ -196,6 +199,30 @@ function HireVehicleContent() {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       fetchDbVehicles();
       fetchPendingDeletions();
+
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') {
+          fetchDbVehicles();
+          fetchPendingDeletions();
+        }
+      };
+      const onFocus = () => {
+        fetchDbVehicles();
+        fetchPendingDeletions();
+      };
+      const interval = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchDbVehicles();
+        }
+      }, 30000);
+
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('focus', onFocus);
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('focus', onFocus);
+      };
     }
   }, [userPhoneClean]);
 
@@ -281,8 +308,8 @@ function HireVehicleContent() {
   useEffect(() => {
     if (catParam) {
       const cleanParam = catParam.toLowerCase().trim();
-      const matched = VEHICLE_CATEGORIES.find(c => 
-        c.id.toLowerCase() === cleanParam || 
+      const matched = VEHICLE_CATEGORIES.find(c =>
+        c.id.toLowerCase() === cleanParam ||
         c.name.toLowerCase().includes(cleanParam) ||
         cleanParam.includes(c.id.toLowerCase())
       );
@@ -398,7 +425,7 @@ function HireVehicleContent() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
-      
+
       {/* 1. Breadcrumbs Header */}
       <div className="bg-white border-b border-slate-200 py-2.5 px-3 sm:px-6 lg:px-8 shadow-2xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 text-left">
@@ -424,10 +451,10 @@ function HireVehicleContent() {
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 space-y-4">
-        
+
         {/* 2. Top Interactive Category Selection Bar */}
         <div className="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-2xs space-y-1.5 text-left">
-          
+
           {/* VEHICLE CATEGORIES: Horizontal Scroll on Mobile, Grid on Desktop */}
           <div>
             <div className="flex items-center justify-between mb-1.5 px-0.5">
@@ -444,18 +471,16 @@ function HireVehicleContent() {
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.name)}
-                    className={`min-w-[90px] sm:min-w-0 shrink-0 snap-start rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 border transition-all cursor-pointer group active:scale-95 ${
-                      isSelected 
-                        ? 'bg-blue-50 border-blue-600 shadow-sm' 
-                        : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-2xs'
-                    }`}
+                    className={`min-w-[90px] sm:min-w-0 shrink-0 snap-start rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 border transition-all cursor-pointer group active:scale-95 ${isSelected
+                      ? 'bg-blue-50 border-blue-600 shadow-sm'
+                      : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-2xs'
+                      }`}
                   >
                     <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${cat.bg} border ${cat.border} flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform`}>
                       <span>{cat.icon}</span>
                     </div>
-                    <span className={`text-[10.5px] sm:text-[11px] font-black leading-tight line-clamp-1 ${
-                      isSelected ? 'text-blue-900 font-black' : 'text-slate-800 group-hover:text-blue-700'
-                    }`}>
+                    <span className={`text-[10.5px] sm:text-[11px] font-black leading-tight line-clamp-1 ${isSelected ? 'text-blue-900 font-black' : 'text-slate-800 group-hover:text-blue-700'
+                      }`}>
                       {cat.name}
                     </span>
                   </button>
@@ -467,7 +492,7 @@ function HireVehicleContent() {
 
         {/* 4. Vehicle & Driver Listings Grid */}
         <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs space-y-3 text-left">
-          
+
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <div>
               <h2 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
@@ -520,7 +545,7 @@ function HireVehicleContent() {
                         </div>
 
                         {/* Vehicle Photo Container (100% Full Vehicle Visible + Clean Ratio) */}
-                        <div 
+                        <div
                           onClick={() => setPreviewModalImg({ src: v.image, title: `${v.name} · ${v.vehicleModel}`, category: v.category })}
                           className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden cursor-pointer group/img flex items-center justify-center"
                         >
@@ -620,13 +645,12 @@ function HireVehicleContent() {
               {otherVehicles.map((v) => (
                 <div
                   key={v.id}
-                  className={`bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${
-                    v.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200 hover:border-blue-400'
-                  }`}
+                  className={`bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${v.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200 hover:border-blue-400'
+                    }`}
                 >
                   <div>
                     {/* Vehicle Photo Container (100% Full Vehicle Visible + Clean Ratio) */}
-                    <div 
+                    <div
                       onClick={() => setPreviewModalImg({ src: v.image, title: `${v.name} · ${v.vehicleModel}`, category: v.category })}
                       className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden shrink-0 cursor-pointer group/img flex items-center justify-center"
                     >
@@ -773,7 +797,7 @@ function HireVehicleContent() {
       {showAddModal && (
         <div className="fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-md w-full p-3.5 sm:p-5 shadow-2xl relative border border-slate-200 max-h-[88vh] flex flex-col text-left overflow-hidden">
-            
+
             <button
               onClick={() => setShowAddModal(false)}
               className="absolute top-3.5 right-3.5 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer z-10"
@@ -796,7 +820,7 @@ function HireVehicleContent() {
               </div>
             ) : (
               <form onSubmit={handleRegisterSubmit} className="space-y-2 overflow-y-auto pr-1">
-                
+
                 {/* Photo Upload - Compact */}
                 <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
                   {formImage ? (
@@ -968,11 +992,10 @@ function HireVehicleContent() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full font-black text-xs py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-1 ${
-                    isSubmitting
-                      ? 'bg-blue-400 text-white cursor-not-allowed opacity-80'
-                      : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white cursor-pointer'
-                  }`}
+                  className={`w-full font-black text-xs py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-1 ${isSubmitting
+                    ? 'bg-blue-400 text-white cursor-not-allowed opacity-80'
+                    : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white cursor-pointer'
+                    }`}
                 >
                   {isSubmitting ? (
                     <>
@@ -991,11 +1014,11 @@ function HireVehicleContent() {
 
       {/* Full Photo Modal / Lightbox */}
       {previewModalImg && (
-        <div 
+        <div
           onClick={() => setPreviewModalImg(null)}
           className="fixed inset-0 z-[600] flex items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
         >
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
             className="relative max-w-4xl w-full bg-slate-900 border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]"
           >

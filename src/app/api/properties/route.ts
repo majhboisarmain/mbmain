@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { uploadGallery, uploadImage } from '@/lib/cloudinary';
 import { internalServerErrorResponse, badRequestResponse, unauthorizedResponse } from '@/lib/authGuard';
-import { isAdminRequest } from '@/lib/auth';
+import { isAdminRequest, getVerifiedUserPhone } from '@/lib/auth';
 import { deduplicatePropertyList } from '@/lib/propertyUtils';
 
 export async function GET(request: NextRequest) {
@@ -178,16 +178,32 @@ export async function PUT(request: NextRequest) {
     const id = searchParams.get('id');
     if (!id) return badRequestResponse('Property ID is required');
 
+    const propId = parseInt(id, 10);
+    if (isNaN(propId)) return badRequestResponse('Invalid Property ID');
+
+    const isAdmin = isAdminRequest(request);
+    const existingProp = await prisma.propertyListing.findUnique({ where: { id: propId } });
+    if (!existingProp) return NextResponse.json({ error: 'Property not found' }, { status: 404 });
+
+    if (!isAdmin) {
+      const verifiedPhone = getVerifiedUserPhone(request);
+      const ownerDigits = (existingProp.contactPhone || '').replace(/\D/g, '').slice(-10);
+      const waDigits = (existingProp.whatsappPhone || '').replace(/\D/g, '').slice(-10);
+      if (!verifiedPhone || (verifiedPhone !== ownerDigits && verifiedPhone !== waDigits)) {
+        return unauthorizedResponse('Unauthorized: Owner or Admin session required to edit property.');
+      }
+    }
+
     const body = await request.json();
     const updated = await prisma.propertyListing.update({
-      where: { id: parseInt(id) },
+      where: { id: propId },
       data: {
-        ...(body.verified !== undefined && { verified: body.verified }),
-        ...(body.isSold !== undefined && { isSold: body.isSold }),
-        ...(body.isFeatured !== undefined && { isFeatured: body.isFeatured }),
-        ...(body.price !== undefined && { price: body.price }),
-        ...(body.description !== undefined && { description: body.description }),
-        ...(body.mapUrl !== undefined && { mapUrl: body.mapUrl ? body.mapUrl.trim() : null }),
+        ...(isAdmin && body.verified !== undefined && { verified: Boolean(body.verified) }),
+        ...(isAdmin && body.isFeatured !== undefined && { isFeatured: Boolean(body.isFeatured) }),
+        ...(body.isSold !== undefined && { isSold: Boolean(body.isSold) }),
+        ...(body.price !== undefined && { price: String(body.price) }),
+        ...(body.description !== undefined && { description: body.description ? String(body.description) : null }),
+        ...(body.mapUrl !== undefined && { mapUrl: body.mapUrl && /^https?:\/\//i.test(String(body.mapUrl).trim()) ? String(body.mapUrl).trim() : null }),
       }
     });
 

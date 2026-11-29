@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import crypto from 'crypto';
 import { DeviceSession, parseDeviceFromUA } from '@/lib/deviceUtils';
+import { getVerifiedUserPhone, isAdminRequest } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-// GET: Fetch active sessions for a phone number
+// GET: Fetch active sessions for a phone number (requires matching verified session or Admin)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -19,6 +20,11 @@ export async function GET(request: NextRequest) {
     const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10);
     if (!cleanPhone) {
       return NextResponse.json({ error: 'Invalid phone' }, { status: 400 });
+    }
+
+    const verifiedPhone = getVerifiedUserPhone(request);
+    if (!isAdminRequest(request) && verifiedPhone !== cleanPhone) {
+      return NextResponse.json({ error: 'Unauthorized: Valid session required' }, { status: 401 });
     }
 
     const settingKey = `sessions_${cleanPhone}`;
@@ -84,6 +90,10 @@ export async function POST(request: NextRequest) {
     }
 
     const cleanPhone = rawPhone.replace(/\D/g, '').slice(-10);
+    const verifiedPhone = getVerifiedUserPhone(request);
+    if (!isAdminRequest(request) && verifiedPhone !== cleanPhone) {
+      return NextResponse.json({ error: 'Unauthorized: Valid session required' }, { status: 401 });
+    }
     const settingKey = `sessions_${cleanPhone}`;
 
     const setting = await prisma.systemSetting.findUnique({

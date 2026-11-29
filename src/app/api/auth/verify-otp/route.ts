@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import crypto from 'crypto';
 import { parseDeviceFromUA } from '@/lib/deviceUtils';
+import { signJwtToken, HTTP_ONLY_COOKIE_OPTIONS } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -122,13 +123,21 @@ export async function POST(request: NextRequest) {
       create: { key: settingKey, value: JSON.stringify(updatedSessions) }
     }).catch(() => {});
 
-    return NextResponse.json({
+    const userJwt = signJwtToken(
+      { phone: cleanPhone, role: 'User', sessionId },
+      10080 // 7 days
+    );
+
+    const response = NextResponse.json({
       success: true,
       message: 'OTP verified successfully',
       phone: cleanPhone,
       sessionId,
       session: newSession
     });
+
+    response.cookies.set('majh_user_token', userJwt, HTTP_ONLY_COOKIE_OPTIONS);
+    return response;
   } catch (error: any) {
     console.error('Error verifying OTP:', error);
     return NextResponse.json(

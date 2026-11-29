@@ -131,7 +131,16 @@ export async function GET(request: NextRequest) {
     // Real users first, 245 dummy users at the very end ("last m alna sab")
     const allUsers = [...storedUsers, ...filteredDummy];
 
-    return NextResponse.json({ success: true, users: allUsers, count: allUsers.length });
+    return NextResponse.json(
+      { success: true, users: allUsers, count: allUsers.length },
+      {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0',
+        },
+      }
+    );
   } catch (error) {
     console.error('Error fetching registered users:', error);
     return NextResponse.json({ success: false, users: [], error: 'Failed to fetch users' }, { status: 500 });
@@ -148,6 +157,9 @@ export async function POST(request: NextRequest) {
     }
 
     const cleanPhone = phone.replace(/\D/g, '');
+    const isAdmin = isAdminRequest(request);
+    // Prevent privilege escalation / mass assignment on user registration
+    const safeRequestedRole = isAdmin && role ? role : 'Registered User';
     let usersList: RegisteredUserRecord[] = [];
 
     try {
@@ -174,7 +186,7 @@ export async function POST(request: NextRequest) {
         ...usersList[existingIndex],
         name: name || usersList[existingIndex].name || 'Registered Citizen',
         email: email || usersList[existingIndex].email || `${cleanPhone}@majhboisar.in`,
-        role: role || usersList[existingIndex].role || 'Registered User',
+        role: isAdmin ? safeRequestedRole : (usersList[existingIndex].role || 'Registered User'),
         lastLogin: nowIso,
         status: 'Active'
       };
@@ -184,7 +196,7 @@ export async function POST(request: NextRequest) {
         name: name || 'Registered Citizen',
         phone: cleanPhone,
         email: email || `${cleanPhone}@majhboisar.in`,
-        role: role || 'Registered User',
+        role: safeRequestedRole,
         joinedDate: todayDate,
         lastLogin: nowIso,
         status: 'Active'

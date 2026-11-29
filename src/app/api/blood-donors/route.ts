@@ -176,29 +176,64 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, verified } = body;
+    const { id, name, bloodGroup, location, phone, lastDonated, verified } = body;
 
-    if (!id || verified === undefined) {
-      return badRequestResponse('Donor ID and verified status are required.');
+    if (!id) {
+      return badRequestResponse('Donor ID is required.');
     }
 
     const donorId = parseInt(String(id), 10);
-    const verifiedBool = Boolean(verified);
+    const updateData: Record<string, any> = {};
+
+    if (name !== undefined && String(name).trim()) {
+      updateData.name = String(name).trim();
+    }
+    if (bloodGroup !== undefined && String(bloodGroup).trim()) {
+      updateData.bloodGroup = String(bloodGroup).trim().toUpperCase();
+    }
+    if (location !== undefined) {
+      updateData.location = String(location).trim() || 'Boisar (West)';
+    }
+    if (phone !== undefined) {
+      const cleanPhone = String(phone).replace(/\D/g, '');
+      if (cleanPhone.length < 10) {
+        return badRequestResponse('Please provide a valid 10-digit mobile number.');
+      }
+      updateData.phone = cleanPhone;
+    }
+    if (lastDonated !== undefined) {
+      updateData.lastDonated = String(lastDonated).trim() || 'Ready to donate';
+    }
+    if (verified !== undefined) {
+      updateData.verified = Boolean(verified);
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return badRequestResponse('No fields provided to update.');
+    }
+
     let updatedDonor: any = null;
 
     try {
       updatedDonor = await prisma.bloodDonor.update({
         where: { id: donorId },
-        data: { verified: verifiedBool }
+        data: updateData
       });
     } catch (prismaErr) {
       console.warn('Prisma bloodDonor.update failed, falling back to raw pool query:', prismaErr);
+      const setClauses: string[] = [];
+      const params: any[] = [];
+      Object.entries(updateData).forEach(([key, val]) => {
+        params.push(val);
+        setClauses.push(`"${key}" = $${params.length}`);
+      });
+      params.push(donorId);
       const result = await pool.query(
         `UPDATE "BloodDonor" 
-         SET "verified" = $1 
-         WHERE "id" = $2 
+         SET ${setClauses.join(', ')} 
+         WHERE "id" = $${params.length} 
          RETURNING *`,
-        [verifiedBool, donorId]
+        params
       );
       if (result.rowCount === 0) {
         return badRequestResponse('Blood donor not found with provided ID.');

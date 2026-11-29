@@ -10,6 +10,8 @@ import { badRequestResponse, internalServerErrorResponse } from '@/lib/authGuard
 import { expandCategorySearchTerms } from '@/lib/categoryMapping';
 import { formatCategoryTitle, getCategorySearchTerms, getCategoryMatchingVariants } from '@/lib/categories';
 import { generateBusinessSlug } from '@/lib/slugify';
+import { isAdminRequest, getVerifiedUserPhone } from '@/lib/auth';
+import { safeExternalUrl } from '@/lib/urlSafety';
 
 // In-memory cache for fast search queries and listing summaries (3m TTL)
 export const apiBusinessesCache = new LRUCache<string, any[]>({
@@ -42,20 +44,8 @@ export async function GET(request: NextRequest) {
     const summary = searchParams.get('summary') === 'true';
     const premium = searchParams.get('premium') === 'true';
     const minRating = searchParams.get('rating') ? parseFloat(searchParams.get('rating')!) : null;
-    const hasTimestamp = Boolean(searchParams.get('_t'));
-    const isDirectBypass = isAdmin || hasTimestamp || showAll;
-
-    // Fast memory cache check for public visitors
-    const cacheKey = request.url;
-    if (!isDirectBypass && apiBusinessesCache.has(cacheKey)) {
-      const cached = apiBusinessesCache.get(cacheKey);
-      return NextResponse.json(cached, {
-        headers: {
-          'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
-          'X-Cache': 'HIT',
-        },
-      });
-    }
+    // Always serve fresh live database records (avoid stale serverless/CDN cache)
+    const isDirectBypass = true;
 
 
     const userLatStr = searchParams.get('userLat') || searchParams.get('lat');
@@ -240,6 +230,7 @@ export async function GET(request: NextRequest) {
           views: true,
           latitude: true,
           longitude: true,
+          createdBy: true,
         },
         orderBy,
         take: isDirectBypass ? undefined : 100,
@@ -264,7 +255,14 @@ export async function GET(request: NextRequest) {
         take: isDirectBypass ? undefined : 100,
       });
 
-    let result: any[] = businesses.map(b => {
+    // Exclude auto-created job-only employer shells so job posts don't appear in Shop/Business directories
+    const filteredDirectoryBusinesses = businesses.filter((b: any) => {
+      if (b.createdBy === 'JobPostEmployer') return false;
+      if (b.category === 'Jobs & Placement' && (b.description || '').includes(' - Hiring for ')) return false;
+      return true;
+    });
+
+    let result: any[] = filteredDirectoryBusinesses.map(b => {
       const parts = (b.image || '').split('||gallery_sep||');
       let cover = parts[0] || '';
       if (!cover || cover.includes('unsplash.com')) {
@@ -423,18 +421,13 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const cacheControlHeader = isDirectBypass 
-      ? 'no-store, no-cache, must-revalidate, proxy-revalidate'
-      : 'public, s-maxage=300, stale-while-revalidate=600';
-
-    if (!isDirectBypass) {
-      apiBusinessesCache.set(cacheKey, result);
-    }
+    const cacheControlHeader = 'no-store, no-cache, must-revalidate, proxy-revalidate';
 
     return NextResponse.json(result, {
       headers: {
         'Cache-Control': cacheControlHeader,
-        'X-Cache': 'MISS',
+        'Pragma': 'no-cache',
+        'Expires': '0',
       },
     });
   } catch (error: any) {
@@ -491,8 +484,11 @@ export async function POST(request: NextRequest) {
 
     const cleanDesc = (description || '').replace(/\[Created by Admin\]\s*/gi, '').trim() || `${name} in Boisar`;
 
+    const isAdminCaller = isAdminRequest(request);
+    const verifiedUserPhone = getVerifiedUserPhone(request);
+
     let finalCategory = category || 'Other';
-    if (body.createdBy !== 'Admin') {
+    if (!isAdminCaller) {
       const protectedLoans = ['home loan', 'personal loan', 'business loan', 'gold loan', 'vehicle loan', 'education loan'];
       const protectedIns = ['health insurance', 'life insurance', 'vehicle insurance', 'home insurance', 'travel insurance', 'shop & commercial insurance'];
       if (protectedLoans.includes((category || '').toLowerCase())) {
@@ -518,10 +514,10 @@ export async function POST(request: NextRequest) {
     const cleanPhone = (phone || whatsapp || '9307294733').toString().trim();
     const cleanWhatsapp = (whatsapp || phone || '9307294733').toString().trim();
     const cleanAddress = (address || location || 'Boisar, Maharashtra').toString().trim();
-    const cleanOwnerPhone = (body.ownerPhone || body.phone || body.whatsapp || body.createdBy || '').toString().replace(/\D/g, '').slice(-10);
+    const cleanOwnerPhone = (verifiedUserPhone || body.ownerPhone || body.phone || body.whatsapp || '').toString().replace(/\D/g, '').slice(-10);
 
-    // Enforce strict 1-Business per Mobile Number rule (except Admin created)
-    if (body.createdBy !== 'Admin') {
+    // Enforce strict 1-Business per Mobile Number rule (except verified Admin session)
+    if (!isAdminCaller) {
       const phoneDigits = cleanPhone.replace(/\D/g, '').slice(-10);
       const whatsappDigits = cleanWhatsapp.replace(/\D/g, '').slice(-10);
       const ownerDigits = cleanOwnerPhone.replace(/\D/g, '').slice(-10);
@@ -529,7 +525,7 @@ export async function POST(request: NextRequest) {
       const checkPhones = Array.from(new Set([phoneDigits, whatsappDigits, ownerDigits].filter(p => p && p.length === 10)));
 
       if (checkPhones.length > 0) {
-        const existingBiz = await prisma.business.findFirst({
+        const candidates = await prisma.business.findMany({
           where: {
             OR: checkPhones.flatMap(p => [
               { phone: { contains: p } },
@@ -537,7 +533,13 @@ export async function POST(request: NextRequest) {
               { createdBy: p }
             ])
           },
-          select: { id: true, name: true, phone: true }
+          select: { id: true, name: true, phone: true, category: true, description: true, createdBy: true }
+        });
+
+        const existingBiz = candidates.find(b => {
+          if (b.createdBy === 'JobPostEmployer') return false;
+          if (b.category === 'Jobs & Placement' && (b.description || '').includes(' - Hiring for ')) return false;
+          return true;
         });
 
         if (existingBiz) {
@@ -550,7 +552,11 @@ export async function POST(request: NextRequest) {
 
     const parsedLat = (body.latitude != null && !isNaN(parseFloat(body.latitude))) ? parseFloat(body.latitude) : null;
     const parsedLng = (body.longitude != null && !isNaN(parseFloat(body.longitude))) ? parseFloat(body.longitude) : null;
-    const subPlan = body.subscription || (body.createdBy === 'Admin' ? 'Admin Created' : 'Free');
+    const subPlan = isAdminCaller ? (body.subscription || 'Admin Created') : 'Free';
+    const isBizVerified = isAdminCaller ? (body.verified !== undefined ? Boolean(body.verified) : true) : false;
+    const isBizIndexable = isAdminCaller ? (body.isIndexable !== undefined ? Boolean(body.isIndexable) : isBizVerified) : false;
+    const isBizPremium = isAdminCaller ? (body.premium !== undefined ? Boolean(body.premium) : subPlan !== 'Free') : false;
+    const initialRating = isAdminCaller && body.rating !== undefined ? parseFloat(body.rating) : 0;
 
     let business: any;
     try {
@@ -567,23 +573,23 @@ export async function POST(request: NextRequest) {
           address: cleanAddress,
           phone: cleanPhone,
           whatsapp: cleanWhatsapp,
-          website: website || null,
+          website: safeExternalUrl(website),
           email: email || null,
-          instagram: instagram || null,
-          facebook: facebook || null,
-          youtube: youtube || null,
-          googleMaps: googleMaps || null,
+          instagram: safeExternalUrl(instagram),
+          facebook: safeExternalUrl(facebook),
+          youtube: safeExternalUrl(youtube),
+          googleMaps: safeExternalUrl(googleMaps),
           image: finalImage,
           location: location || 'Boisar',
           latitude: parsedLat,
           longitude: parsedLng,
           subscription: subPlan,
           hasHomeDelivery: body.hasHomeDelivery === true || body.hasHomeDelivery === 'true',
-          verified: body.verified !== undefined ? Boolean(body.verified) : true,
-          isIndexable: body.isIndexable !== undefined ? Boolean(body.isIndexable) : true,
-          premium: body.premium !== undefined ? body.premium : (subPlan !== 'Free' || body.createdBy === 'Admin'),
-          rating: body.rating !== undefined ? parseFloat(body.rating) : 5.0,
-          createdBy: cleanOwnerPhone || (body.createdBy === 'Admin' ? 'Admin' : null)
+          verified: isBizVerified,
+          isIndexable: isBizIndexable,
+          premium: isBizPremium,
+          rating: initialRating,
+          createdBy: isAdminCaller ? (cleanOwnerPhone || 'Admin') : (cleanOwnerPhone || null)
         }
       });
     } catch (createErr: any) {
@@ -601,22 +607,22 @@ export async function POST(request: NextRequest) {
           address: cleanAddress,
           phone: cleanPhone,
           whatsapp: cleanWhatsapp,
-          website: website || null,
+          website: safeExternalUrl(website),
           email: email || null,
-          instagram: instagram || null,
-          facebook: facebook || null,
-          youtube: youtube || null,
-          googleMaps: googleMaps || null,
+          instagram: safeExternalUrl(instagram),
+          facebook: safeExternalUrl(facebook),
+          youtube: safeExternalUrl(youtube),
+          googleMaps: safeExternalUrl(googleMaps),
           image: finalImage,
           location: location || 'Boisar',
           latitude: parsedLat,
           longitude: parsedLng,
           workingHours: workingHours || '9:00 AM - 9:00 PM',
           subscription: subPlan,
-          verified: body.verified !== undefined ? Boolean(body.verified) : true,
-          isIndexable: body.isIndexable !== undefined ? Boolean(body.isIndexable) : true,
-          premium: body.premium !== undefined ? body.premium : (subPlan !== 'Free' || body.createdBy === 'Admin'),
-          rating: body.rating !== undefined ? parseFloat(body.rating) : 5.0
+          verified: isBizVerified,
+          isIndexable: isBizIndexable,
+          premium: isBizPremium,
+          rating: initialRating
         }
       });
     }

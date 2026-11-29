@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  Search, MapPin, Sparkles, Phone, ArrowRight, MessageSquare, 
+import {
+  Search, MapPin, Sparkles, Phone, ArrowRight, MessageSquare,
   PlusCircle, Plus, CheckCircle, Star, Sparkle, X, Send, Eye, ShieldCheck,
   Building, GraduationCap, Scissors, Stethoscope, Utensils, Wrench,
   ChevronRight, Mic, Heart, Key, HardHat, HeartPulse,
@@ -687,7 +687,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         }
         const legacyPlan = localStorage.getItem(`majh_boisar_property_plan_${ownerPhone}`);
         if (legacyPlan === 'BuilderVIP_4999') return true;
-      } catch (e) {}
+      } catch (e) { }
     }
     return false;
   };
@@ -701,7 +701,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       try {
         const badgesLookup = JSON.parse(localStorage.getItem('majh_boisar_property_vip_badges') || '{}');
         if (badgesLookup[String(profile.id)]) return badgesLookup[String(profile.id)];
-      } catch (e) {}
+      } catch (e) { }
     }
     // 2. Fallback to subscriber plan
     if (isVipBuilder(profile)) return 'VIP Developer';
@@ -713,7 +713,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
     if (!profile) return false;
     // 1. Explicit property flag or verification or assigned VIP badge
     if (profile.hasDirectCall || getPropertyVipBadge(profile)) return true;
-    
+
     // 2. Check property owner's phone against active subscriptions
     const ownerPhone = (profile.contactPhone || profile.phone || '').replace(/\D/g, '');
     if (!ownerPhone) return false;
@@ -734,7 +734,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         // Fallback: check legacy direct plan key
         const legacyPlan = localStorage.getItem(`majh_boisar_property_plan_${ownerPhone}`);
         if (legacyPlan && legacyPlan !== 'Free') return true;
-      } catch (e) {}
+      } catch (e) { }
     }
     return false;
   };
@@ -832,7 +832,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       const updated = [...unlockedList, propIdStr];
       try {
         localStorage.setItem(`majh_boisar_unlocked_props_${userPhoneKey}`, JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       setUserUnlockedPropsState(updated);
 
       const freeCallsRemaining = 2 - updated.length;
@@ -857,12 +857,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       setBuyerCallCredits(newCredits);
       try {
         localStorage.setItem('majh_boisar_buyer_credits', newCredits.toString());
-      } catch (e) {}
+      } catch (e) { }
 
       const updated = [...unlockedList, propIdStr];
       try {
         localStorage.setItem(`majh_boisar_unlocked_props_${userPhoneKey}`, JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       setUserUnlockedPropsState(updated);
 
       if (showToast) {
@@ -898,10 +898,14 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   };
 
   useEffect(() => {
-    const fetchBusinesses = async () => {
+    let active = true;
+    const fetchBusinesses = async (silent = false) => {
       try {
-        const res = await fetch('/api/businesses?summary=true');
-        if (res.ok) {
+        const res = await fetch(`/api/businesses?summary=true&_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' },
+        });
+        if (res.ok && active) {
           const data = await res.json();
           if (Array.isArray(data)) {
             const isFeatured = (b: any) => Boolean(b.premium || (b.subscription && b.subscription !== 'Free'));
@@ -930,12 +934,31 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           }
         }
       } catch (err) {
-        console.error('Error fetching businesses for homepage:', err);
+        if (!silent) console.error('Error fetching businesses for homepage:', err);
       } finally {
-        setLoading(false);
+        if (active && !silent) setLoading(false);
       }
     };
-    fetchBusinesses();
+    fetchBusinesses(false);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchBusinesses(true);
+    };
+    const onFocus = () => fetchBusinesses(true);
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        fetchBusinesses(true);
+      }
+    }, 30000);
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -964,7 +987,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   const [propertySortBy, setPropertySortBy] = useState<'relevance' | 'price_low' | 'price_high' | 'newest'>('relevance');
   const [selectedProfile, setSelectedProfile] = useState<any>(null);
   const [helperFilterRole, setHelperFilterRole] = useState<string>('All');
-  
+
   // Specialist dashboard states
   const [specialistTab, setSpecialistTab] = useState<'overview' | 'dashboard'>('overview');
   const [specialistCheckoutOpen, setSpecialistCheckoutOpen] = useState(false);
@@ -998,7 +1021,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       try {
         const saved = localStorage.getItem('majh_boisar_property_custom_ads');
         if (saved) return JSON.parse(saved);
-      } catch (e) {}
+      } catch (e) { }
     }
     return {};
   });
@@ -1008,7 +1031,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       try {
         const saved = localStorage.getItem('majh_boisar_property_custom_ads');
         if (saved) setPropertyCustomAds(JSON.parse(saved));
-      } catch (e) {}
+      } catch (e) { }
     };
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
@@ -1205,7 +1228,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
     if (typeof window !== 'undefined') {
       try {
         window.close();
-      } catch (e) {}
+      } catch (e) { }
       if (window.history.length > 2) {
         window.history.go(-2);
       } else {
@@ -1238,7 +1261,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   const [adSelectedBusinessId, setAdSelectedBusinessId] = useState<number>(1);
   const [adDisplayPreference, setAdDisplayPreference] = useState<'personal' | 'different' | 'both'>('both');
   const [adTargetCategory, setAdTargetCategory] = useState('All');
-  
+
   // Unlisted / New Business states for homepage sponsored ad booking
   const [adNewBusinessName, setAdNewBusinessName] = useState('');
   const [adNewBusinessCategory, setAdNewBusinessCategory] = useState('Restaurants');
@@ -1268,7 +1291,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         try {
           const parsed = JSON.parse(saved);
           const dummyIds: any[] = [1, 2, 3, 101, 102, 103, 104, 201, 202, 203, 204, 205, 301, 302, 401, 402, 'inf-1', 'hlp-1', 'hlp-2', 'hlp-3', 'hlp-4', 'hlp-5', 'hlp-6', 'cat-1', 'cat-2'];
-          
+
           const cleanState = {
             influencers: (parsed.influencers || []).filter((p: any) => !dummyIds.includes(p.id)),
             properties: deduplicatePropertyList((parsed.properties || []).filter((p: any) => !dummyIds.includes(p.id) && p.name !== 'ee' && p.contactName !== 'ee' && p.name !== 'Owner: ee' && p.title !== 'Owner: ee')),
@@ -1380,7 +1403,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       const updated = isLiked ? prev.filter((id) => id !== propId) : [...prev, propId];
       try {
         localStorage.setItem('majh_boisar_shortlisted_properties', JSON.stringify(updated));
-      } catch (e) {}
+      } catch (e) { }
       showToast(isLiked ? 'Removed from shortlisted properties' : 'Added to shortlisted properties! ❤️', 'success');
       return updated;
     });
@@ -1415,12 +1438,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   // Helper function to update specialist plan subscription
   const updateSpecialistSubscription = (tier: 'Free' | 'Pro' | 'Premium') => {
     if (!selectedProfile || !activeSpecialCategory) return;
-    
+
     const list = (profilesState as any)[activeSpecialCategory] || [];
     const updatedList = list.map((p: any) => {
       if (p.id === selectedProfile.id) {
-        const updatedProfile = { 
-          ...p, 
+        const updatedProfile = {
+          ...p,
           subscription: tier,
           views: tier === 'Free' ? 142 : p.views || 142 + Math.floor(Math.random() * 50),
           clicks: tier === 'Free' ? 37 : p.clicks || 37 + Math.floor(Math.random() * 15)
@@ -1454,12 +1477,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   const [newProfileAvatar, setNewProfileAvatar] = useState('');
   const [newProfilePhotos, setNewProfilePhotos] = useState<string[]>([]);
   const [newProfilePhotoInput, setNewProfilePhotoInput] = useState('');
-  
+
   // NEW STATES
   const [newProfileVideos, setNewProfileVideos] = useState<string[]>([]);
   const [newProfileVideoInput, setNewProfileVideoInput] = useState('');
   const [newProfileListingType, setNewProfileListingType] = useState<'agent' | 'property'>('agent');
-  
+
   // MULTI-SELECT WORK TYPE & DYNAMIC SERVICES WITH CUSTOM RATES
   const [selectedWorkTypes, setSelectedWorkTypes] = useState<string[]>([]);
   const [dynamicServices, setDynamicServices] = useState<{ name: string; price: string }[]>([
@@ -1505,10 +1528,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       const descLower = (b.description || '').toLowerCase();
       const addrLower = (b.address || '').toLowerCase();
 
-      return searchTokens.some(st => 
-        nameLower.includes(st) || 
-        catLower.includes(st) || 
-        descLower.includes(st) || 
+      return searchTokens.some(st =>
+        nameLower.includes(st) ||
+        catLower.includes(st) ||
+        descLower.includes(st) ||
         addrLower.includes(st)
       );
     }).slice(0, 5);
@@ -1532,9 +1555,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       const catLower = (s.category || '').toLowerCase();
       const bioLower = (s.bio || '').toLowerCase();
 
-      return searchTokens.some(st => 
-        nameLower.includes(st) || 
-        catLower.includes(st) || 
+      return searchTokens.some(st =>
+        nameLower.includes(st) ||
+        catLower.includes(st) ||
         bioLower.includes(st)
       );
     }).slice(0, 4);
@@ -1588,8 +1611,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       .filter(s => s.name.trim().length > 0)
       .map(s => s.price.trim() ? `${s.name.trim()} (${s.price.trim().startsWith('₹') ? '' : '₹'}${s.price.trim()})` : s.name.trim());
 
-    const finalServices = validDynamicServices.length > 0 
-      ? validDynamicServices 
+    const finalServices = validDynamicServices.length > 0
+      ? validDynamicServices
       : (newProfileServices ? newProfileServices.split(',').map(s => s.trim()).filter(Boolean) : [finalCategory]);
 
     const finalGallery = newProfilePhotos;
@@ -1773,10 +1796,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         const allAds = [...activeAds, ...localAds, ...customAds];
 
         // 1. Carousel Slides
-        const carouselAds = allAds.filter((ad: any) => 
-          ad.placement === 'Homepage Carousel Slot 1' || 
-          ad.placement === 'Homepage Carousel Slot 2' || 
-          ad.placement === 'Homepage Carousel Slot 3' || 
+        const carouselAds = allAds.filter((ad: any) =>
+          ad.placement === 'Homepage Carousel Slot 1' ||
+          ad.placement === 'Homepage Carousel Slot 2' ||
+          ad.placement === 'Homepage Carousel Slot 3' ||
           ad.placement === 'Carousel Slide' ||
           ad.placement === 'All Placements (Run Everywhere)' ||
           ad.placement === 'Run Everywhere (Auto-Fits All)' ||
@@ -1810,10 +1833,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         }
 
         // 2. Homepage Spotlight Cards
-        const spotlightAds = allAds.filter((ad: any) => 
-          ad.placement === 'Homepage Spotlight Slot 1' || 
-          ad.placement === 'Homepage Spotlight Slot 2' || 
-          ad.placement === 'Homepage Spotlight Slot 3' || 
+        const spotlightAds = allAds.filter((ad: any) =>
+          ad.placement === 'Homepage Spotlight Slot 1' ||
+          ad.placement === 'Homepage Spotlight Slot 2' ||
+          ad.placement === 'Homepage Spotlight Slot 3' ||
           ad.placement === 'Homepage Spotlight' ||
           ad.placement === 'Bottom Card 1 (800x600 px - 4:3)' ||
           ad.placement === 'Bottom Card 2 (800x600 px - 4:3)' ||
@@ -1855,8 +1878,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   // AI Assistant Chat state
   const [chatOpen, setChatOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { 
-      sender: 'ai', 
+    {
+      sender: 'ai',
       text: "Hello! I am your Boisar local AI finder. Tell me what service or shop you are looking for, and I will recommend the best verified spots in town! (e.g. 'I need an urgent plumber for leakage' or 'suggest a family restaurant')"
     }
   ]);
@@ -2100,11 +2123,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
     try {
       const res = await fetch('/api/businesses?query=' + encodeURIComponent(prompt));
       const data = await res.json();
-      
+
       const aiMsg: Message = {
         sender: 'ai',
-        text: data.length > 0 
-          ? `I found ${data.length} listing(s) matching your request. Here are the top verified recommendations:` 
+        text: data.length > 0
+          ? `I found ${data.length} listing(s) matching your request. Here are the top verified recommendations:`
           : "I couldn't find any listings matching those exact descriptions in Boisar. Try searching for general keywords like 'dentist', 'AC repair', or 'plumber'.",
         recommendations: data.slice(0, 3)
       };
@@ -2144,424 +2167,423 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             "linear-gradient(105deg, #7100bd 0%, #a02cdb 52%, #e5b5f7 100%)",
         }}
       >
-      {/* 1. Hero Search Panel */}
-      <div 
-        className="relative border-b border-slate-150 pt-2.5 pb-3 sm:pt-4 sm:pb-5 overflow-visible z-40"
-      >
-        {/* Large watermark MB Logo centered in the background - clear and prominent */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
-          <img loading="lazy" decoding="async" 
-            src="/majh-boisar-mb-logo.png" 
-            alt="Watermark MB" 
-            className="h-24 sm:h-36 md:h-44 w-auto object-contain opacity-[0.25] select-none" 
-          />
-        </div>
-        
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center relative z-40 overflow-visible">
+        {/* 1. Hero Search Panel */}
+        <div
+          className="relative border-b border-slate-150 pt-2.5 pb-3 sm:pt-4 sm:pb-5 overflow-visible z-40"
+        >
+          {/* Large watermark MB Logo centered in the background - clear and prominent */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
+            <img loading="lazy" decoding="async"
+              src="/majh-boisar-mb-logo.png"
+              alt="Watermark MB"
+              className="h-24 sm:h-36 md:h-44 w-auto object-contain opacity-[0.25] select-none"
+            />
+          </div>
 
-          {/* Search Inputs Bar — Clean, Crisp, Professional Rounded Pill */}
-          <div className="w-[94%] sm:w-full max-w-[480px] mx-auto relative z-50">
-            <div className="bg-white border-2 border-slate-200 hover:border-teal-500 focus-within:border-[#008080] focus-within:ring-4 focus-within:ring-teal-500/10 rounded-full px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-md transition-all">
-              <Search className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 shrink-0 stroke-[2.2]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsSearchFocused(true);
-                }}
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
-                onKeyDown={(e) => { 
-                  if (e.key === 'Enter') {
-                    setIsSearchFocused(false);
-                    fetchBusinesses(); 
-                  }
-                }}
-                placeholder="Find everything here in Boisar..."
-                className="bg-transparent border-0 text-xs sm:text-sm focus:outline-none w-full text-slate-800 placeholder:text-slate-400 font-semibold"
-              />
-              {loading && searchQuery && (
-                <div className="w-3.5 h-3.5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin shrink-0" />
-              )}
-              {searchQuery ? (
-                <button onClick={() => setSearchQuery('')} className="p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 shrink-0 cursor-pointer">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <div className="p-1.5 rounded-full bg-teal-50 text-teal-600 shrink-0">
-                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                </div>
-              )}
-            </div>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center relative z-40 overflow-visible">
 
-            {/* Live Instant Search Suggestions Dropdown */}
-            {searchQuery.trim().length > 0 && isSearchFocused && (
-              <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.18)] border border-slate-200/90 z-[100] overflow-hidden text-left animate-in fade-in zoom-in-95 duration-100 max-h-[380px] overflow-y-auto divide-y divide-slate-100">
-                
-                {/* 1. Direct Matching City Portals & Services */}
-                {matchingPortals.length > 0 && (
-                  <div>
-                    <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Quick Services
-                    </div>
-                    <div className="py-0.5">
-                      {matchingPortals.map((portal) => (
-                        <div
-                          key={portal.id}
-                          onClick={() => {
-                            setIsSearchFocused(false);
-                            setSearchQuery('');
-                            if (portal.actionType === 'modal') {
-                              if (portal.id === 'turf') setPortraitTurfOpen(true);
-                              else if (portal.id === 'offers') setPortraitOffersOpen(true);
-                              else if (portal.id === 'marketplace') setPortraitMarketplaceOpen(true);
-                              else if (portal.id === 'blood_emergency') router.push('/search?category=Hospitals');
-                            } else {
-                              router.push(portal.targetUrl);
-                            }
-                          }}
-                          className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="text-base shrink-0 leading-none">{portal.icon}</span>
-                            <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{portal.title}</span>
-                            <span className="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">{portal.badge}</span>
-                          </div>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
-                        </div>
-                      ))}
-                    </div>
+            {/* Search Inputs Bar — Clean, Crisp, Professional Rounded Pill */}
+            <div className="w-[94%] sm:w-full max-w-[480px] mx-auto relative z-50">
+              <div className="bg-white border-2 border-slate-200 hover:border-teal-500 focus-within:border-[#008080] focus-within:ring-4 focus-within:ring-teal-500/10 rounded-full px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.06)] hover:shadow-md transition-all">
+                <Search className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 shrink-0 stroke-[2.2]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsSearchFocused(true);
+                  }}
+                  onFocus={() => setIsSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      setIsSearchFocused(false);
+                      fetchBusinesses();
+                    }
+                  }}
+                  placeholder="Find everything here in Boisar..."
+                  className="bg-transparent border-0 text-xs sm:text-sm focus:outline-none w-full text-slate-800 placeholder:text-slate-400 font-semibold"
+                />
+                {loading && searchQuery && (
+                  <div className="w-3.5 h-3.5 border-2 border-teal-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                )}
+                {searchQuery ? (
+                  <button onClick={() => setSearchQuery('')} className="p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 shrink-0 cursor-pointer">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <div className="p-1.5 rounded-full bg-teal-50 text-teal-600 shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                   </div>
                 )}
+              </div>
 
-                {/* 2. Matching Categories Section */}
-                {matchingCategories.length > 0 && (
-                  <div>
-                    <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Categories
-                    </div>
-                    <div className="py-0.5">
-                      {matchingCategories.map((cat, idx) => (
-                        <div
-                          key={idx}
-                          onClick={() => {
-                            setSelectedCategory(cat);
-                            setSearchQuery('');
-                            setIsSearchFocused(false);
-                            router.push(`/search?category=${encodeURIComponent(cat)}`);
-                          }}
-                          className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-400 group-hover:bg-teal-50 group-hover:text-teal-700 flex items-center justify-center shrink-0 transition-colors">
-                              <Search className="w-3 h-3" />
-                            </div>
-                            <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{cat}</span>
-                          </div>
-                          <span className="text-[10px] text-slate-400 font-medium group-hover:text-teal-600 transition-colors">Category</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              {/* Live Instant Search Suggestions Dropdown */}
+              {searchQuery.trim().length > 0 && isSearchFocused && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.18)] border border-slate-200/90 z-[100] overflow-hidden text-left animate-in fade-in zoom-in-95 duration-100 max-h-[380px] overflow-y-auto divide-y divide-slate-100">
 
-                {/* 3. Matching Business Listings */}
-                {matchingBusinesses.length > 0 && (
-                  <div>
-                    <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Verified Places
-                    </div>
-                    <div className="py-0.5">
-                      {matchingBusinesses.map((biz) => (
-                        <Link
-                          key={biz.id}
-                          href={`/business/${(biz as any).slug || biz.id}`}
-                          prefetch={true}
-                          onClick={() => setIsSearchFocused(false)}
-                          className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <img 
-                              src={biz.image || "/majh-boisar-mb-logo.png"} 
-                              alt={biz.name}
-                              className="w-6 h-6 rounded-md object-cover border border-slate-200 shrink-0" 
-                            />
-                            <div className="min-w-0 flex items-center gap-1.5">
-                              <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{biz.name}</span>
-                              <span className="text-[10px] text-slate-400 truncate">· {biz.category}</span>
-                            </div>
-                          </div>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* 4. Special Profiles (Maids, Influencers, Caterers, Properties) */}
-                {matchingSpecialists.length > 0 && (
-                  <div>
-                    <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Specialists &amp; Profiles
-                    </div>
-                    <div className="py-0.5">
-                      {matchingSpecialists.map((spec) => {
-                        const isSpecSold = Boolean(spec.isSold || spec.status?.toLowerCase().includes('sold') || spec.status?.toLowerCase().includes('rented'));
-                        return (
+                  {/* 1. Direct Matching City Portals & Services */}
+                  {matchingPortals.length > 0 && (
+                    <div>
+                      <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Quick Services
+                      </div>
+                      <div className="py-0.5">
+                        {matchingPortals.map((portal) => (
                           <div
-                            key={spec.id}
+                            key={portal.id}
                             onClick={() => {
-                              if (isSpecSold) {
-                                showToast('🔒 This property is sold / rented out and closed.', 'info');
-                                return;
-                              }
                               setIsSearchFocused(false);
-                              setSelectedProfile(spec);
+                              setSearchQuery('');
+                              if (portal.actionType === 'modal') {
+                                if (portal.id === 'turf') setPortraitTurfOpen(true);
+                                else if (portal.id === 'offers') setPortraitOffersOpen(true);
+                                else if (portal.id === 'marketplace') setPortraitMarketplaceOpen(true);
+                                else if (portal.id === 'blood_emergency') router.push('/search?category=Hospitals');
+                              } else {
+                                router.push(portal.targetUrl);
+                              }
                             }}
-                            className={`px-3.5 py-2 flex items-center justify-between transition-colors group ${
-                              isSpecSold ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'hover:bg-slate-50 cursor-pointer'
-                            }`}
+                            className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 font-bold text-[10px] flex items-center justify-center shrink-0 border border-violet-200/60">
-                                {spec.name.charAt(0)}
+                              <span className="text-base shrink-0 leading-none">{portal.icon}</span>
+                              <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{portal.title}</span>
+                              <span className="text-[9px] font-medium text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">{portal.badge}</span>
+                            </div>
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 2. Matching Categories Section */}
+                  {matchingCategories.length > 0 && (
+                    <div>
+                      <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Categories
+                      </div>
+                      <div className="py-0.5">
+                        {matchingCategories.map((cat, idx) => (
+                          <div
+                            key={idx}
+                            onClick={() => {
+                              setSelectedCategory(cat);
+                              setSearchQuery('');
+                              setIsSearchFocused(false);
+                              router.push(`/search?category=${encodeURIComponent(cat)}`);
+                            }}
+                            className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-5 h-5 rounded-md bg-slate-100 text-slate-400 group-hover:bg-teal-50 group-hover:text-teal-700 flex items-center justify-center shrink-0 transition-colors">
+                                <Search className="w-3 h-3" />
                               </div>
+                              <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{cat}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 font-medium group-hover:text-teal-600 transition-colors">Category</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 3. Matching Business Listings */}
+                  {matchingBusinesses.length > 0 && (
+                    <div>
+                      <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Verified Places
+                      </div>
+                      <div className="py-0.5">
+                        {matchingBusinesses.map((biz) => (
+                          <Link
+                            key={biz.id}
+                            href={`/business/${(biz as any).slug || biz.id}`}
+                            prefetch={true}
+                            onClick={() => setIsSearchFocused(false)}
+                            className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors group"
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <img
+                                src={biz.image || "/majh-boisar-mb-logo.png"}
+                                alt={biz.name}
+                                className="w-6 h-6 rounded-md object-cover border border-slate-200 shrink-0"
+                              />
                               <div className="min-w-0 flex items-center gap-1.5">
-                                <span className="text-xs font-semibold text-slate-800 group-hover:text-violet-700 truncate">{spec.name}</span>
-                                <span className="text-[10px] text-slate-400 truncate">· {spec.category}</span>
+                                <span className="text-xs font-semibold text-slate-800 group-hover:text-teal-700 truncate">{biz.name}</span>
+                                <span className="text-[10px] text-slate-400 truncate">· {biz.category}</span>
                               </div>
                             </div>
-                            <span className="text-[10px] text-slate-400 group-hover:text-violet-600 transition-colors shrink-0 ml-2">
-                              {isSpecSold ? 'Closed' : 'View →'}
-                            </span>
-                          </div>
-                        );
-                      })}
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
+                          </Link>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* No Results Fallback */}
-                {matchingPortals.length === 0 && matchingCategories.length === 0 && matchingBusinesses.length === 0 && matchingSpecialists.length === 0 && (
-                  <div className="py-6 px-4 text-center">
-                    <p className="text-xs font-medium text-slate-600">No quick suggestions for "{searchQuery}"</p>
-                    <p className="text-[10px] text-slate-400 mt-0.5">Press Enter or Search to browse all Boisar results</p>
-                  </div>
-                )}
+                  {/* 4. Special Profiles (Maids, Influencers, Caterers, Properties) */}
+                  {matchingSpecialists.length > 0 && (
+                    <div>
+                      <div className="px-3.5 py-1.5 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Specialists &amp; Profiles
+                      </div>
+                      <div className="py-0.5">
+                        {matchingSpecialists.map((spec) => {
+                          const isSpecSold = Boolean(spec.isSold || spec.status?.toLowerCase().includes('sold') || spec.status?.toLowerCase().includes('rented'));
+                          return (
+                            <div
+                              key={spec.id}
+                              onClick={() => {
+                                if (isSpecSold) {
+                                  showToast('🔒 This property is sold / rented out and closed.', 'info');
+                                  return;
+                                }
+                                setIsSearchFocused(false);
+                                setSelectedProfile(spec);
+                              }}
+                              className={`px-3.5 py-2 flex items-center justify-between transition-colors group ${isSpecSold ? 'opacity-60 cursor-not-allowed bg-slate-50' : 'hover:bg-slate-50 cursor-pointer'
+                                }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 font-bold text-[10px] flex items-center justify-center shrink-0 border border-violet-200/60">
+                                  {spec.name.charAt(0)}
+                                </div>
+                                <div className="min-w-0 flex items-center gap-1.5">
+                                  <span className="text-xs font-semibold text-slate-800 group-hover:text-violet-700 truncate">{spec.name}</span>
+                                  <span className="text-[10px] text-slate-400 truncate">· {spec.category}</span>
+                                </div>
+                              </div>
+                              <span className="text-[10px] text-slate-400 group-hover:text-violet-600 transition-colors shrink-0 ml-2">
+                                {isSpecSold ? 'Closed' : 'View →'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
-                {/* Footer Link: View All Search Results */}
-                <div 
-                  onClick={() => {
-                    setIsSearchFocused(false);
-                    fetchBusinesses();
-                  }}
-                  className="bg-slate-50/90 hover:bg-teal-50 px-3.5 py-2.5 text-center text-xs font-semibold text-teal-700 cursor-pointer transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <span>Search all results for <strong>"{searchQuery}"</strong></span>
-                  <ArrowRight className="w-3.5 h-3.5 text-teal-600" />
+                  {/* No Results Fallback */}
+                  {matchingPortals.length === 0 && matchingCategories.length === 0 && matchingBusinesses.length === 0 && matchingSpecialists.length === 0 && (
+                    <div className="py-6 px-4 text-center">
+                      <p className="text-xs font-medium text-slate-600">No quick suggestions for "{searchQuery}"</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">Press Enter or Search to browse all Boisar results</p>
+                    </div>
+                  )}
+
+                  {/* Footer Link: View All Search Results */}
+                  <div
+                    onClick={() => {
+                      setIsSearchFocused(false);
+                      fetchBusinesses();
+                    }}
+                    className="bg-slate-50/90 hover:bg-teal-50 px-3.5 py-2.5 text-center text-xs font-semibold text-teal-700 cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                  >
+                    <span>Search all results for <strong>"{searchQuery}"</strong></span>
+                    <ArrowRight className="w-3.5 h-3.5 text-teal-600" />
+                  </div>
+
                 </div>
+              )}
+            </div>
 
+          </div>
+        </div>
+
+        {/* 2. Quick Services & Hubs — NoBroker 8 Cards Grid Style */}
+        <div className="w-full border-b border-slate-200/70 py-3 sm:py-4.5">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3.5 items-stretch">
+
+              {/* 1. Properties */}
+              <Link
+                href="/properties"
+                onClick={() => { setActiveSpecialCategory('properties'); setSelectedProfile(null); }}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[26px] sm:min-h-[28px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[10px] min-[360px]:text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition-colors text-center leading-tight truncate">
+                    Properties
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/properties.webp"
+                    alt="Properties"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="eager"
+                  />
+                </div>
+              </Link>
+
+              {/* 2. Find a Job */}
+              <Link
+                href="/jobs"
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-indigo-700 transition-colors text-center leading-tight line-clamp-1">
+                    Jobs
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/jobs.webp"
+                    alt="Jobs"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="eager"
+                  />
+                </div>
+              </Link>
+
+              {/* 3. Home Services */}
+              <div
+                onClick={() => router.push('/services')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-amber-700 transition-colors text-center leading-tight line-clamp-1">
+                    Services
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/servies.webp"
+                    alt="Services"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="eager"
+                  />
+                </div>
               </div>
-            )}
-          </div>
 
-        </div>
-      </div>
+              {/* 4. Hotel Booking */}
+              <div
+                onClick={() => router.push('/hotels')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-yellow-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-yellow-800 transition-colors text-center leading-tight line-clamp-1">
+                    Hotels
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/hotels.webp"
+                    alt="Hotels"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="eager"
+                  />
+                </div>
+              </div>
 
-      {/* 2. Quick Services & Hubs — NoBroker 8 Cards Grid Style */}
-      <div className="w-full border-b border-slate-200/70 py-3 sm:py-4.5">
-        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3.5 items-stretch">
+              {/* 5. Hospitals */}
+              <div
+                onClick={() => router.push('/search?category=Hospitals')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-rose-700 transition-colors text-center leading-tight line-clamp-1">
+                    Hospitals
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/hosptial.webp"
+                    alt="Hospitals"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
 
-          {/* 1. Properties */}
-          <Link
-            href="/properties"
-            onClick={() => { setActiveSpecialCategory('properties'); setSelectedProfile(null); }}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[26px] sm:min-h-[28px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[10px] min-[360px]:text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition-colors text-center leading-tight truncate">
-                Properties
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/properties.webp"
-                alt="Properties"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="eager"
-              />
-            </div>
-          </Link>
+              {/* 6. Travels */}
+              <div
+                onClick={() => router.push('/hire-vehicle')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-sky-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-sky-700 transition-colors text-center leading-tight line-clamp-1">
+                    Travels
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/travels.webp"
+                    alt="Travels"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
 
-          {/* 2. Find a Job */}
-          <Link
-            href="/jobs"
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-indigo-700 transition-colors text-center leading-tight line-clamp-1">
-                Jobs
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/jobs.webp"
-                alt="Jobs"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="eager"
-              />
-            </div>
-          </Link>
+              {/* 7. Resorts */}
+              <div
+                onClick={() => router.push('/resorts')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-teal-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-teal-700 transition-colors text-center leading-tight line-clamp-1">
+                    Resorts
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/resort.webp"
+                    alt="Resorts"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
 
-          {/* 3. Home Services */}
-          <div
-            onClick={() => router.push('/services')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-amber-700 transition-colors text-center leading-tight line-clamp-1">
-                Services
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/servies.webp"
-                alt="Services"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="eager"
-              />
-            </div>
-          </div>
+              {/* 8. Blood Donors */}
+              <div
+                onClick={() => router.push('/blood-donation')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-red-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+              >
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[10px] min-[350px]:text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-[#e50914] transition-colors text-center leading-tight">
+                    Blood Donors
+                  </h3>
+                </div>
+                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                  <img
+                    src="/imagess/home icons/blood donor.webp"
+                    alt="Blood Donors"
+                    width={88}
+                    height={88}
+                    decoding="async"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
 
-          {/* 4. Hotel Booking */}
-          <div
-            onClick={() => router.push('/hotels')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-yellow-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-yellow-800 transition-colors text-center leading-tight line-clamp-1">
-                Hotels
-              </h3>
             </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/hotels.webp"
-                alt="Hotels"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="eager"
-              />
-            </div>
-          </div>
-
-          {/* 5. Hospitals */}
-          <div
-            onClick={() => router.push('/search?category=Hospitals')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-rose-700 transition-colors text-center leading-tight line-clamp-1">
-                Hospitals
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/hosptial.webp"
-                alt="Hospitals"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-          {/* 6. Travels */}
-          <div
-            onClick={() => router.push('/hire-vehicle')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-sky-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-sky-700 transition-colors text-center leading-tight line-clamp-1">
-                Travels
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/travels.webp"
-                alt="Travels"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-          {/* 7. Resorts */}
-          <div
-            onClick={() => router.push('/resorts')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-teal-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-teal-700 transition-colors text-center leading-tight line-clamp-1">
-                Resorts
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/resort.webp"
-                alt="Resorts"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-          {/* 8. Blood Donors */}
-          <div
-            onClick={() => router.push('/blood-donation')}
-            className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-red-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-          >
-            <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-              <h3 className="text-[10px] min-[350px]:text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-[#e50914] transition-colors text-center leading-tight">
-                Blood Donors
-              </h3>
-            </div>
-            <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-              <img
-                src="/imagess/home icons/blood donor.webp"
-                alt="Blood Donors"
-                width={88}
-                height={88}
-                decoding="async"
-                className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
           </div>
         </div>
-      </div>
       </div>
 
       {/* 3. Grid of Category Blocks (MakeMyTrip Style Single Card with 4 Columns on Mobile) */}
@@ -2584,10 +2606,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 <span className="group-hover:underline underline-offset-4 decoration-teal-400">
                   {isCategoriesExpanded ? 'Show Less' : 'View All'}
                 </span>
-                <ChevronDown 
-                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080] group-hover:text-teal-900 transition-transform duration-300 ${
-                    isCategoriesExpanded ? 'rotate-180' : ''
-                  }`} 
+                <ChevronDown
+                  className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#008080] group-hover:text-teal-900 transition-transform duration-300 ${isCategoriesExpanded ? 'rotate-180' : ''
+                    }`}
                 />
               </button>
             </div>
@@ -2596,29 +2617,29 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-y-6 sm:gap-y-7 gap-x-2 sm:gap-x-4">
               {displayedCategories.map((cat) => {
                 return (
-                <Link
-                  key={cat.name}
-                  href={`/category/${getCategorySlug(cat.name)}`}
-                  prefetch={true}
-                  className="group flex flex-col items-center justify-start text-center cursor-pointer active:scale-95 transition-transform"
-                >
-                  {/* Clean 3D Isometric Icon (MMT Style) */}
-                  <div className="relative w-[66px] h-[66px] sm:w-20 sm:h-20 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-[22px] sm:rounded-[26px] border border-slate-200 bg-white shadow-[4px_5px_0_rgba(15,23,42,0.10)] flex items-center justify-center transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[5px_7px_0_rgba(13,148,136,0.14)]">
-                    <div className="flex items-center justify-center scale-110 md:scale-110">
-                      {cat.icon}
+                  <Link
+                    key={cat.name}
+                    href={`/category/${getCategorySlug(cat.name)}`}
+                    prefetch={true}
+                    className="group flex flex-col items-center justify-start text-center cursor-pointer active:scale-95 transition-transform"
+                  >
+                    {/* Clean 3D Isometric Icon (MMT Style) */}
+                    <div className="relative w-[66px] h-[66px] sm:w-20 sm:h-20 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-[22px] sm:rounded-[26px] border border-slate-200 bg-white shadow-[4px_5px_0_rgba(15,23,42,0.10)] flex items-center justify-center transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[5px_7px_0_rgba(13,148,136,0.14)]">
+                      <div className="flex items-center justify-center scale-110 md:scale-110">
+                        {cat.icon}
+                      </div>
+                      {cat.count > 0 && (
+                        <span className="absolute -top-1 -right-1 bg-teal-800 text-white text-[8px] sm:text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-xs pointer-events-none border border-white">
+                          {cat.count}
+                        </span>
+                      )}
                     </div>
-                    {cat.count > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-teal-800 text-white text-[8px] sm:text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-xs pointer-events-none border border-white">
-                        {cat.count}
-                      </span>
-                    )}
-                  </div>
 
-                  {/* Clean Text Label (2 lines max, centered, readable) */}
-                  <p className="mt-2 text-[10.5px] min-[360px]:text-[11px] sm:text-xs font-semibold text-slate-800 text-center leading-[1.25] line-clamp-2 px-0.5 group-hover:text-teal-700 transition-colors">
-                    {cat.name}
-                  </p>
-                </Link>
+                    {/* Clean Text Label (2 lines max, centered, readable) */}
+                    <p className="mt-2 text-[10.5px] min-[360px]:text-[11px] sm:text-xs font-semibold text-slate-800 text-center leading-[1.25] line-clamp-2 px-0.5 group-hover:text-teal-700 transition-colors">
+                      {cat.name}
+                    </p>
+                  </Link>
                 );
               })}
             </div>
@@ -3280,13 +3301,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
       {/* Interactive Special Booking Panel (Slide-over panel / Drawer) */}
       {activeSpecialCategory && (
-        <div className={`fixed inset-0 z-[600] overflow-hidden ${
-          activeSpecialCategory === 'properties' 
-            ? 'p-0 flex flex-col justify-start items-stretch' 
+        <div className={`fixed inset-0 z-[600] overflow-hidden ${activeSpecialCategory === 'properties'
+            ? 'p-0 flex flex-col justify-start items-stretch'
             : 'p-2 sm:p-4 flex items-center justify-center'
-        }`}>
+          }`}>
           {/* Backdrop */}
-          <div 
+          <div
             className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
             onClick={() => {
               setActiveSpecialCategory(null);
@@ -3294,22 +3314,21 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               setPropertyMode(null);
             }}
           />
-          
+
           {/* Panel Container (Full Page Overlay for Portals) */}
-          <div className={`relative bg-slate-50 flex flex-col z-10 transition-all duration-300 overflow-hidden w-full ${
-            activeSpecialCategory === 'properties'
+          <div className={`relative bg-slate-50 flex flex-col z-10 transition-all duration-300 overflow-hidden w-full ${activeSpecialCategory === 'properties'
               ? 'h-full h-[100dvh] max-h-[100dvh] rounded-none'
               : 'h-full max-h-[92vh] sm:max-h-[85vh] max-w-5xl rounded-3xl shadow-2xl border border-slate-200'
-          }`}>
+            }`}>
 
             {/* Full Real Estate Portal Navbar Header — Fully responsive on iPhone & Android */}
             {selectedProfile?.listingType === 'property' ? null : activeSpecialCategory === 'properties' ? (
               <div className="px-2.5 min-[390px]:px-4 sm:px-6 min-h-[58px] sm:h-18 border-b border-slate-200 flex items-center justify-between gap-1.5 sm:gap-4 bg-white text-slate-800 shadow-sm z-30 shrink-0 sticky top-0 pt-[env(safe-area-inset-top,0px)]">
                 {/* Logo & Portal Badge — Beautifully sized so it never pushes other buttons out */}
                 <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
-                  <img 
-                    src="/majh-boisar-full-logo.png" 
-                    alt="Majh Boisar" 
+                  <img
+                    src="/majh-boisar-full-logo.png"
+                    alt="Majh Boisar"
                     className="h-8 min-[360px]:h-9 min-[390px]:h-10 sm:h-13 md:h-15 max-w-[130px] min-[360px]:max-w-[155px] min-[390px]:max-w-[200px] sm:max-w-none w-auto object-contain cursor-pointer transition-transform active:scale-95 shrink-0"
                     onClick={() => {
                       setActiveSpecialCategory(null);
@@ -3372,28 +3391,27 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         setBuyerPassModalOpen(true);
                       }
                     }}
-                    className={`flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-black px-2 min-[360px]:px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full border transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 ${
-                      !isLoggedIn 
+                    className={`flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-black px-2 min-[360px]:px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full border transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 ${!isLoggedIn
                         ? 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
                         : userUnlockedPropsState.length >= 2 && buyerCallCredits <= 0
                           ? 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse'
                           : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                    }`}
+                      }`}
                     title="Your Free Owner Contact Quota"
                   >
                     <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0" />
                     <span>
-                      {!isLoggedIn 
+                      {!isLoggedIn
                         ? '2 Free Calls'
-                        : userUnlockedPropsState.length < 2 
+                        : userUnlockedPropsState.length < 2
                           ? `${2 - userUnlockedPropsState.length} Free`
-                          : buyerCallCredits > 0 
-                            ? `${buyerCallCredits} Calls` 
+                          : buyerCallCredits > 0
+                            ? `${buyerCallCredits} Calls`
                             : 'Pass'}
                     </span>
                   </button>
 
-                  <button 
+                  <button
                     onClick={() => {
                       setActiveSpecialCategory(null);
                       setSelectedProfile(null);
@@ -3425,14 +3443,14 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   )}
 
                   <h2 className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5 truncate">
-                    <span className="text-sm">✨</span> 
+                    <span className="text-sm">✨</span>
                     {activeSpecialCategory === 'influencers' && "Boisar Influencers & Creators"}
                     {activeSpecialCategory === 'helpers' && "Domestic Helpers & Maids"}
                     {activeSpecialCategory === 'caterers' && "Event Chefs & Caterers"}
                   </h2>
                 </div>
 
-                <button 
+                <button
                   onClick={() => {
                     setActiveSpecialCategory(null);
                     setSelectedProfile(null);
@@ -3461,16 +3479,16 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         if (p.listingType !== 'property') return false;
                         if (p.id === selectedProfile.id) return false;
                         const isSoldOrRented = Boolean(
-                          p.isSold || 
-                          p.status?.toLowerCase().includes('sold') || 
+                          p.isSold ||
+                          p.status?.toLowerCase().includes('sold') ||
                           p.status?.toLowerCase().includes('rented')
                         );
                         return !isSoldOrRented;
                       }))
                       .slice(0, 8);
                     const isPropertySold = Boolean(
-                      selectedProfile.isSold || 
-                      selectedProfile.status?.toLowerCase().includes('sold') || 
+                      selectedProfile.isSold ||
+                      selectedProfile.status?.toLowerCase().includes('sold') ||
                       selectedProfile.status?.toLowerCase().includes('rented')
                     );
                     const postedByRole = (selectedProfile.postedBy || selectedProfile.iAm || 'Owner').trim();
@@ -3480,7 +3498,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         {/* 1. Sticky Top Red App Header (Image 2 & 3) */}
                         <div className="sticky top-0 z-40 bg-[#e50914] text-white px-3 sm:px-6 h-13 sm:h-14 flex items-center justify-between shadow-md">
                           <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                            <button 
+                            <button
                               type="button"
                               onClick={() => setSelectedProfile(null)}
                               className="p-1.5 -ml-1 text-white hover:bg-white/15 rounded-full transition-colors cursor-pointer shrink-0 active:scale-95"
@@ -3862,9 +3880,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 <span>Property Video Walkthrough</span>
                               </h3>
                               <div className="w-full rounded-xl overflow-hidden bg-black aspect-video shadow-xs border border-slate-200">
-                                <video 
-                                  src={selectedProfile.video || (selectedProfile.videos && selectedProfile.videos[0])} 
-                                  controls 
+                                <video
+                                  src={selectedProfile.video || (selectedProfile.videos && selectedProfile.videos[0])}
+                                  controls
                                   playsInline
                                   preload="metadata"
                                   className="w-full h-full object-contain"
@@ -3896,9 +3914,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             <div className="relative">
                               <div className="flex items-center border border-slate-300 rounded-xl px-3 py-2.5 bg-white shadow-2xs">
                                 <MapPin className="w-4 h-4 text-[#e50914] shrink-0 mr-2" />
-                                <input 
-                                  type="text" 
-                                  placeholder="Type in place to get direction" 
+                                <input
+                                  type="text"
+                                  placeholder="Type in place to get direction"
                                   onKeyDown={(e) => {
                                     if (e.key === 'Enter') {
                                       const val = (e.target as HTMLInputElement).value;
@@ -3955,33 +3973,30 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                               <button
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('transit')}
-                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                                  neighbourhoodTab === 'transit'
+                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'transit'
                                     ? 'bg-rose-50 text-[#e50914] font-black'
                                     : 'text-slate-600 hover:text-slate-900'
-                                }`}
+                                  }`}
                               >
                                 🚆 Transit
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('essentials')}
-                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                                  neighbourhoodTab === 'essentials'
+                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'essentials'
                                     ? 'bg-rose-50 text-[#e50914] font-black'
                                     : 'text-slate-600 hover:text-slate-900'
-                                }`}
+                                  }`}
                               >
                                 🛒 Essentials
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('utility')}
-                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
-                                  neighbourhoodTab === 'utility'
+                                className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'utility'
                                     ? 'bg-rose-50 text-[#e50914] font-black'
                                     : 'text-slate-600 hover:text-slate-900'
-                                }`}
+                                  }`}
                               >
                                 ⚡ Utility
                               </button>
@@ -4155,7 +4170,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   {/* NoBroker Style Buy/Rent/Commercial Hero Section */}
                   <div className="bg-white border-b border-slate-200/80 px-3 sm:px-6 py-2.5 sm:py-3 text-center shadow-2xs">
                     <div className="max-w-2xl mx-auto space-y-2.5">
-                      
+
                       {/* 1. Three Tabs (Buy / Rent / Commercial) with active red underline */}
                       <div className="flex items-center justify-center gap-10 sm:gap-16 border-b border-slate-200/80 pt-1">
                         {[
@@ -4176,11 +4191,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                   setPropertyTypeFilter('All Types');
                                 }
                               }}
-                              className={`text-base sm:text-lg font-black tracking-tight transition-all cursor-pointer pb-2 sm:pb-2.5 relative px-1.5 sm:px-2 ${
-                                isActive
+                              className={`text-base sm:text-lg font-black tracking-tight transition-all cursor-pointer pb-2 sm:pb-2.5 relative px-1.5 sm:px-2 ${isActive
                                   ? 'text-[#e50914]'
                                   : 'text-slate-500 hover:text-slate-800'
-                              }`}
+                                }`}
                             >
                               {tab.label}
                               {isActive && (
@@ -4236,11 +4250,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         <button
                           type="button"
                           onClick={() => setPropertyAreaFilter('All Areas')}
-                          className={`px-3.5 sm:px-4 py-1.5 rounded-full font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                            propertyAreaFilter === 'All Areas'
+                          className={`px-3.5 sm:px-4 py-1.5 rounded-full font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${propertyAreaFilter === 'All Areas'
                               ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
                               : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
-                          }`}
+                            }`}
                         >
                           All Areas
                         </button>
@@ -4249,11 +4262,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             key={area}
                             type="button"
                             onClick={() => setPropertyAreaFilter(area === propertyAreaFilter ? 'All Areas' : area)}
-                            className={`px-3.5 sm:px-4 py-1.5 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${
-                              propertyAreaFilter === area
+                            className={`px-3.5 sm:px-4 py-1.5 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${propertyAreaFilter === area
                                 ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
                                 : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
-                            }`}
+                              }`}
                           >
                             {area}
                           </button>
@@ -4271,7 +4283,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         // 1. Tab filter (Buy vs Rent vs Commercial)
                         const isRentListing = p.forAction === 'Rent' || p.category?.toLowerCase().includes('rent') || p.transactionType === 'Lease';
                         const isCommercialListing = (p.category || '').toLowerCase().includes('shop') || (p.category || '').toLowerCase().includes('office') || (p.category || '').toLowerCase().includes('commercial');
-                        
+
                         if (activePropertyTab === 'buy') {
                           if (isRentListing) return false;
                         } else if (activePropertyTab === 'rent') {
@@ -4351,225 +4363,222 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                     : ['https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&auto=format&fit=crop&q=80'];
 
                                 return (
-                                <div
-                                  key={`prop-${property.id || 'p'}-${idx}`}
-                                  onClick={() => {
-                                    if (isSoldOut) {
-                                      showToast(isRentProp ? '🔒 This property is rented out and closed.' : '🔒 This property is sold out and closed.', 'info');
-                                      return;
-                                    }
-                                    setSelectedProfile(property);
-                                  }}
-                                  className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${
-                                    isSoldOut
-                                      ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
-                                      : isFeaturedProp
-                                        ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
-                                        : 'cursor-pointer border-slate-200 hover:border-slate-300'
-                                  }`}
-                                >
-                                  {/* Top Area: Solid dark panel when Sold Out, or photos when Available */}
-                                  {isSoldOut ? (
-                                    <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
-                                      <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${
-                                        isRentProp 
-                                          ? 'bg-amber-500 border-amber-300 text-slate-950' 
-                                          : 'bg-rose-600 border-rose-300 text-white'
-                                      }`}>
-                                        <div className="flex items-center justify-center gap-2 mb-1">
-                                          <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
-                                          <span className="text-sm sm:text-base font-black uppercase tracking-wider">
-                                            {isRentProp ? 'RENTED OUT' : 'SOLD OUT'}
-                                          </span>
-                                        </div>
-                                        <span className="text-[9.5px] sm:text-[10.5px] font-extrabold uppercase opacity-95 tracking-wide block">
-                                          Not Available • Property Closed
-                                        </span>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
-                                      {propGallery.length <= 1 ? (
-                                        <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
-                                          <img
-                                            src={propGallery[0]}
-                                            alt=""
-                                            aria-hidden="true"
-                                            className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                          />
-                                          <img
-                                            src={propGallery[0]}
-                                            alt={property.name || property.category}
-                                            className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                          />
-                                        </div>
-                                      ) : (
-                                        <div 
-                                          className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 select-none"
-                                        >
-                                          {propGallery.map((imgUrl: string, idx: number) => (
-                                            <div 
-                                              key={idx} 
-                                              className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
-                                            >
-                                              <img
-                                                src={imgUrl}
-                                                alt=""
-                                                aria-hidden="true"
-                                                className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                              />
-                                              <img decoding="async" src={imgUrl}
-                                                alt={`${property.name || property.category} photo ${idx + 1}`}
-                                                className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                                loading="lazy"
-                                              />
-                                            </div>
-                                          ))}
-                                        </div>
-                                      )}
-
-                                      {/* Top-Left: Gallery Count & Type Badge */}
-                                      <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 pointer-events-none">
-                                        <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
-                                          <Camera className="w-3 h-3 text-slate-200" />
-                                          <span>{propGallery.length}+</span>
-                                        </div>
-                                        <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
-                                          {isRentProp ? 'RENT' : 'SALE'}
-                                        </span>
-                                      </div>
-
-                                      {/* Top-Right: Floating Circular Share Button */}
-                                      <div className="absolute top-4 right-4 z-20">
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            if (navigator.share) {
-                                              navigator.share({
-                                                title: property.title || property.category || 'Property in Boisar',
-                                                url: window.location.href,
-                                              }).catch(() => {});
-                                            } else {
-                                              navigator.clipboard.writeText(window.location.href);
-                                              showToast('Property link copied to clipboard! 📋', 'success');
-                                            }
-                                          }}
-                                          className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-                                          title="Share Property"
-                                        >
-                                          <Share2 className="w-3.5 h-3.5 text-slate-600" />
-                                        </button>
-                                      </div>
-
-                                      {/* Video Pill */}
-                                      {Boolean(property.video || (property.videos && property.videos.length > 0)) && (
-                                        <div className="absolute bottom-4 right-4 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm z-10">
-                                          <span>🎥 Video Tour</span>
-                                        </div>
-                                      )}
-
-                                      {/* Featured Badge */}
-                                      {isFeaturedProp && (
-                                        <div className="absolute bottom-4 left-4 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1 border border-amber-300">
-                                          <span>⭐ FEATURED</span>
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-
-                                  {/* Card Body (Image 2 NoBroker Content Layout) */}
-                                  <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 min-w-0">
-                                    <div>
-                                      {/* Row 1: Title (Left) & Price (Right) */}
-                                      <div className="flex items-start justify-between gap-3">
-                                        <div className="min-w-0 flex-1">
-                                          <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-rose-600 transition-colors">
-                                            {property.category || property.title || property.name || 'Property for Sale'}{property.projectName ? ` in ${property.projectName}` : ''}
-                                          </h4>
-                                          <p className="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-1 mt-0.5">
-                                            {property.projectName || (isRentProp ? 'Rental Property in Boisar' : 'Verified Owner Listing in Boisar')}
-                                          </p>
-                                        </div>
-
-                                        <div className="text-right shrink-0">
-                                          <span className="text-base sm:text-lg font-black text-slate-900 block leading-tight">
-                                            {formatPriceInLacs(property.price || property.budget)}
-                                          </span>
-                                          <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block">
-                                            {property.pricePerSqft || (isRentProp ? '/month' : 'Negotiable')}
+                                  <div
+                                    key={`prop-${property.id || 'p'}-${idx}`}
+                                    onClick={() => {
+                                      if (isSoldOut) {
+                                        showToast(isRentProp ? '🔒 This property is rented out and closed.' : '🔒 This property is sold out and closed.', 'info');
+                                        return;
+                                      }
+                                      setSelectedProfile(property);
+                                    }}
+                                    className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
+                                        ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
+                                        : isFeaturedProp
+                                          ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
+                                          : 'cursor-pointer border-slate-200 hover:border-slate-300'
+                                      }`}
+                                  >
+                                    {/* Top Area: Solid dark panel when Sold Out, or photos when Available */}
+                                    {isSoldOut ? (
+                                      <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
+                                        <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${isRentProp
+                                            ? 'bg-amber-500 border-amber-300 text-slate-950'
+                                            : 'bg-rose-600 border-rose-300 text-white'
+                                          }`}>
+                                          <div className="flex items-center justify-center gap-2 mb-1">
+                                            <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
+                                            <span className="text-sm sm:text-base font-black uppercase tracking-wider">
+                                              {isRentProp ? 'RENTED OUT' : 'SOLD OUT'}
+                                            </span>
+                                          </div>
+                                          <span className="text-[9.5px] sm:text-[10.5px] font-extrabold uppercase opacity-95 tracking-wide block">
+                                            Not Available • Property Closed
                                           </span>
                                         </div>
                                       </div>
+                                    ) : (
+                                      <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
+                                        {propGallery.length <= 1 ? (
+                                          <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
+                                            <img
+                                              src={propGallery[0]}
+                                              alt=""
+                                              aria-hidden="true"
+                                              className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
+                                            />
+                                            <img
+                                              src={propGallery[0]}
+                                              alt={property.name || property.category}
+                                              className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                            />
+                                          </div>
+                                        ) : (
+                                          <div
+                                            className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 select-none"
+                                          >
+                                            {propGallery.map((imgUrl: string, idx: number) => (
+                                              <div
+                                                key={idx}
+                                                className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
+                                              >
+                                                <img
+                                                  src={imgUrl}
+                                                  alt=""
+                                                  aria-hidden="true"
+                                                  className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
+                                                />
+                                                <img decoding="async" src={imgUrl}
+                                                  alt={`${property.name || property.category} photo ${idx + 1}`}
+                                                  className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                                  loading="lazy"
+                                                />
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
 
-                                      {/* Row 2: Location with green return arrow ↳ (Single clean location row) */}
-                                      <div className="text-[11px] sm:text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-2 min-w-0">
-                                        <span className="text-emerald-600 font-bold text-sm leading-none shrink-0">↳</span>
-                                        <span className="truncate">{property.addressLocality || property.address || property.location || 'Boisar, Palghar'}</span>
-                                      </div>
-
-                                      {/* Row 3: Landmark ONLY if distinct from address */}
-                                      {Boolean(property.landmark && property.landmark !== property.addressLocality && property.landmark !== property.location) && (
-                                        <div className="bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-[10.5px] sm:text-[11px] text-slate-600 mt-2.5">
-                                          <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
-                                          <span className="truncate font-medium">Near {property.landmark}</span>
-                                        </div>
-                                      )}
-
-                                      {/* Row 4: 3-Column Specs Divider (Image 2 style) */}
-                                      <div className="grid grid-cols-3 border-y border-slate-100 py-2.5 my-3 divide-x divide-slate-100 text-center">
-                                        <div className="flex flex-col items-center justify-center px-1">
-                                          <Armchair className="w-4 h-4 text-slate-400 mb-0.5" />
-                                          <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                            {property.furnishing || 'Unfurnished'}
+                                        {/* Top-Left: Gallery Count & Type Badge */}
+                                        <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 pointer-events-none">
+                                          <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
+                                            <Camera className="w-3 h-3 text-slate-200" />
+                                            <span>{propGallery.length}+</span>
+                                          </div>
+                                          <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                            {isRentProp ? 'RENT' : 'SALE'}
                                           </span>
                                         </div>
-                                        <div className="flex flex-col items-center justify-center px-1">
-                                          <Maximize2 className="w-4 h-4 text-slate-400 mb-0.5" />
-                                          <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                            {property.carpetArea || '650 sqft'}
-                                          </span>
+
+                                        {/* Top-Right: Floating Circular Share Button */}
+                                        <div className="absolute top-4 right-4 z-20">
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (navigator.share) {
+                                                navigator.share({
+                                                  title: property.title || property.category || 'Property in Boisar',
+                                                  url: window.location.href,
+                                                }).catch(() => { });
+                                              } else {
+                                                navigator.clipboard.writeText(window.location.href);
+                                                showToast('Property link copied to clipboard! 📋', 'success');
+                                              }
+                                            }}
+                                            className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                                            title="Share Property"
+                                          >
+                                            <Share2 className="w-3.5 h-3.5 text-slate-600" />
+                                          </button>
                                         </div>
-                                        <div className="flex flex-col items-center justify-center px-1">
-                                          <Compass className="w-4 h-4 text-slate-400 mb-0.5" />
-                                          <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                            {property.facing || property.status || 'Ready'}
-                                          </span>
+
+                                        {/* Video Pill */}
+                                        {Boolean(property.video || (property.videos && property.videos.length > 0)) && (
+                                          <div className="absolute bottom-4 right-4 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm z-10">
+                                            <span>🎥 Video Tour</span>
+                                          </div>
+                                        )}
+
+                                        {/* Featured Badge */}
+                                        {isFeaturedProp && (
+                                          <div className="absolute bottom-4 left-4 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1 border border-amber-300">
+                                            <span>⭐ FEATURED</span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+
+                                    {/* Card Body (Image 2 NoBroker Content Layout) */}
+                                    <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 min-w-0">
+                                      <div>
+                                        {/* Row 1: Title (Left) & Price (Right) */}
+                                        <div className="flex items-start justify-between gap-3">
+                                          <div className="min-w-0 flex-1">
+                                            <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-rose-600 transition-colors">
+                                              {property.category || property.title || property.name || 'Property for Sale'}{property.projectName ? ` in ${property.projectName}` : ''}
+                                            </h4>
+                                            <p className="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-1 mt-0.5">
+                                              {property.projectName || (isRentProp ? 'Rental Property in Boisar' : 'Verified Owner Listing in Boisar')}
+                                            </p>
+                                          </div>
+
+                                          <div className="text-right shrink-0">
+                                            <span className="text-base sm:text-lg font-black text-slate-900 block leading-tight">
+                                              {formatPriceInLacs(property.price || property.budget)}
+                                            </span>
+                                            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block">
+                                              {property.pricePerSqft || (isRentProp ? '/month' : 'Negotiable')}
+                                            </span>
+                                          </div>
+                                        </div>
+
+                                        {/* Row 2: Location with green return arrow ↳ (Single clean location row) */}
+                                        <div className="text-[11px] sm:text-xs text-slate-500 font-medium flex items-center gap-1.5 mt-2 min-w-0">
+                                          <span className="text-emerald-600 font-bold text-sm leading-none shrink-0">↳</span>
+                                          <span className="truncate">{property.addressLocality || property.address || property.location || 'Boisar, Palghar'}</span>
+                                        </div>
+
+                                        {/* Row 3: Landmark ONLY if distinct from address */}
+                                        {Boolean(property.landmark && property.landmark !== property.addressLocality && property.landmark !== property.location) && (
+                                          <div className="bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-[10.5px] sm:text-[11px] text-slate-600 mt-2.5">
+                                            <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                                            <span className="truncate font-medium">Near {property.landmark}</span>
+                                          </div>
+                                        )}
+
+                                        {/* Row 4: 3-Column Specs Divider (Image 2 style) */}
+                                        <div className="grid grid-cols-3 border-y border-slate-100 py-2.5 my-3 divide-x divide-slate-100 text-center">
+                                          <div className="flex flex-col items-center justify-center px-1">
+                                            <Armchair className="w-4 h-4 text-slate-400 mb-0.5" />
+                                            <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                              {property.furnishing || 'Unfurnished'}
+                                            </span>
+                                          </div>
+                                          <div className="flex flex-col items-center justify-center px-1">
+                                            <Maximize2 className="w-4 h-4 text-slate-400 mb-0.5" />
+                                            <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                              {property.carpetArea || '650 sqft'}
+                                            </span>
+                                          </div>
+                                          <div className="flex flex-col items-center justify-center px-1">
+                                            <Compass className="w-4 h-4 text-slate-400 mb-0.5" />
+                                            <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                              {property.facing || property.status || 'Ready'}
+                                            </span>
+                                          </div>
                                         </div>
                                       </div>
-                                    </div>
 
-                                    {/* Row 5: Action Row (Details on left, Vibrant Red Contact Owner on right) */}
-                                    <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
-                                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/60 transition-colors">
-                                        <FileText className="w-3.5 h-3.5 text-emerald-600" />
-                                        <span>Details</span>
+                                      {/* Row 5: Action Row (Details on left, Vibrant Red Contact Owner on right) */}
+                                      <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/60 transition-colors">
+                                          <FileText className="w-3.5 h-3.5 text-emerald-600" />
+                                          <span>Details</span>
+                                        </div>
+
+                                        {isSoldOut ? (
+                                          <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${isRentProp
+                                              ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                              : 'bg-rose-50 text-rose-700 border-rose-200'
+                                            }`}>
+                                            <Lock className="w-3 h-3" />
+                                            <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
+                                          </span>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setSelectedProfile(property);
+                                            }}
+                                            className="bg-[#E13B4B] hover:bg-[#cf2f3e] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                                          >
+                                            <span>Contact {property.postedBy || 'Owner'}</span>
+                                          </button>
+                                        )}
                                       </div>
-
-                                      {isSoldOut ? (
-                                        <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${
-                                          isRentProp 
-                                            ? 'bg-amber-50 text-amber-800 border-amber-300' 
-                                            : 'bg-rose-50 text-rose-700 border-rose-200'
-                                        }`}>
-                                          <Lock className="w-3 h-3" />
-                                          <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
-                                        </span>
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            setSelectedProfile(property);
-                                          }}
-                                          className="bg-[#E13B4B] hover:bg-[#cf2f3e] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                                        >
-                                          <span>Contact {property.postedBy || 'Owner'}</span>
-                                        </button>
-                                      )}
                                     </div>
                                   </div>
-                                </div>
                                 );
                               })}
                             </div>
@@ -4621,7 +4630,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                               </div>
 
                               {/* Trust Highlights */}
-                              
+
                             </div>
                           )}
                         </>
@@ -4650,22 +4659,20 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           <button
                             type="button"
                             onClick={() => setPropertyMode('buy')}
-                            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
-                              propertyMode === 'buy'
+                            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${propertyMode === 'buy'
                                 ? 'bg-[#da0c23] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                              }`}
                           >
                             Buy
                           </button>
                           <button
                             type="button"
                             onClick={() => setPropertyMode('rent')}
-                            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${
-                              propertyMode === 'rent'
+                            className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${propertyMode === 'rent'
                                 ? 'bg-[#da0c23] text-white shadow-xs'
                                 : 'text-slate-600 hover:text-slate-900'
-                            }`}
+                              }`}
                           >
                             Rent
                           </button>
@@ -4698,11 +4705,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         <select
                           value={propertyTypeFilter}
                           onChange={(e) => setPropertyTypeFilter(e.target.value)}
-                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${
-                            propertyTypeFilter !== 'All Types'
+                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertyTypeFilter !== 'All Types'
                               ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
                               : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
-                          }`}
+                            }`}
                         >
                           <option value="All Types">🏠 All Types</option>
                           <option value="Flat/Apartment">Flat / Apartment</option>
@@ -4718,11 +4724,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         <select
                           value={bhkFilter}
                           onChange={(e) => setBhkFilter(e.target.value)}
-                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${
-                            bhkFilter !== 'All BHK'
+                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${bhkFilter !== 'All BHK'
                               ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
                               : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
-                          }`}
+                            }`}
                         >
                           <option value="All BHK">🛏️ All BHK</option>
                           <option value="1 BHK">1 BHK</option>
@@ -4738,11 +4743,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         <select
                           value={propertyAreaFilter}
                           onChange={(e) => setPropertyAreaFilter(e.target.value)}
-                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${
-                            propertyAreaFilter !== 'All Areas'
+                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertyAreaFilter !== 'All Areas'
                               ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
                               : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
-                          }`}
+                            }`}
                         >
                           <option value="All Areas">📍 All Areas</option>
                           {BOISAR_PROPERTY_AREAS.map((area) => (
@@ -4757,11 +4761,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         <select
                           value={propertySortBy}
                           onChange={(e) => setPropertySortBy(e.target.value as any)}
-                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${
-                            propertySortBy !== 'relevance'
+                          className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertySortBy !== 'relevance'
                               ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
                               : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
-                          }`}
+                            }`}
                         >
                           <option value="relevance">⚡ Relevance</option>
                           <option value="price_low">💰 Price: Low</option>
@@ -4781,11 +4784,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       <button
                         type="button"
                         onClick={() => setPropertyAreaFilter('All Areas')}
-                        className={`px-3 py-1 rounded-full text-xs font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
-                          propertyAreaFilter === 'All Areas'
+                        className={`px-3 py-1 rounded-full text-xs font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${propertyAreaFilter === 'All Areas'
                             ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
                             : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
-                        }`}
+                          }`}
                       >
                         All
                       </button>
@@ -4794,11 +4796,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           key={area}
                           type="button"
                           onClick={() => setPropertyAreaFilter(area === propertyAreaFilter ? 'All Areas' : area)}
-                          className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${
-                            propertyAreaFilter === area
+                          className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${propertyAreaFilter === area
                               ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
                               : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
-                          }`}
+                            }`}
                         >
                           {area}
                         </button>
@@ -4872,265 +4873,261 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             : ['https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&auto=format&fit=crop&q=80'];
 
                         return (
-                        <div 
-                          key={`profile-${profile.id || 'p'}-${idx}`}
-                          className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${
-                            isSoldOut
-                              ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
-                              : isFeaturedProp
-                                ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
-                                : 'cursor-pointer border-slate-200 hover:border-slate-300'
-                          }`}
-                          onClick={() => {
-                            if (isSoldOut) {
-                              showToast(isRentProp ? '🔒 This property is rented out and closed.' : '🔒 This property is sold out and closed.', 'info');
-                              return;
-                            }
-                            setSelectedProfile(profile);
-                          }}
-                        >
-                          {/* Top Area: Solid dark panel when Sold Out, or photos when Available */}
-                          {isSoldOut ? (
-                            <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
-                              <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${
-                                isRentProp 
-                                  ? 'bg-amber-500 border-amber-300 text-slate-950' 
-                                  : 'bg-rose-600 border-rose-300 text-white'
-                              }`}>
-                                <div className="flex items-center justify-center gap-2 mb-1">
-                                  <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
-                                  <span className="text-sm sm:text-base font-black uppercase tracking-wider">
-                                    {isRentProp ? 'RENTED OUT' : 'SOLD OUT'}
-                                  </span>
-                                </div>
-                                <span className="text-[9.5px] sm:text-[10.5px] font-extrabold uppercase opacity-95 tracking-wide block">
-                                  Not Available • Property Closed
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
-                              {propGallery.length <= 1 ? (
-                                <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
-                                  <img
-                                    src={propGallery[0]}
-                                    alt=""
-                                    aria-hidden="true"
-                                    className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                  />
-                                  <img
-                                    src={propGallery[0]}
-                                    alt={profile.name || profile.category}
-                                    className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                  />
-                                </div>
-                              ) : (
-                                <div 
-                                  className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 select-none"
-                                >
-                                  {propGallery.map((imgUrl: string, idx: number) => (
-                                    <div 
-                                      key={idx} 
-                                      className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
-                                    >
-                                      <img
-                                        src={imgUrl}
-                                        alt=""
-                                        aria-hidden="true"
-                                        className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                      />
-                                      <img decoding="async" src={imgUrl}
-                                        alt={`${profile.name || profile.category} photo ${idx + 1}`}
-                                        className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                                        loading="lazy"
-                                      />
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-
-                              {/* Top-Left: Gallery Count & Type Badge & VIP Badge */}
-                              <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 flex-wrap pointer-events-none">
-                                <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
-                                  <Camera className="w-3 h-3 text-slate-200" />
-                                  <span>{propGallery.length}+</span>
-                                </div>
-                                <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
-                                  {isRentProp ? 'RENT' : 'SALE'}
-                                </span>
-                                {(() => {
-                                  const vipBadge = getPropertyVipBadge(profile);
-                                  if (!vipBadge) return null;
-                                  return (
-                                    <span className={`text-[8.5px] font-black px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5 border ${
-                                      vipBadge === 'VIP Developer'
-                                        ? 'bg-purple-900/90 text-amber-300 border-amber-400/80'
-                                        : vipBadge === 'VIP Broker'
-                                          ? 'bg-blue-900/90 text-cyan-300 border-cyan-400/80'
-                                          : 'bg-emerald-900/90 text-emerald-300 border-emerald-400/80'
-                                    }`}>
-                                      👑 {vipBadge}
+                          <div
+                            key={`profile-${profile.id || 'p'}-${idx}`}
+                            className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
+                                ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
+                                : isFeaturedProp
+                                  ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
+                                  : 'cursor-pointer border-slate-200 hover:border-slate-300'
+                              }`}
+                            onClick={() => {
+                              if (isSoldOut) {
+                                showToast(isRentProp ? '🔒 This property is rented out and closed.' : '🔒 This property is sold out and closed.', 'info');
+                                return;
+                              }
+                              setSelectedProfile(profile);
+                            }}
+                          >
+                            {/* Top Area: Solid dark panel when Sold Out, or photos when Available */}
+                            {isSoldOut ? (
+                              <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
+                                <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${isRentProp
+                                    ? 'bg-amber-500 border-amber-300 text-slate-950'
+                                    : 'bg-rose-600 border-rose-300 text-white'
+                                  }`}>
+                                  <div className="flex items-center justify-center gap-2 mb-1">
+                                    <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <span className="text-sm sm:text-base font-black uppercase tracking-wider">
+                                      {isRentProp ? 'RENTED OUT' : 'SOLD OUT'}
                                     </span>
-                                  );
-                                })()}
-                              </div>
-
-                              {/* Top-Right: Floating Circular Share Button */}
-                              <div className="absolute top-4 right-4 z-20">
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (navigator.share) {
-                                      navigator.share({
-                                        title: profile.title || profile.category || 'Property in Boisar',
-                                        url: window.location.href,
-                                      }).catch(() => {});
-                                    } else {
-                                      navigator.clipboard.writeText(window.location.href);
-                                      showToast('Property link copied to clipboard! 📋', 'success');
-                                    }
-                                  }}
-                                  className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
-                                  title="Share Property"
-                                >
-                                  <Share2 className="w-3.5 h-3.5 text-slate-600" />
-                                </button>
-                              </div>
-
-                              {/* Video Pill */}
-                              {Boolean(profile.video || (profile.videos && profile.videos.length > 0)) && (
-                                <div className="absolute bottom-4 right-4 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm z-10">
-                                  <span>🎥 Video Tour</span>
-                                </div>
-                              )}
-
-                              {/* Featured Badge */}
-                              {isFeaturedProp && !getPropertyVipBadge(profile) && (
-                                <div className="absolute bottom-4 left-4 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1 border border-amber-300">
-                                  <span>⭐ FEATURED</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* Card Body (Image 2 NoBroker Content Layout) */}
-                          <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 min-w-0">
-                            <div>
-                              {/* Row 1: Title (Left) & Price (Right) */}
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="min-w-0 flex-1">
-                                  <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-rose-600 transition-colors">
-                                    {profile.category || profile.title || profile.name || 'Property'}{profile.projectName ? ` in ${profile.projectName}` : ''}
-                                  </h4>
-                                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-1 mt-0.5">
-                                    {profile.projectName || (isRentProp ? 'Rental Property in Boisar' : 'Verified Owner Listing in Boisar')}
-                                  </p>
-                                </div>
-
-                                <div className="text-right shrink-0">
-                                  <span className="text-base sm:text-lg font-black text-slate-900 block leading-tight">
-                                    {formatPriceInLacs(profile.price || profile.budget)}
-                                  </span>
-                                  <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block">
-                                    {profile.pricePerSqft || (isRentProp ? '/month' : 'Negotiable')}
+                                  </div>
+                                  <span className="text-[9.5px] sm:text-[10.5px] font-extrabold uppercase opacity-95 tracking-wide block">
+                                    Not Available • Property Closed
                                   </span>
                                 </div>
                               </div>
-
-                              {/* Row 2: Location with green return arrow ↳ & Map Link */}
-                              <div className="flex items-center justify-between gap-1.5 mt-2 min-w-0">
-                                <div className="text-[11px] sm:text-xs text-slate-500 font-medium flex items-center gap-1.5 min-w-0 flex-1">
-                                  <span className="text-emerald-600 font-bold text-sm leading-none shrink-0">↳</span>
-                                  <span className="truncate">{profile.addressLocality || profile.address || profile.location || 'Boisar, Palghar'}</span>
-                                </div>
-                                {(profile.mapUrl || hasDirectOwnerCall(profile)) && (
-                                  <a
-                                    href={profile.mapUrl || `https://maps.google.com/?q=${encodeURIComponent(`${profile.projectName || profile.category || 'Property'}, ${profile.addressLocality || profile.location || 'Boisar'}`)}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-0.5 text-[9.5px] font-extrabold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded shrink-0 transition-colors"
+                            ) : (
+                              <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
+                                {propGallery.length <= 1 ? (
+                                  <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
+                                    <img
+                                      src={propGallery[0]}
+                                      alt=""
+                                      aria-hidden="true"
+                                      className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
+                                    />
+                                    <img
+                                      src={propGallery[0]}
+                                      alt={profile.name || profile.category}
+                                      className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                    />
+                                  </div>
+                                ) : (
+                                  <div
+                                    className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 select-none"
                                   >
-                                    <MapPin className="w-2.5 h-2.5 text-blue-600 shrink-0" />
-                                    <span>Map ↗</span>
-                                  </a>
+                                    {propGallery.map((imgUrl: string, idx: number) => (
+                                      <div
+                                        key={idx}
+                                        className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
+                                      >
+                                        <img
+                                          src={imgUrl}
+                                          alt=""
+                                          aria-hidden="true"
+                                          className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
+                                        />
+                                        <img decoding="async" src={imgUrl}
+                                          alt={`${profile.name || profile.category} photo ${idx + 1}`}
+                                          className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                          loading="lazy"
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {/* Top-Left: Gallery Count & Type Badge & VIP Badge */}
+                                <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 flex-wrap pointer-events-none">
+                                  <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
+                                    <Camera className="w-3 h-3 text-slate-200" />
+                                    <span>{propGallery.length}+</span>
+                                  </div>
+                                  <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                    {isRentProp ? 'RENT' : 'SALE'}
+                                  </span>
+                                  {(() => {
+                                    const vipBadge = getPropertyVipBadge(profile);
+                                    if (!vipBadge) return null;
+                                    return (
+                                      <span className={`text-[8.5px] font-black px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5 border ${vipBadge === 'VIP Developer'
+                                          ? 'bg-purple-900/90 text-amber-300 border-amber-400/80'
+                                          : vipBadge === 'VIP Broker'
+                                            ? 'bg-blue-900/90 text-cyan-300 border-cyan-400/80'
+                                            : 'bg-emerald-900/90 text-emerald-300 border-emerald-400/80'
+                                        }`}>
+                                        👑 {vipBadge}
+                                      </span>
+                                    );
+                                  })()}
+                                </div>
+
+                                {/* Top-Right: Floating Circular Share Button */}
+                                <div className="absolute top-4 right-4 z-20">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (navigator.share) {
+                                        navigator.share({
+                                          title: profile.title || profile.category || 'Property in Boisar',
+                                          url: window.location.href,
+                                        }).catch(() => { });
+                                      } else {
+                                        navigator.clipboard.writeText(window.location.href);
+                                        showToast('Property link copied to clipboard! 📋', 'success');
+                                      }
+                                    }}
+                                    className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                                    title="Share Property"
+                                  >
+                                    <Share2 className="w-3.5 h-3.5 text-slate-600" />
+                                  </button>
+                                </div>
+
+                                {/* Video Pill */}
+                                {Boolean(profile.video || (profile.videos && profile.videos.length > 0)) && (
+                                  <div className="absolute bottom-4 right-4 bg-rose-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm z-10">
+                                    <span>🎥 Video Tour</span>
+                                  </div>
+                                )}
+
+                                {/* Featured Badge */}
+                                {isFeaturedProp && !getPropertyVipBadge(profile) && (
+                                  <div className="absolute bottom-4 left-4 bg-amber-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full z-10 shadow-xs flex items-center gap-1 border border-amber-300">
+                                    <span>⭐ FEATURED</span>
+                                  </div>
                                 )}
                               </div>
+                            )}
 
-                              {/* Row 3: Landmark ONLY if distinct from address */}
-                              {Boolean(profile.landmark && profile.landmark !== profile.addressLocality && profile.landmark !== profile.location) && (
-                                <div className="bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-[10.5px] sm:text-[11px] text-slate-600 mt-2.5">
-                                  <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
-                                  <span className="truncate font-medium">Near {profile.landmark}</span>
-                                </div>
-                              )}
+                            {/* Card Body (Image 2 NoBroker Content Layout) */}
+                            <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 min-w-0">
+                              <div>
+                                {/* Row 1: Title (Left) & Price (Right) */}
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-rose-600 transition-colors">
+                                      {profile.category || profile.title || profile.name || 'Property'}{profile.projectName ? ` in ${profile.projectName}` : ''}
+                                    </h4>
+                                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium line-clamp-1 mt-0.5">
+                                      {profile.projectName || (isRentProp ? 'Rental Property in Boisar' : 'Verified Owner Listing in Boisar')}
+                                    </p>
+                                  </div>
 
-                              {/* Row 4: 3-Column Specs Divider (Image 2 style) */}
-                              <div className="grid grid-cols-3 border-y border-slate-100 py-2.5 my-3 divide-x divide-slate-100 text-center">
-                                <div className="flex flex-col items-center justify-center px-1">
-                                  <Armchair className="w-4 h-4 text-slate-400 mb-0.5" />
-                                  <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                    {profile.furnishing || 'Unfurnished'}
-                                  </span>
+                                  <div className="text-right shrink-0">
+                                    <span className="text-base sm:text-lg font-black text-slate-900 block leading-tight">
+                                      {formatPriceInLacs(profile.price || profile.budget)}
+                                    </span>
+                                    <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium block">
+                                      {profile.pricePerSqft || (isRentProp ? '/month' : 'Negotiable')}
+                                    </span>
+                                  </div>
                                 </div>
-                                <div className="flex flex-col items-center justify-center px-1">
-                                  <Maximize2 className="w-4 h-4 text-slate-400 mb-0.5" />
-                                  <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                    {profile.carpetArea || '650 sqft'}
-                                  </span>
+
+                                {/* Row 2: Location with green return arrow ↳ & Map Link */}
+                                <div className="flex items-center justify-between gap-1.5 mt-2 min-w-0">
+                                  <div className="text-[11px] sm:text-xs text-slate-500 font-medium flex items-center gap-1.5 min-w-0 flex-1">
+                                    <span className="text-emerald-600 font-bold text-sm leading-none shrink-0">↳</span>
+                                    <span className="truncate">{profile.addressLocality || profile.address || profile.location || 'Boisar, Palghar'}</span>
+                                  </div>
+                                  {(profile.mapUrl || hasDirectOwnerCall(profile)) && (
+                                    <a
+                                      href={profile.mapUrl || `https://maps.google.com/?q=${encodeURIComponent(`${profile.projectName || profile.category || 'Property'}, ${profile.addressLocality || profile.location || 'Boisar'}`)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={(e) => e.stopPropagation()}
+                                      className="inline-flex items-center gap-0.5 text-[9.5px] font-extrabold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded shrink-0 transition-colors"
+                                    >
+                                      <MapPin className="w-2.5 h-2.5 text-blue-600 shrink-0" />
+                                      <span>Map ↗</span>
+                                    </a>
+                                  )}
                                 </div>
-                                <div className="flex flex-col items-center justify-center px-1">
-                                  <Compass className="w-4 h-4 text-slate-400 mb-0.5" />
-                                  <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
-                                    {profile.facing || profile.status || 'Ready'}
-                                  </span>
+
+                                {/* Row 3: Landmark ONLY if distinct from address */}
+                                {Boolean(profile.landmark && profile.landmark !== profile.addressLocality && profile.landmark !== profile.location) && (
+                                  <div className="bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 flex items-center gap-2 text-[10.5px] sm:text-[11px] text-slate-600 mt-2.5">
+                                    <MapPin className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                                    <span className="truncate font-medium">Near {profile.landmark}</span>
+                                  </div>
+                                )}
+
+                                {/* Row 4: 3-Column Specs Divider (Image 2 style) */}
+                                <div className="grid grid-cols-3 border-y border-slate-100 py-2.5 my-3 divide-x divide-slate-100 text-center">
+                                  <div className="flex flex-col items-center justify-center px-1">
+                                    <Armchair className="w-4 h-4 text-slate-400 mb-0.5" />
+                                    <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                      {profile.furnishing || 'Unfurnished'}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-col items-center justify-center px-1">
+                                    <Maximize2 className="w-4 h-4 text-slate-400 mb-0.5" />
+                                    <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                      {profile.carpetArea || '650 sqft'}
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-col items-center justify-center px-1">
+                                    <Compass className="w-4 h-4 text-slate-400 mb-0.5" />
+                                    <span className="text-[11px] font-semibold text-slate-700 truncate max-w-full">
+                                      {profile.facing || profile.status || 'Ready'}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
 
-                            {/* Row 5: Action Row (Enquiry/Details on left, Red Contact Owner on right) */}
-                            <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setEnquirySenderName(userName || '');
-                                  setEnquirySenderPhone('');
-                                  setEnquiryMessage(`Hi ${profile.contactName || 'Owner'}, I am interested in your property (${profile.category || 'listing'}). Please share details.`);
-                                  setEnquiryModalProperty(profile);
-                                }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/60 transition-colors cursor-pointer"
-                              >
-                                <Mail className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Enquiry</span>
-                              </button>
-
-                              {isSoldOut ? (
-                                <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${
-                                  isRentProp 
-                                    ? 'bg-amber-50 text-amber-800 border-amber-300' 
-                                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                                }`}>
-                                  <Lock className="w-3 h-3" />
-                                  <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
-                                </span>
-                              ) : (
+                              {/* Row 5: Action Row (Enquiry/Details on left, Red Contact Owner on right) */}
+                              <div className="flex items-center justify-between gap-2 pt-1 mt-auto">
                                 <button
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handlePropertyContactCall(profile, false);
+                                    setEnquirySenderName(userName || '');
+                                    setEnquirySenderPhone('');
+                                    setEnquiryMessage(`Hi ${profile.contactName || 'Owner'}, I am interested in your property (${profile.category || 'listing'}). Please share details.`);
+                                    setEnquiryModalProperty(profile);
                                   }}
-                                  className="bg-[#E13B4B] hover:bg-[#cf2f3e] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100 border border-emerald-200/60 transition-colors cursor-pointer"
                                 >
-                                  <Phone className="w-3.5 h-3.5" />
-                                  <span>Contact {profile.postedBy || 'Owner'}</span>
+                                  <Mail className="w-3.5 h-3.5 text-emerald-600" />
+                                  <span>Enquiry</span>
                                 </button>
-                              )}
+
+                                {isSoldOut ? (
+                                  <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${isRentProp
+                                      ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                    }`}>
+                                    <Lock className="w-3 h-3" />
+                                    <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handlePropertyContactCall(profile, false);
+                                    }}
+                                    className="bg-[#E13B4B] hover:bg-[#cf2f3e] text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                                  >
+                                    <Phone className="w-3.5 h-3.5" />
+                                    <span>Contact {profile.postedBy || 'Owner'}</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
                         );
                       })}
                     {(deduplicatePropertyList((profilesState.properties || []).filter((p: any) => p.listingType === 'property')))
@@ -5157,50 +5154,50 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         }
                         return true;
                       }).length === 0 && (
-                      <div className="bg-white rounded-3xl p-6 sm:p-8 text-center border border-slate-200/90 shadow-xs my-4 space-y-4 max-w-lg mx-auto">
-                        <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-[#e50914] flex items-center justify-center mx-auto shadow-2xs">
-                          <Building className="w-7 h-7 text-[#e50914]" />
-                        </div>
-                        <div className="space-y-1">
-                          <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
-                            {propertyAreaFilter !== 'All Areas' ? `No Properties Found in ${propertyAreaFilter}` : 'No Property Listings Yet'}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-sm mx-auto leading-relaxed">
-                            {propertyAreaFilter !== 'All Areas' 
-                              ? `Be the first owner to list a property in ${propertyAreaFilter} , or explore available homes across Boisar.` 
-                              : 'Post your property for sale or rent to reach genuine buyers across Boisar & Palghar.'}
-                          </p>
-                        </div>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
-                          {propertyAreaFilter !== 'All Areas' && (
+                        <div className="bg-white rounded-3xl p-6 sm:p-8 text-center border border-slate-200/90 shadow-xs my-4 space-y-4 max-w-lg mx-auto">
+                          <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-100 text-[#e50914] flex items-center justify-center mx-auto shadow-2xs">
+                            <Building className="w-7 h-7 text-[#e50914]" />
+                          </div>
+                          <div className="space-y-1">
+                            <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                              {propertyAreaFilter !== 'All Areas' ? `No Properties Found in ${propertyAreaFilter}` : 'No Property Listings Yet'}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-sm mx-auto leading-relaxed">
+                              {propertyAreaFilter !== 'All Areas'
+                                ? `Be the first owner to list a property in ${propertyAreaFilter} , or explore available homes across Boisar.`
+                                : 'Post your property for sale or rent to reach genuine buyers across Boisar & Palghar.'}
+                            </p>
+                          </div>
+                          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                            {propertyAreaFilter !== 'All Areas' && (
+                              <button
+                                type="button"
+                                onClick={() => setPropertyAreaFilter('All Areas')}
+                                className="w-full sm:w-auto border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
+                              >
+                                Explore All Areas
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setPropertyAreaFilter('All Areas')}
-                              className="w-full sm:w-auto border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition-all cursor-pointer active:scale-95"
+                              onClick={() => {
+                                if (!isLoggedIn) {
+                                  showToast("Please login first to post your property.", "info", 4000);
+                                  setLoginModalOpen(true);
+                                } else {
+                                  setPostPropertyModalOpen(true);
+                                }
+                              }}
+                              className="w-full sm:w-auto bg-[#e50914] hover:bg-[#cf0812] active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                             >
-                              Explore All Areas
+                              <Plus className="w-4 h-4" />
+                              <span>Post Free Property</span>
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!isLoggedIn) {
-                                showToast("Please login first to post your property.", "info", 4000);
-                                setLoginModalOpen(true);
-                              } else {
-                                setPostPropertyModalOpen(true);
-                              }
-                            }}
-                            className="w-full sm:w-auto bg-[#e50914] hover:bg-[#cf0812] active:scale-95 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <Plus className="w-4 h-4" />
-                            <span>Post Free Property</span>
-                          </button>
-                        </div>
+                          </div>
 
-                        
-                      </div>
-                    )}
+
+                        </div>
+                      )}
                   </div>
                 </div>
               ) : !selectedProfile ? (
@@ -5267,20 +5264,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           >
                             {/* Perfect Circle Frame */}
                             <div
-                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${
-                                isSelected
+                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
                                   ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
                                   : `${item.color} hover:scale-105 shadow-2xs`
-                              }`}
+                                }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
                             </div>
 
                             {/* Label Below */}
                             <span
-                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${
-                                isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
-                              }`}
+                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
+                                }`}
                             >
                               {item.label}
                             </span>
@@ -5308,18 +5303,16 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             className="flex flex-col items-center gap-1 group cursor-pointer shrink-0 transition-transform active:scale-95"
                           >
                             <div
-                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${
-                                isSelected
+                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
                                   ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
                                   : `${item.color} hover:scale-105 shadow-2xs`
-                              }`}
+                                }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
                             </div>
                             <span
-                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${
-                                isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
-                              }`}
+                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
+                                }`}
                             >
                               {item.label}
                             </span>
@@ -5347,18 +5340,16 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             className="flex flex-col items-center gap-1 group cursor-pointer shrink-0 transition-transform active:scale-95"
                           >
                             <div
-                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${
-                                isSelected
+                              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
                                   ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
                                   : `${item.color} hover:scale-105 shadow-2xs`
-                              }`}
+                                }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
                             </div>
                             <span
-                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${
-                                isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
-                              }`}
+                              className={`text-[10px] sm:text-[11px] font-bold tracking-tight whitespace-nowrap transition-colors ${isSelected ? 'text-slate-950 font-black' : 'text-slate-600 group-hover:text-slate-900'
+                                }`}
                             >
                               {item.label}
                             </span>
@@ -5382,7 +5373,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       </button>
                     )}
                   </div>
-                  
+
                   {/* Grid Layout (2-cols on mobile, 3-cols on tablet, 4-cols on desktop) */}
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4 pb-8 items-stretch text-left">
                     {(() => {
@@ -5450,7 +5441,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 alt={profile.name}
                                 className="w-full h-full object-cover object-center transition-transform duration-500"
                               />
-                              
+
                               {/* Badges on image (top right) */}
                               <div className="absolute top-2 right-2 flex items-center gap-1">
                                 {!profile.verified ? (
@@ -5471,7 +5462,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                             {/* Card Body */}
                             <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between text-left space-y-2">
-                              
+
                               <div className="space-y-1.5">
                                 {/* Name & Location */}
                                 <div>
@@ -5544,10 +5535,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               ) : (
                 /* 2. CLEAN HELPER / SPECIALIST DETAIL VIEW */
                 <div className="max-w-2xl mx-auto w-full px-3 sm:px-6 py-4 space-y-3.5 text-left pb-24">
-                  
+
                   {/* Top Bar with Back Button */}
                   <div className="flex items-center justify-between pb-1">
-                    <button 
+                    <button
                       onClick={() => setSelectedProfile(null)}
                       className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer shadow-2xs"
                     >
@@ -5562,7 +5553,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                   {/* Main Profile Card (Clean White Box) */}
                   <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
-                    
+
                     {/* Avatar, Name, Role & Price */}
                     <div className="flex items-start gap-3.5">
                       <div className="h-18 w-18 sm:h-20 sm:w-20 rounded-2xl overflow-hidden shrink-0 border border-slate-200 bg-slate-100 shadow-2xs">
@@ -5693,12 +5684,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
             {/* Real Estate App-Style Bottom Navigation Bar (Home, Buy, Post [Center Elevated], Home Loan, Account) */}
             {activeSpecialCategory === 'properties' && !selectedProfile && (
-              <nav 
+              <nav
                 aria-label="Real Estate Quick Navigation"
                 className="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] z-40 select-none pb-[env(safe-area-inset-bottom,0px)]"
               >
                 <div className="max-w-md sm:max-w-lg mx-auto px-2 sm:px-6 h-13 flex items-center justify-between relative">
-                  
+
                   {/* 1. Home */}
                   <button
                     type="button"
@@ -5707,21 +5698,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       setSelectedProfile(null);
                       portalContentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${
-                      propertyMode === null && !selectedProfile
+                    className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${propertyMode === null && !selectedProfile
                         ? 'text-[#da0c23]'
                         : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                      }`}
                   >
                     {propertyMode === null && !selectedProfile && (
                       <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-[#da0c23] rounded-full" />
                     )}
-                    <Home className={`w-4.5 h-4.5 transition-transform group-hover:scale-110 ${
-                      propertyMode === null && !selectedProfile ? 'stroke-[2.5]' : 'stroke-2'
-                    }`} />
-                    <span className={`text-[10px] mt-0.5 tracking-tight ${
-                      propertyMode === null && !selectedProfile ? 'font-black' : 'font-semibold'
-                    }`}>
+                    <Home className={`w-4.5 h-4.5 transition-transform group-hover:scale-110 ${propertyMode === null && !selectedProfile ? 'stroke-[2.5]' : 'stroke-2'
+                      }`} />
+                    <span className={`text-[10px] mt-0.5 tracking-tight ${propertyMode === null && !selectedProfile ? 'font-black' : 'font-semibold'
+                      }`}>
                       Home
                     </span>
                   </button>
@@ -5734,21 +5722,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       setSelectedProfile(null);
                       portalContentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${
-                      propertyMode === 'buy' && !selectedProfile
+                    className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${propertyMode === 'buy' && !selectedProfile
                         ? 'text-[#da0c23]'
                         : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                      }`}
                   >
                     {propertyMode === 'buy' && !selectedProfile && (
                       <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-[2px] bg-[#da0c23] rounded-full" />
                     )}
-                    <Building className={`w-4.5 h-4.5 transition-transform group-hover:scale-110 ${
-                      propertyMode === 'buy' && !selectedProfile ? 'stroke-[2.5]' : 'stroke-2'
-                    }`} />
-                    <span className={`text-[10px] mt-0.5 tracking-tight ${
-                      propertyMode === 'buy' && !selectedProfile ? 'font-black' : 'font-semibold'
-                    }`}>
+                    <Building className={`w-4.5 h-4.5 transition-transform group-hover:scale-110 ${propertyMode === 'buy' && !selectedProfile ? 'stroke-[2.5]' : 'stroke-2'
+                      }`} />
+                    <span className={`text-[10px] mt-0.5 tracking-tight ${propertyMode === 'buy' && !selectedProfile ? 'font-black' : 'font-semibold'
+                      }`}>
                       Buy
                     </span>
                   </button>
@@ -5818,22 +5803,22 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {/* ==================== ADD SPECIALIST PROFILE MODAL ==================== */}
       {addProfileModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div 
-            className="fixed inset-0" 
+          <div
+            className="fixed inset-0"
             onClick={() => setAddProfileModalOpen(false)}
           />
-          
+
           <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 sm:p-6 z-10 flex flex-col max-h-[88vh] animate-in fade-in zoom-in-95 duration-200">
-            
+
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4 shrink-0">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-teal-600" />
                 <h3 className="font-extrabold text-xs sm:text-sm text-slate-900 uppercase tracking-wider">
-                  List Your Profile — {profileModalCategory === 'influencers' ? '🎬 Creator Network' : 
-                                       profileModalCategory === 'properties' ? '🏠 Broker Network' : 
-                                       profileModalCategory === 'helpers' ? '🧹 Helper Network' : 
-                                       profileModalCategory === 'caterers' ? '🍽️ Chef Network' : 'Specialist Network'}
+                  List Your Profile — {profileModalCategory === 'influencers' ? '🎬 Creator Network' :
+                    profileModalCategory === 'properties' ? '🏠 Broker Network' :
+                      profileModalCategory === 'helpers' ? '🧹 Helper Network' :
+                        profileModalCategory === 'caterers' ? '🍽️ Chef Network' : 'Specialist Network'}
                 </h3>
               </div>
               <button
@@ -5854,7 +5839,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
             {/* Scrollable Form Body with Systematic 2-Column Grid */}
             <form onSubmit={handleAddProfileSubmit} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs text-slate-700 text-left">
-              
+
               {/* ── 🎬 INFLUENCERS & CREATORS ── */}
               {profileModalCategory === 'influencers' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -5999,7 +5984,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       </label>
                       <span className="text-[9px] text-teal-700 font-extrabold">Custom Rate per Reel/Service</span>
                     </div>
-                    
+
                     <div className="space-y-2">
                       {dynamicServices.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-2">
@@ -6072,18 +6057,16 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     <button
                       type="button"
                       onClick={() => setNewProfileListingType('agent')}
-                      className={`flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all ${
-                        newProfileListingType === 'agent' ? 'bg-white shadow-sm text-teal-700 border border-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                      }`}
+                      className={`flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all ${newProfileListingType === 'agent' ? 'bg-white shadow-sm text-teal-700 border border-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                        }`}
                     >
                       Real Estate Agent
                     </button>
                     <button
                       type="button"
                       onClick={() => setNewProfileListingType('property')}
-                      className={`flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all ${
-                        newProfileListingType === 'property' ? 'bg-white shadow-sm text-emerald-700 border border-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                      }`}
+                      className={`flex-1 py-2 text-[11px] sm:text-xs font-bold rounded-lg transition-all ${newProfileListingType === 'property' ? 'bg-white shadow-sm text-emerald-700 border border-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                        }`}
                     >
                       List a Property
                     </button>
@@ -6332,11 +6315,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                               setSelectedWorkTypes(next);
                               setNewProfileCategory(next.join(' • ') || wt);
                             }}
-                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                              isSelected
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected
                                 ? 'bg-teal-600 text-white shadow-xs font-extrabold'
                                 : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50'
-                            }`}
+                              }`}
                           >
                             {isSelected ? '✓ ' : '+ '}{wt}
                           </button>
@@ -6353,7 +6335,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       </label>
                       <span className="text-[9px] text-teal-700 font-extrabold">Custom Rate per Service</span>
                     </div>
-                    
+
                     <div className="space-y-2">
                       {dynamicServices.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-2">
@@ -6559,7 +6541,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       </label>
                       <span className="text-[9px] text-teal-700 font-extrabold">Custom Rate per Plate/Dish</span>
                     </div>
-                    
+
                     <div className="space-y-2">
                       {dynamicServices.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-2">
@@ -6650,7 +6632,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   }}
                   className="hidden"
                 />
-                
+
                 <label
                   htmlFor="avatar-photo-upload"
                   className="flex border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-3 flex-col items-center justify-center cursor-pointer bg-slate-50 hover:bg-teal-50/40 transition-all text-center group"
@@ -6684,7 +6666,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       {newProfilePhotos.length} Added
                     </span>
                   </div>
-                  
+
                   <input
                     type="file"
                     accept="image/*"
@@ -6741,7 +6723,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       {newProfileVideos.length} Added
                     </span>
                   </div>
-                  
+
                   <div className="flex gap-2">
                     <input
                       type="url"
@@ -6808,11 +6790,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {/* ==================== SPECIALIST CHECKOUT MODAL ==================== */}
       {specialistCheckoutOpen && specialistCheckoutPlan && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div 
-            className="fixed inset-0" 
+          <div
+            className="fixed inset-0"
             onClick={() => setSpecialistCheckoutOpen(false)}
           />
-          
+
           <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-205 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 shrink-0">
@@ -6877,9 +6859,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center space-y-3.5">
                   <div className="flex flex-col items-center">
                     <div className="w-36 h-36 bg-white border border-slate-200 rounded-2xl p-2 flex items-center justify-center shadow-sm overflow-hidden">
-                      <img loading="lazy" decoding="async" 
+                      <img loading="lazy" decoding="async"
                         src="/payment/QrCode.jpeg"
-                        alt="UPI QR Code" 
+                        alt="UPI QR Code"
                         className="w-full h-full object-contain rounded-xl"
                       />
                     </div>
@@ -6887,7 +6869,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   </div>
                   <div className="space-y-1 text-left">
                     <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider">UPI Transaction Ref (UTR) Number *</label>
-                    <input 
+                    <input
                       type="text"
                       placeholder="Enter 12-digit UTR number"
                       maxLength={12}
@@ -6904,15 +6886,42 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             <div className="space-y-2 pt-2 border-t border-slate-100 flex flex-col shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  if (!specialistCouponApplied && specialistPaymentMode === 'upi' && !specialistUpiRef.trim()) {
-                    alert('Please enter your 12-digit UPI UTR Transaction number to verify payment.');
+                onClick={async () => {
+                  if (currentRole === 'Admin') {
+                    updateSpecialistSubscription(specialistCheckoutPlan);
+                    setSpecialistCheckoutOpen(false);
+                    alert(`🎉 Admin activation complete: ${specialistCheckoutPlan} Plan is now active!`);
                     return;
                   }
-                  // Success activation
+                  if (specialistCouponApplied && specialistCouponInput.trim()) {
+                    try {
+                      const couponRes = await fetch('/api/coupons/validate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code: specialistCouponInput.trim() }),
+                      });
+                      const couponData = await couponRes.json();
+                      if (!couponRes.ok || !couponData.valid) {
+                        alert(couponData.error || 'Coupon validation failed.');
+                        setSpecialistCouponApplied(false);
+                        return;
+                      }
+                      updateSpecialistSubscription(specialistCheckoutPlan);
+                      setSpecialistCheckoutOpen(false);
+                      alert(`🎉 Coupon verified! Your Specialist profile has been upgraded to ${specialistCheckoutPlan} Plan.`);
+                      return;
+                    } catch {
+                      alert('Network error validating coupon.');
+                      return;
+                    }
+                  }
+                  if (specialistPaymentMode === 'upi' && !/^\d{12}$/.test(specialistUpiRef.trim())) {
+                    alert('Please enter a valid 12-digit UPI UTR Transaction number to verify payment.');
+                    return;
+                  }
                   updateSpecialistSubscription(specialistCheckoutPlan);
                   setSpecialistCheckoutOpen(false);
-                  alert(`🎉 Congratulations! Your Specialist profile has been successfully upgraded to ${specialistCheckoutPlan} Plan. Your Trusted Badge is now active!`);
+                  alert(`🎉 Payment reference submitted! Your Specialist profile has been upgraded to ${specialistCheckoutPlan} Plan.`);
                 }}
                 className="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer text-center uppercase tracking-wider"
               >
@@ -6935,7 +6944,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {viewEnquiriesModalOpen && (
         <div className="fixed inset-0 z-[650] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl relative animate-in zoom-in-95 duration-200 border border-slate-200 max-h-[85vh] flex flex-col text-left">
-            <button 
+            <button
               onClick={() => setViewEnquiriesModalOpen(false)}
               className="absolute top-4 right-4 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
@@ -7002,13 +7011,13 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     </div>
 
                     <div className="flex items-center gap-2 pt-1">
-                      <button 
+                      <button
                         onClick={() => alert(`Calling ${enq.senderName} at +91 ${enq.senderPhone}...`)}
                         className="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold py-1.5 rounded-xl transition-colors flex items-center justify-center gap-1 shadow-xs"
                       >
                         <Phone className="w-3.5 h-3.5" /> Call Buyer
                       </button>
-                      <button 
+                      <button
                         onClick={() => {
                           const msg = encodeURIComponent(`Hi ${enq.senderName}, regarding your inquiry for ${enq.propertyName}...`);
                           window.open(`https://wa.me/91${enq.senderPhone}?text=${msg}`, '_blank');
@@ -7033,7 +7042,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             {/* Top Red Accent Strip */}
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#e50914] via-[#ff3b30] to-[#e50914]" />
 
-            <button 
+            <button
               type="button"
               onClick={() => setEnquiryModalProperty(null)}
               className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer active:scale-95"
@@ -7055,10 +7064,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
             {/* Property Summary Card Preview with Thumbnail */}
             <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 flex items-center gap-3 mb-4.5">
-              <img 
-                src={enquiryModalProperty.avatar || (enquiryModalProperty.gallery && enquiryModalProperty.gallery[0]) || '/imagess/nobroker_3d_house.jpg'} 
-                alt={enquiryModalProperty.category || 'Property'} 
-                className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 shadow-2xs bg-slate-900" 
+              <img
+                src={enquiryModalProperty.avatar || (enquiryModalProperty.gallery && enquiryModalProperty.gallery[0]) || '/imagess/nobroker_3d_house.jpg'}
+                alt={enquiryModalProperty.category || 'Property'}
+                className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 shadow-2xs bg-slate-900"
               />
               <div className="min-w-0 flex-1 text-left">
                 <div className="flex items-center gap-1.5 mb-0.5">
@@ -7083,7 +7092,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               </div>
             </div>
 
-            <form 
+            <form
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!enquirySenderPhone.trim()) return showToast('Please enter your phone number', 'error');
@@ -7113,7 +7122,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             >
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Your Name</label>
-                <input 
+                <input
                   type="text"
                   required
                   placeholder="Enter your name"
@@ -7127,7 +7136,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Your Phone / WhatsApp Number</label>
                 <div className="relative flex items-center">
                   <span className="absolute left-3 text-xs font-bold text-slate-500 select-none">🇮🇳 +91</span>
-                  <input 
+                  <input
                     type="tel"
                     required
                     maxLength={10}
@@ -7141,7 +7150,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Message</label>
-                <textarea 
+                <textarea
                   rows={3}
                   value={enquiryMessage}
                   onChange={(e) => setEnquiryMessage(e.target.value)}
@@ -7176,9 +7185,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       )}
 
       {/* Real Estate "Post Property" detailed modal */}
-      <PostPropertyModal 
-        isOpen={postPropertyModalOpen} 
-        onClose={() => setPostPropertyModalOpen(false)} 
+      <PostPropertyModal
+        isOpen={postPropertyModalOpen}
+        onClose={() => setPostPropertyModalOpen(false)}
         onAddProperty={(newProp) => {
           localStorage.setItem('majh_boisar_user_has_posted_property', 'true');
           const existing = JSON.parse(localStorage.getItem('majh_boisar_user_properties') || '[]');
@@ -7193,19 +7202,19 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       />
 
       {/* Report Invalid Listing Modal */}
-      <ReportModal 
-        isOpen={reportModalOpen} 
-        onClose={() => setReportModalOpen(false)} 
-        listingId={reportTarget?.id || ''} 
-        listingType={reportTarget?.type || 'business'} 
-        listingName={reportTarget?.name || ''} 
+      <ReportModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        listingId={reportTarget?.id || ''}
+        listingType={reportTarget?.type || 'business'}
+        listingName={reportTarget?.name || ''}
       />
 
       {/* Buyer Call Pass Selection Modal (Plans) */}
       {buyerPassModalOpen && (
         <div className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative animate-in zoom-in-95 duration-200 border border-slate-200 text-left space-y-4">
-            <button 
+            <button
               onClick={() => setBuyerPassModalOpen(false)}
               className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
@@ -7235,13 +7244,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider">
                 Select Buyer Contact Pass Plan *
               </label>
-              
+
               {/* Option 1: 1 Call - ₹19 */}
-              <div 
+              <div
                 onClick={() => setBuyerPassOption('1_call')}
-                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between ${
-                  buyerPassOption === '1_call' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
+                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between ${buyerPassOption === '1_call' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
               >
                 <div>
                   <span className="bg-slate-100 text-slate-700 text-[8.5px] font-black px-2 py-0.5 rounded uppercase block w-max">Single Pass</span>
@@ -7254,11 +7262,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               </div>
 
               {/* Option 2: 5 Calls - ₹49 */}
-              <div 
+              <div
                 onClick={() => setBuyerPassOption('5_calls')}
-                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between relative overflow-hidden ${
-                  buyerPassOption === '5_calls' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
+                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between relative overflow-hidden ${buyerPassOption === '5_calls' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
               >
                 <div className="absolute top-0 right-0 bg-amber-400 text-slate-950 font-black text-[8px] px-2 py-0.5 rounded-bl uppercase">Most Popular</div>
                 <div>
@@ -7273,11 +7280,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               </div>
 
               {/* Option 3: Unlimited Pass - ₹99 */}
-              <div 
+              <div
                 onClick={() => setBuyerPassOption('unlimited')}
-                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between relative overflow-hidden ${
-                  buyerPassOption === 'unlimited' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
+                className={`p-3 border-2 rounded-2xl cursor-pointer transition-all flex items-center justify-between relative overflow-hidden ${buyerPassOption === 'unlimited' ? 'border-teal-600 bg-teal-50/50 ring-2 ring-teal-500/20 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'
+                  }`}
               >
                 <div className="absolute top-0 right-0 bg-emerald-500 text-white font-black text-[8px] px-2 py-0.5 rounded-bl uppercase">VIP Pass</div>
                 <div>
@@ -7332,7 +7338,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {buyerCheckoutModalOpen && (
         <div className="fixed inset-0 z-[230] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden z-10 flex flex-col max-h-[92vh] animate-in zoom-in-95 duration-200 text-left">
-            
+
             {/* Header */}
             <div className="bg-gradient-to-r from-teal-900 via-slate-900 to-teal-950 p-5 text-white relative">
               <div className="flex items-center justify-between">
@@ -7355,7 +7361,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             </div>
 
             <div className="p-5 space-y-4 overflow-y-auto">
-              
+
               {/* Product Info Card */}
               <div className="bg-gradient-to-br from-slate-50 via-teal-50/20 to-emerald-50/40 border border-teal-200/60 rounded-2xl p-4 flex justify-between items-center shadow-xs text-left">
                 <div>
@@ -7392,14 +7398,14 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 {/* QR Code Container */}
                 <div className="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
                   <div className="w-40 h-40 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-center overflow-hidden">
-                    <img 
+                    <img
                       src="/payment/QrCode.jpeg"
-                      alt="Majh Boisar Official UPI QR Code" 
+                      alt="Majh Boisar Official UPI QR Code"
                       className="w-full h-full object-contain rounded-xl"
                     />
                   </div>
                   <p className="text-[10px] text-slate-500 font-bold">Scan QR code using GPay, PhonePe, or Paytm</p>
-                  
+
 
                   <a
                     href={`upi://pay?pa=9307294733@okaxis&pn=MajhBoisar&am=${buyerPassOption === '1_call' ? 19 : buyerPassOption === '5_calls' ? 89 : 199}&cu=INR`}
@@ -7451,7 +7457,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       localStorage.setItem('majh_boisar_buyer_credits', newTotal.toString());
                     }
                     alert(`🎉 Payment Verified!\n\n${addedCredits} Call Credit(s) added! Total Credits: ${newTotal}.`);
-                    
+
                     if (targetCallProperty) {
                       handlePropertyContactCall(targetCallProperty, targetCallProperty.isWhatsapp);
                     }
@@ -7468,23 +7474,23 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
       {/* Fullscreen Photo Lightbox Modal */}
       {fullImagePreview && (
-        <div 
+        <div
           className="fixed inset-0 z-[300] bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
           onClick={() => setFullImagePreview(null)}
         >
-          <button 
+          <button
             onClick={() => setFullImagePreview(null)}
             className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer z-10"
             title="Close Full Photo"
           >
             <X className="w-6 h-6" />
           </button>
-          
+
           <div className="relative max-w-5xl max-h-[85vh] flex items-center justify-center p-2" onClick={(e) => e.stopPropagation()}>
-            <img 
-              src={fullImagePreview || undefined} 
-              alt="Property Full Preview" 
-              className="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/15 animate-in zoom-in-95 duration-200" 
+            <img
+              src={fullImagePreview || undefined}
+              alt="Property Full Preview"
+              className="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/15 animate-in zoom-in-95 duration-200"
             />
           </div>
           <p className="text-white/60 text-xs font-medium mt-3">Click anywhere to close full photo view</p>
@@ -7597,7 +7603,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => {
                   window.open(
                     'https://www.google.com/maps/search/?api=1&query=' +
-                      encodeURIComponent(selectedIconicPlace.mapQuery),
+                    encodeURIComponent(selectedIconicPlace.mapQuery),
                     '_blank'
                   );
                 }}

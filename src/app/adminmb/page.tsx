@@ -6,6 +6,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import BusinessRegistrationWizard from '@/components/BusinessRegistrationWizard';
 import { BOISAR_HOTELS } from '@/lib/hotelsData';
 import { resortsData, ResortVilla } from '@/lib/resortsData';
 import { BOISAR_FOOD_DIRECTORY, FoodItem } from '@/lib/foodDiningData';
@@ -534,6 +535,7 @@ export default function AdminPanelPage() {
   const [adminVehiclesList, setAdminVehiclesList] = useState<any[]>([]);
   const [adminVehicleSearchQuery, setAdminVehicleSearchQuery] = useState('');
   const [adminAddVehicleModalOpen, setAdminAddVehicleModalOpen] = useState(false);
+  const [editingVehicleId, setEditingVehicleId] = useState<number | null>(null);
   const [adminVehForm, setAdminVehForm] = useState({
     name: '',
     category: 'Car & Cab',
@@ -550,6 +552,7 @@ export default function AdminPanelPage() {
   const [adminTechniciansList, setAdminTechniciansList] = useState<any[]>([]);
   const [adminTechnicianSearchQuery, setAdminTechnicianSearchQuery] = useState('');
   const [adminAddTechModalOpen, setAdminAddTechModalOpen] = useState(false);
+  const [editingTechId, setEditingTechId] = useState<number | null>(null);
   const [adminTechForm, setAdminTechForm] = useState({
     name: '',
     category: 'AC Service',
@@ -567,6 +570,7 @@ export default function AdminPanelPage() {
   const [adminDonorSearchQuery, setAdminDonorSearchQuery] = useState('');
   const [adminDonorGroupFilter, setAdminDonorGroupFilter] = useState('All');
   const [adminAddDonorModalOpen, setAdminAddDonorModalOpen] = useState(false);
+  const [editingDonorId, setEditingDonorId] = useState<number | null>(null);
   const [adminDonorForm, setAdminDonorForm] = useState({
     name: '',
     bloodGroup: 'O+',
@@ -1407,7 +1411,7 @@ export default function AdminPanelPage() {
           return;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (typeof window !== 'undefined') {
       const savedRequests = localStorage.getItem('majh_boisar_deletion_requests');
@@ -1450,10 +1454,10 @@ export default function AdminPanelPage() {
 
     const entityLabel = isHotel ? `Hotel "${req.businessName || req.userName}"` :
       isBusiness ? `Business "${req.businessName || req.userName}"` :
-      isVehicle ? `Vehicle "${req.businessName || req.itemName || req.userName}"` :
-      isJob ? `Job Opening "${req.businessName || req.itemName || req.userName}"` :
-      isDonor ? `Blood Donor "${req.businessName || req.itemName || req.userName}"` :
-      `Account "${req.userName}" (+91 ${req.userPhone})`;
+        isVehicle ? `Vehicle "${req.businessName || req.itemName || req.userName}"` :
+          isJob ? `Job Opening "${req.businessName || req.itemName || req.userName}"` :
+            isDonor ? `Blood Donor "${req.businessName || req.itemName || req.userName}"` :
+              `Account "${req.userName}" (+91 ${req.userPhone})`;
 
     if (confirm(`Are you sure you want to approve deletion for ${entityLabel}? This will permanently remove it from the platform.`)) {
       // 1. Call API to execute deletion on server & update report status
@@ -1474,7 +1478,7 @@ export default function AdminPanelPage() {
           try {
             await fetch(`/api/vehicles?id=${vId}`, { method: 'DELETE' });
             setAdminVehiclesList(prev => prev.filter((v: any) => String(v.id) !== String(vId)));
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -1485,7 +1489,7 @@ export default function AdminPanelPage() {
           try {
             await fetch(`/api/jobs/${jId}`, { method: 'DELETE' });
             setAdminJobsList(prev => prev.filter((j: any) => String(j.id) !== String(jId)));
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -1496,7 +1500,7 @@ export default function AdminPanelPage() {
           try {
             await fetch(`/api/blood-donors?id=${dId}`, { method: 'DELETE' });
             setAdminDonorsList(prev => prev.filter((d: any) => String(d.id) !== String(dId)));
-          } catch (e) {}
+          } catch (e) { }
         }
       }
 
@@ -1564,7 +1568,7 @@ export default function AdminPanelPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: reqId, action: 'reject' })
       });
-    } catch (e) {}
+    } catch (e) { }
 
     const updated = deletionRequests.map(r => r.id === reqId ? { ...r, status: 'Rejected' as const } : r);
     setDeletionRequests(updated);
@@ -1587,34 +1591,43 @@ export default function AdminPanelPage() {
 
   const refreshUsers = async () => {
     try {
-      // 1. Fetch centralized registered users from DB
+      // 1. Fetch centralized registered users from DB (bypass browser/CDN cache)
       let serverUsers: any[] = [];
+      let fetchedFromServer = false;
       try {
-        const res = await fetch('/api/users');
+        const res = await fetch(`/api/users?_t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache' }
+        });
         if (res.ok) {
           const d = await res.json();
-          if (d && Array.isArray(d.users)) serverUsers = d.users;
+          if (d && Array.isArray(d.users)) {
+            serverUsers = d.users;
+            fetchedFromServer = true;
+          }
         }
       } catch (apiErr) {
         console.warn('Could not fetch from /api/users:', apiErr);
       }
 
-      // 2. Fetch local storage cached users and merge
+      // 2. Use authoritative server list when available; fallback to localStorage only if offline/API failed
       let list: any[] = [...serverUsers];
       if (typeof window !== 'undefined') {
-        const savedUsers = localStorage.getItem('majh_boisar_registered_users');
-        if (savedUsers) {
-          try {
-            const parsed = JSON.parse(savedUsers);
-            if (Array.isArray(parsed)) {
-              parsed.forEach((localU: any) => {
-                const cleanLocal = (localU.phone || '').replace(/\D/g, '');
-                if (cleanLocal && !list.some(u => (u.phone || '').replace(/\D/g, '').endsWith(cleanLocal.slice(-10)))) {
-                  list.push(localU);
-                }
-              });
-            }
-          } catch (e) { }
+        if (!fetchedFromServer) {
+          const savedUsers = localStorage.getItem('majh_boisar_registered_users');
+          if (savedUsers) {
+            try {
+              const parsed = JSON.parse(savedUsers);
+              if (Array.isArray(parsed)) {
+                parsed.forEach((localU: any) => {
+                  const cleanLocal = (localU.phone || '').replace(/\D/g, '');
+                  if (cleanLocal && !list.some(u => (u.phone || '').replace(/\D/g, '').endsWith(cleanLocal.slice(-10)))) {
+                    list.push(localU);
+                  }
+                });
+              }
+            } catch (e) { }
+          }
         }
 
         // 3. Check current active session user
@@ -1691,6 +1704,7 @@ export default function AdminPanelPage() {
 
   // Admin Direct Business Add Modal state (Complete Registration Fields)
   const [adminAddBizModalOpen, setAdminAddBizModalOpen] = useState(false);
+  const [adminWizardInitialCategory, setAdminWizardInitialCategory] = useState('');
   const [newBizName, setNewBizName] = useState('');
   const [newBizCategory, setNewBizCategory] = useState('Doctors');
   const [newBizCustomCat, setNewBizCustomCat] = useState('');
@@ -2235,6 +2249,7 @@ export default function AdminPanelPage() {
     const bg = isBackground === true;
     if (!bg) setLoading(true);
     fetchSystemStats();
+    refreshUsers();
     try {
       const resB = await fetch(`/api/businesses?showAll=true&_t=${Date.now()}`, { cache: 'no-store' });
       const dataB = await resB.json();
@@ -2409,9 +2424,23 @@ export default function AdminPanelPage() {
     if (isAdminPageUnlocked) {
       fetchAdminData();
       const interval = setInterval(() => {
-        fetchAdminData(true);
-      }, 45000);
-      return () => clearInterval(interval);
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          fetchAdminData(true);
+        }
+      }, 15000);
+      const handleRefreshOnReturn = () => {
+        if (document.visibilityState === 'visible') {
+          fetchAdminData(true);
+        }
+      };
+      const handleFocus = () => fetchAdminData(true);
+      document.addEventListener('visibilitychange', handleRefreshOnReturn);
+      window.addEventListener('focus', handleFocus);
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', handleRefreshOnReturn);
+        window.removeEventListener('focus', handleFocus);
+      };
     }
   }, [isAdminPageUnlocked]);
 
@@ -2716,6 +2745,11 @@ export default function AdminPanelPage() {
     }
   };
 
+  const handleRejectBusiness = async (id: number, name?: string) => {
+    if (!confirm(`Reject and permanently remove "${name || `Business #${id}`}" from Shop Applications?`)) return;
+    await handleDeleteBusiness(id);
+  };
+
   const handleDeleteVehicle = async (id: number, name: string) => {
     if (!confirm(`Are you sure you want to permanently delete "${name}" from Travels & Vehicles database?`)) return;
     try {
@@ -2736,6 +2770,22 @@ export default function AdminPanelPage() {
     }
   };
 
+  const openEditVehicleModal = (v: any) => {
+    setEditingVehicleId(Number(v.id));
+    setAdminVehForm({
+      name: v.name || '',
+      category: v.category || 'Car & Cab',
+      vehicleModel: v.vehicleModel || '',
+      capacity: v.capacity || '',
+      ratePerKm: v.ratePerKm || '',
+      location: v.location || '',
+      phone: v.phone || '',
+      timing: v.timing || '',
+      image: v.image || '',
+    });
+    setAdminAddVehicleModalOpen(true);
+  };
+
   const handleAdminAddVehicle = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminVehForm.name.trim() || !adminVehForm.phone.trim()) {
@@ -2743,28 +2793,42 @@ export default function AdminPanelPage() {
       return;
     }
     try {
+      const isEditing = editingVehicleId !== null;
+      const payload: Record<string, any> = {
+        name: adminVehForm.name.trim(),
+        category: adminVehForm.category,
+        vehicleModel: adminVehForm.vehicleModel.trim() || 'Standard Model',
+        capacity: adminVehForm.capacity.trim() || '4+1 Passengers',
+        ratePerKm: adminVehForm.ratePerKm.trim() || 'Affordable Local Rate',
+        location: adminVehForm.location.trim() || 'Boisar West',
+        phone: adminVehForm.phone.trim(),
+        timing: adminVehForm.timing.trim() || 'Daily 24x7',
+        image: adminVehForm.image.trim() || null,
+      };
+      if (isEditing) {
+        payload.id = editingVehicleId;
+      } else {
+        payload.features = ['Direct Owner Contact', '0% Commission', 'Verified Boisar Listing'];
+        payload.verified = true;
+      }
+
       const res = await fetch('/api/vehicles', {
-        method: 'POST',
+        method: isEditing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: adminVehForm.name.trim(),
-          category: adminVehForm.category,
-          vehicleModel: adminVehForm.vehicleModel.trim() || 'Standard Model',
-          capacity: adminVehForm.capacity.trim() || '4+1 Passengers',
-          ratePerKm: adminVehForm.ratePerKm.trim() || 'Affordable Local Rate',
-          location: adminVehForm.location.trim() || 'Boisar West',
-          phone: adminVehForm.phone.trim(),
-          timing: adminVehForm.timing.trim() || 'Daily 24x7',
-          image: adminVehForm.image.trim() || null,
-          features: ['Direct Owner Contact', '0% Commission', 'Verified Boisar Listing'],
-          verified: true
-        })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const saved = await res.json();
-        setAdminVehiclesList(prev => [saved, ...prev]);
-        logEvent(`Added new Vehicle: ${adminVehForm.name}`);
-        showToast(`🎉 Vehicle ${adminVehForm.name} Added Live!`, 'success');
+        if (isEditing) {
+          setAdminVehiclesList(prev => prev.map(item => Number(item.id) === Number(saved.id) ? saved : item));
+          logEvent(`Updated Vehicle #${saved.id}: ${adminVehForm.name}`);
+          showToast(`✅ Vehicle "${adminVehForm.name}" updated live!`, 'success');
+        } else {
+          setAdminVehiclesList(prev => [saved, ...prev]);
+          logEvent(`Added new Vehicle: ${adminVehForm.name}`);
+          showToast(`🎉 Vehicle ${adminVehForm.name} Added Live!`, 'success');
+        }
+        setEditingVehicleId(null);
         setAdminAddVehicleModalOpen(false);
         setAdminVehForm({
           name: '',
@@ -2778,11 +2842,12 @@ export default function AdminPanelPage() {
           image: '',
         });
       } else {
-        alert('Failed to add vehicle');
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || (isEditing ? 'Failed to update vehicle' : 'Failed to add vehicle'));
       }
     } catch (err) {
       console.error(err);
-      alert('Error adding vehicle');
+      alert('Error saving vehicle');
     }
   };
 
@@ -2890,6 +2955,22 @@ export default function AdminPanelPage() {
     }
   };
 
+  const openEditTechnicianModal = (t: any) => {
+    setEditingTechId(Number(t.id));
+    setAdminTechForm({
+      name: t.name || '',
+      category: t.category || 'AC Service',
+      experience: t.experience || '',
+      phone: t.phone || '',
+      location: t.location || '',
+      visitingFee: t.visitingFee || '',
+      timing: t.timing || '',
+      allowCalls: t.allowCalls !== false,
+      image: t.image || '',
+    });
+    setAdminAddTechModalOpen(true);
+  };
+
   const handleAdminAddTechnician = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminTechForm.name.trim() || !adminTechForm.phone.trim()) {
@@ -2897,27 +2978,41 @@ export default function AdminPanelPage() {
       return;
     }
     try {
+      const isEditing = editingTechId !== null;
+      const payload: Record<string, any> = {
+        name: adminTechForm.name.trim(),
+        category: adminTechForm.category,
+        experience: adminTechForm.experience.trim() || '5+ Yrs Experience',
+        phone: adminTechForm.phone.trim(),
+        location: adminTechForm.location.trim() || 'Boisar West',
+        visitingFee: adminTechForm.visitingFee.trim() || '₹199 Inspection Fee',
+        timing: adminTechForm.timing.trim() || 'Available On-Demand',
+        allowCalls: adminTechForm.allowCalls,
+        image: adminTechForm.image.trim() || null,
+      };
+      if (isEditing) {
+        payload.id = editingTechId;
+      } else {
+        payload.verified = true;
+      }
+
       const res = await fetch('/api/technicians', {
-        method: 'POST',
+        method: isEditing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: adminTechForm.name.trim(),
-          category: adminTechForm.category,
-          experience: adminTechForm.experience.trim() || '5+ Yrs Experience',
-          phone: adminTechForm.phone.trim(),
-          location: adminTechForm.location.trim() || 'Boisar West',
-          visitingFee: adminTechForm.visitingFee.trim() || '₹199 Inspection Fee',
-          timing: adminTechForm.timing.trim() || 'Available On-Demand',
-          allowCalls: adminTechForm.allowCalls,
-          image: adminTechForm.image.trim() || null,
-          verified: true
-        })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const saved = await res.json();
-        setAdminTechniciansList(prev => [saved, ...prev.filter(t => t.id !== saved.id)]);
-        logEvent(`Added new Home Technician: ${adminTechForm.name}`);
-        showToast(`🎉 Service Provider ${adminTechForm.name} Added Live!`, 'success');
+        if (isEditing) {
+          setAdminTechniciansList(prev => prev.map(item => Number(item.id) === Number(saved.id) ? saved : item));
+          logEvent(`Updated Home Service #${saved.id}: ${adminTechForm.name}`);
+          showToast(`✅ Service "${adminTechForm.name}" updated live!`, 'success');
+        } else {
+          setAdminTechniciansList(prev => [saved, ...prev.filter(t => t.id !== saved.id)]);
+          logEvent(`Added new Home Technician: ${adminTechForm.name}`);
+          showToast(`🎉 Service Provider ${adminTechForm.name} Added Live!`, 'success');
+        }
+        setEditingTechId(null);
         setAdminAddTechModalOpen(false);
         setAdminTechForm({
           name: '',
@@ -2932,11 +3027,11 @@ export default function AdminPanelPage() {
         });
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Failed to add service provider');
+        alert(err.error || (isEditing ? 'Failed to update service provider' : 'Failed to add service provider'));
       }
     } catch (err) {
       console.error(err);
-      alert('Error adding service provider');
+      alert('Error saving service provider');
     }
   };
 
@@ -3015,6 +3110,18 @@ export default function AdminPanelPage() {
     }
   };
 
+  const openEditDonorModal = (d: any) => {
+    setEditingDonorId(Number(d.id));
+    setAdminDonorForm({
+      name: d.name || '',
+      bloodGroup: (d.bloodGroup || 'O+').toUpperCase(),
+      location: d.location || 'Boisar West',
+      phone: d.phone || '',
+      lastDonated: d.lastDonated || 'Ready to donate',
+    });
+    setAdminAddDonorModalOpen(true);
+  };
+
   const handleAdminAddDonor = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminDonorForm.name.trim() || !adminDonorForm.phone.trim()) {
@@ -3022,23 +3129,37 @@ export default function AdminPanelPage() {
       return;
     }
     try {
+      const isEditing = editingDonorId !== null;
+      const payload: Record<string, any> = {
+        name: adminDonorForm.name.trim(),
+        bloodGroup: adminDonorForm.bloodGroup.trim(),
+        location: adminDonorForm.location.trim() || 'Boisar West',
+        phone: adminDonorForm.phone.trim(),
+        lastDonated: adminDonorForm.lastDonated.trim() || 'Ready to donate',
+      };
+      if (isEditing) {
+        payload.id = editingDonorId;
+      } else {
+        payload.verified = true;
+      }
+
       const res = await fetch('/api/blood-donors', {
-        method: 'POST',
+        method: isEditing ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: adminDonorForm.name.trim(),
-          bloodGroup: adminDonorForm.bloodGroup.trim(),
-          location: adminDonorForm.location.trim() || 'Boisar West',
-          phone: adminDonorForm.phone.trim(),
-          lastDonated: adminDonorForm.lastDonated.trim() || 'Ready to donate',
-          verified: true
-        })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const saved = await res.json();
-        setAdminDonorsList(prev => [saved, ...prev.filter(d => d.id !== saved.id)]);
-        logEvent(`Admin added Blood Donor "${adminDonorForm.name}" (${adminDonorForm.bloodGroup})`);
-        showToast(`🎉 Blood Donor "${adminDonorForm.name}" added and published live!`, 'success');
+        if (isEditing) {
+          setAdminDonorsList(prev => prev.map(item => Number(item.id) === Number(saved.id) ? saved : item));
+          logEvent(`Updated Blood Donor #${saved.id}: "${adminDonorForm.name}" (${adminDonorForm.bloodGroup})`);
+          showToast(`✅ Blood Donor "${adminDonorForm.name}" updated live!`, 'success');
+        } else {
+          setAdminDonorsList(prev => [saved, ...prev.filter(d => d.id !== saved.id)]);
+          logEvent(`Admin added Blood Donor "${adminDonorForm.name}" (${adminDonorForm.bloodGroup})`);
+          showToast(`🎉 Blood Donor "${adminDonorForm.name}" added and published live!`, 'success');
+        }
+        setEditingDonorId(null);
         setAdminAddDonorModalOpen(false);
         setAdminDonorForm({
           name: '',
@@ -3049,11 +3170,11 @@ export default function AdminPanelPage() {
         });
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.error || 'Failed to add blood donor');
+        alert(err.error || (isEditing ? 'Failed to update blood donor' : 'Failed to add blood donor'));
       }
     } catch (err) {
       console.error(err);
-      alert('Error adding blood donor');
+      alert('Error saving blood donor');
     }
   };
 
@@ -4055,12 +4176,12 @@ export default function AdminPanelPage() {
   });
 
   return (
-    <div className="bg-slate-55 min-h-screen py-10 text-slate-850">
+    <div className="bg-slate-55 min-h-screen pt-3 pb-6 text-slate-850">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
 
         {/* Header Block */}
-        <div className="border-b border-slate-200 pb-5 mb-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div className="border-b border-slate-200 pb-3.5 mb-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-3">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-teal-50 text-teal-650 border border-teal-100 shadow-sm">
                 <ShieldCheck className="w-6 h-6 animate-pulse" />
@@ -4132,7 +4253,10 @@ export default function AdminPanelPage() {
 
             {/* Add Business */}
             <button
-              onClick={() => setAdminAddBizModalOpen(true)}
+              onClick={() => {
+                setAdminWizardInitialCategory('');
+                setAdminAddBizModalOpen(true);
+              }}
               className="h-9 px-3.5 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0 select-none active:scale-95"
             >
               <PlusCircle className="w-3.5 h-3.5 shrink-0" />
@@ -4211,7 +4335,7 @@ export default function AdminPanelPage() {
             <span className="text-xs text-slate-400 font-semibold">Gathering administrative logs...</span>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-5">
 
             {/* Compact Stats Dashboard Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -4282,6 +4406,11 @@ export default function AdminPanelPage() {
                   key={tab.val}
                   onClick={() => {
                     setActiveAdminTab(tab.val as any);
+                    if (tab.val === 'users') {
+                      refreshUsers();
+                    } else {
+                      fetchAdminData(true);
+                    }
                     logEvent(`Switched console tab to: ${tab.fullLabel}`);
                   }}
                   className={`px-2.5 sm:px-3.5 py-2 text-xs font-bold flex items-center gap-1 sm:gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeAdminTab === tab.val
@@ -4321,12 +4450,22 @@ export default function AdminPanelPage() {
                             <h4 className="font-bold text-slate-800">{b.name}</h4>
                             <p className="text-[10px] text-slate-550 mt-0.5">{b.category} • {b.location}</p>
                           </div>
-                          <button
-                            onClick={() => handleVerifyBusiness(b.id, false)}
-                            className="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer shadow-sm"
-                          >
-                            Verify Profile
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRejectBusiness(b.id, b.name)}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition-colors cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleVerifyBusiness(b.id, false)}
+                              className="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer shadow-sm"
+                            >
+                              Verify Profile
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -4388,17 +4527,28 @@ export default function AdminPanelPage() {
                     ) : (
                       <div className="space-y-2.5">
                         {businesses.filter(b => !b.verified).map((b) => (
-                          <div key={b.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between gap-3 text-xs shadow-xs">
-                            <div>
-                              <h5 className="font-extrabold text-slate-800">{b.name}</h5>
+                          <div key={b.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between gap-2.5 text-xs shadow-xs">
+                            <div className="min-w-0">
+                              <h5 className="font-extrabold text-slate-800 break-words">{b.name}</h5>
                               <p className="text-[10px] text-slate-500 mt-0.5">{b.category} • {b.location}</p>
                             </div>
-                            <button
-                              onClick={() => handleVerifyBusiness(b.id, false)}
-                              className="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-1.5 rounded-lg transition-colors cursor-pointer shadow-xs shrink-0"
-                            >
-                              Approve
-                            </button>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleRejectBusiness(b.id, b.name)}
+                                className="bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition-colors cursor-pointer"
+                                title="Reject & Remove Application"
+                              >
+                                Reject
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleVerifyBusiness(b.id, false)}
+                                className="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-extrabold px-3 py-1.5 rounded-lg transition-colors cursor-pointer shadow-xs"
+                              >
+                                Approve
+                              </button>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -5513,27 +5663,53 @@ export default function AdminPanelPage() {
 
               return (
                 <div className="bg-white border border-slate-200 p-4 sm:p-6 rounded-3xl space-y-6 shadow-xs text-left">
-                  {/* Top Engine Banner */}
-                  <div className="bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                          <Coins className="w-3 h-3" />
-                          <span>Hotel Partner Commission &amp; Settlement Console</span>
-                        </div>
-                        <h2 className="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
-                          <span>Hotel Bookings &amp; Commission Settlement Engine</span>
-                        </h2>
-                        <p className="text-xs text-slate-300 font-medium max-w-2xl leading-relaxed">
-                          Platform ledger for Boisar hotel partner bookings. In <strong>Pay at Hotel</strong> bookings, guests pay the room bill directly to the hotel front desk upon check-in, and the hotel owes <strong>10% platform commission</strong> to Majh Boisar. In <strong>Prepaid Online</strong> bookings, platform retains 10% and settles net payout to the hotel.
-                        </p>
-                      </div>
 
-                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {/* Clean Header Bar */}
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                          Hotel Payouts &amp; Commission
+                        </h2>
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          10% Platform Fee
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 font-medium mt-0.5">
+                        Track hotel bookings, 10% platform commission, and partner settlement balances.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            const raw = localStorage.getItem('majh_boisar_hotel_bookings');
+                            if (raw) setAdminHotelBookings(JSON.parse(raw));
+                          } catch { }
+                          showToast(`Refreshed (${adminHotelBookings.length} booking records)`, 'success');
+                        }}
+                        className="h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Refresh</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleExportPayoutsCsv}
+                        className="h-9 px-3.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Export CSV</span>
+                      </button>
+
+                      {adminHotelBookings.length > 0 && (
                         <button
                           type="button"
                           onClick={() => {
-                            if (confirm('Clear all dummy & test hotel bookings? Ledger will be reset to ₹0.')) {
+                            if (confirm('Clear all dummy & test hotel bookings? Ledger will reset to ₹0.')) {
                               try {
                                 localStorage.removeItem('majh_boisar_hotel_bookings');
                                 for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -5545,286 +5721,202 @@ export default function AdminPanelPage() {
                                 localStorage.setItem('majh_purged_dummy_hotel_bookings_v4', 'true');
                                 setAdminHotelBookings([]);
                                 window.dispatchEvent(new Event('majh_boisar_hotel_bookings_updated'));
-                                showToast('All dummy bookings removed! Ledger reset to ₹0.', 'success');
-                              } catch (e) { }
+                                showToast('All dummy bookings removed. Ledger reset to ₹0.', 'success');
+                              } catch { }
                             }
                           }}
-                          className="bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
-                          title="Remove all test & dummy bookings"
+                          className="h-9 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5"
+                          title="Reset dummy test bookings"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Clear Dummy Bookings</span>
+                          <span>Reset Test Data</span>
                         </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            try {
-                              const raw = localStorage.getItem('majh_boisar_hotel_bookings');
-                              if (raw) setAdminHotelBookings(JSON.parse(raw));
-                            } catch (e) { }
-                            showToast(`Refreshed! Loaded ${adminHotelBookings.length} booking records.`, 'success');
-                          }}
-                          className="bg-white/10 hover:bg-white/20 text-white border border-white/10 text-xs font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
-                        >
-                          <RefreshCw className="w-3.5 h-3.5" />
-                          <span>Refresh</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleExportPayoutsCsv}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Export Commission CSV</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Quick Highlights Strip */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-white/10">
-                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Total Bookings</span>
-                        <span className="text-sm sm:text-base font-black text-white mt-0.5 block">{adminHotelBookings.length} Bookings</span>
-                      </div>
-                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Active Hotel Partners</span>
-                        <span className="text-sm sm:text-base font-black text-white mt-0.5 block">{partnerSummaries.length} Properties</span>
-                      </div>
-                      <div className="bg-white/5 border border-white/10 p-2.5 rounded-xl">
-                        <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider block">Commissions Cleared</span>
-                        <span className="text-sm sm:text-base font-black text-emerald-300 mt-0.5 block">
-                          ₹{totalCommissionCollected.toLocaleString('en-IN')} ({settledBookings.length} Cleared)
-                        </span>
-                      </div>
-                      <div className="bg-amber-500/10 border border-amber-500/20 p-2.5 rounded-xl">
-                        <span className="text-[9px] font-bold text-amber-300 uppercase tracking-wider block">Commissions Due</span>
-                        <span className="text-sm sm:text-base font-black text-amber-200 mt-0.5 block">
-                          ₹{pendingCommissionFromHotels.toLocaleString('en-IN')} Due to Platform
-                        </span>
-                      </div>
+                      )}
                     </div>
                   </div>
 
-                  {/* 4 Financial Stat KPI Cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl">
-                      <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider block">Total Bookings Volume (GMV)</span>
-                      <span className="text-lg sm:text-2xl font-black text-slate-900 mt-1 block">₹{totalGross.toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] text-slate-500 font-medium mt-0.5 block">100% total room tariff volume</span>
+                  {/* Single Clean 4-Card KPI Strip (Zero Duplicate Stats) */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="bg-slate-50/80 border border-slate-200/90 p-4 rounded-2xl">
+                      <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                        Bookings &amp; Partners
+                      </span>
+                      <span className="text-xl sm:text-2xl font-black text-slate-900 mt-1 block">
+                        {adminHotelBookings.length}
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
+                        {partnerSummaries.length} Active {partnerSummaries.length === 1 ? 'Hotel' : 'Hotels'}
+                      </span>
                     </div>
 
-                    <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl">
-                      <span className="text-[9px] font-black text-emerald-800 uppercase tracking-wider block">Platform Commission (10%)</span>
-                      <span className="text-lg sm:text-2xl font-black text-emerald-700 mt-1 block">₹{totalCommission.toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">Majh Boisar earned revenue</span>
+                    <div className="bg-slate-50/80 border border-slate-200/90 p-4 rounded-2xl">
+                      <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block">
+                        Booking Volume (GMV)
+                      </span>
+                      <span className="text-xl sm:text-2xl font-black text-slate-900 mt-1 block">
+                        ₹{totalGross.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
+                        10% Cut: ₹{totalCommission.toLocaleString('en-IN')}
+                      </span>
                     </div>
 
-                    <div className={`p-4 rounded-2xl border transition-all ${pendingCommissionFromHotels > 0 ? 'bg-amber-50/80 border-amber-300 ring-1 ring-amber-300/60' : 'bg-slate-50 border-slate-200'}`}>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black text-amber-900 uppercase tracking-wider block">Commission Due from Hotels</span>
-                        {pendingCommissionFromHotels > 0 && <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />}
-                      </div>
-                      <span className="text-lg sm:text-2xl font-black text-amber-900 mt-1 block">₹{pendingCommissionFromHotels.toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] text-amber-700 font-semibold mt-0.5 block">Hotel front desk collected cash</span>
+                    <div className={`p-4 rounded-2xl border ${pendingCommissionFromHotels > 0 ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50/80 border-slate-200/90'}`}>
+                      <span className="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider block">
+                        Commission Due
+                      </span>
+                      <span className={`text-xl sm:text-2xl font-black mt-1 block ${pendingCommissionFromHotels > 0 ? 'text-amber-900' : 'text-slate-900'}`}>
+                        ₹{pendingCommissionFromHotels.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-[11px] text-amber-700 font-medium mt-0.5 block">
+                        Pending from hotels
+                      </span>
                     </div>
 
-                    <div className="bg-blue-50/70 border border-blue-200 p-4 rounded-2xl">
-                      <span className="text-[9px] font-black text-blue-800 uppercase tracking-wider block">Commissions Collected</span>
-                      <span className="text-lg sm:text-2xl font-black text-blue-700 mt-1 block">₹{totalCommissionCollected.toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] text-blue-600 font-medium mt-0.5 block">Cleared via UPI / QR / Cash</span>
+                    <div className="bg-emerald-50/60 border border-emerald-200 p-4 rounded-2xl">
+                      <span className="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider block">
+                        Commission Cleared
+                      </span>
+                      <span className="text-xl sm:text-2xl font-black text-emerald-700 mt-1 block">
+                        ₹{totalCommissionCollected.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-[11px] text-emerald-700 font-medium mt-0.5 block">
+                        {settledBookings.length} Settled
+                      </span>
                     </div>
                   </div>
 
-                  {/* ── SECTION 1: HOTEL PARTNER ACCOUNTS & COMMISSION CARDS ── */}
+                  {/* ── SECTION 1: PARTNER SETTLEMENT BALANCES ── */}
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                      <div>
-                        <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-emerald-700" />
-                          <span>Hotel Partner Commission &amp; Settlement Balances ({partnerSummaries.length})</span>
-                        </h3>
-                        <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                          Audit each property's bookings, tariff collected at reception, and 10% platform commission status
-                        </p>
-                      </div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-emerald-700" />
+                        <span>Hotel Partner Balances ({partnerSummaries.length})</span>
+                      </h3>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                       {partnerSummaries.map((partner) => {
                         const hasPending = partner.pendingCommission > 0;
+                        const hasBank = Boolean(partner.pInfo.accNo || partner.pInfo.upi);
                         return (
                           <div
                             key={partner.name}
-                            className={`p-4 sm:p-5 rounded-3xl border transition-all space-y-3.5 ${hasPending
-                              ? 'bg-gradient-to-br from-white to-amber-50/30 border-amber-200 shadow-xs'
-                              : 'bg-white border-slate-200 shadow-2xs'
+                            className={`p-4 rounded-2xl border space-y-3 transition-all ${hasPending
+                              ? 'bg-amber-50/20 border-amber-200'
+                              : 'bg-white border-slate-200'
                               }`}
                           >
-                            {/* Card Top: Hotel Name, Badges & Edit Button */}
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="space-y-0.5">
-                                <div className="flex items-center gap-2">
-                                  <h4 className="font-black text-sm text-slate-900">{partner.name}</h4>
-                                  <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full">
-                                    ✓ Verified Partner
+                            {/* Top Row: Name + Contact + Bank Action */}
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h4 className="font-black text-sm text-slate-900 truncate">{partner.name}</h4>
+                                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                                    Verified
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-slate-500 font-medium">
-                                  Contact: <strong className="text-slate-800 font-bold">{partner.pInfo.phone}</strong>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                  Phone: <span className="font-bold text-slate-800">{partner.pInfo.phone}</span>
                                 </p>
                               </div>
 
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditPartnerBank(partner.hotelObj || { name: partner.name })}
-                                className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1 shrink-0"
-                                title="Edit Bank / UPI Details"
+                                className="h-8 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-xl transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
                               >
-                                <Edit className="w-3 h-3 text-slate-600" />
-                                <span>Edit Bank</span>
+                                <Edit className="w-3 h-3" />
+                                <span>{hasBank ? 'Edit Bank / UPI' : '+ Add Bank / UPI'}</span>
                               </button>
                             </div>
 
-                            {/* Saved Bank & UPI Credentials Box */}
-                            {partner.pInfo.accNo || partner.pInfo.upi ? (
-                              <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-3 space-y-2 text-xs">
-                                <div className="grid grid-cols-2 gap-2 text-[11px]">
-                                  <div>
-                                    <span className="text-[9px] text-slate-400 font-bold uppercase block">Beneficiary Name</span>
-                                    <strong className="text-slate-800 font-bold truncate block">{partner.pInfo.holder || '—'}</strong>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] text-slate-400 font-bold uppercase block">Bank Name</span>
-                                    <strong className="text-slate-800 font-bold truncate block">{partner.pInfo.bank || '—'}</strong>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] text-slate-400 font-bold uppercase block">Account Number</span>
-                                    <div className="flex items-center gap-1.5">
-                                      <strong className="font-mono text-slate-900 font-bold">{partner.pInfo.accNo || '—'}</strong>
-                                      {partner.pInfo.accNo && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            navigator.clipboard.writeText(partner.pInfo.accNo);
-                                            showToast(`Copied Account No: ${partner.pInfo.accNo}`, 'success');
-                                          }}
-                                          className="text-[9px] text-teal-700 hover:text-teal-900 font-bold cursor-pointer"
-                                        >
-                                          Copy
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <span className="text-[9px] text-slate-400 font-bold uppercase block">IFSC Code</span>
-                                    <div className="flex items-center gap-1.5">
-                                      <strong className="font-mono text-slate-900 font-bold">{partner.pInfo.ifsc || '—'}</strong>
-                                      {partner.pInfo.ifsc && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            navigator.clipboard.writeText(partner.pInfo.ifsc);
-                                            showToast(`Copied IFSC: ${partner.pInfo.ifsc}`, 'success');
-                                          }}
-                                          className="text-[9px] text-teal-700 hover:text-teal-900 font-bold cursor-pointer"
-                                        >
-                                          Copy
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
+                            {/* Compact Bank / UPI Line (if linked) */}
+                            {hasBank && (
+                              <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <div className="flex flex-wrap items-center gap-3 text-slate-700">
+                                  {partner.pInfo.upi && (
+                                    <span>
+                                      <strong className="text-slate-500">UPI:</strong>{' '}
+                                      <span className="font-mono font-bold text-slate-900">{partner.pInfo.upi}</span>
+                                    </span>
+                                  )}
+                                  {partner.pInfo.accNo && (
+                                    <span>
+                                      <strong className="text-slate-500">A/C:</strong>{' '}
+                                      <span className="font-mono font-bold text-slate-900">{partner.pInfo.accNo}</span>
+                                      {partner.pInfo.ifsc ? ` (${partner.pInfo.ifsc})` : ''}
+                                    </span>
+                                  )}
                                 </div>
-
                                 {partner.pInfo.upi && (
-                                  <div className="pt-1.5 border-t border-slate-200 flex items-center justify-between">
-                                    <div className="flex items-center gap-1 text-[11px]">
-                                      <span className="text-slate-400 text-[10px] font-bold uppercase">⚡ UPI:</span>
-                                      <strong className="font-mono text-slate-900 font-bold">{partner.pInfo.upi}</strong>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        navigator.clipboard.writeText(partner.pInfo.upi);
-                                        showToast(`Copied UPI: ${partner.pInfo.upi}`, 'success');
-                                      }}
-                                      className="text-[10px] text-teal-700 font-bold hover:underline cursor-pointer"
-                                    >
-                                      📋 Copy UPI
-                                    </button>
-                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(partner.pInfo.upi);
+                                      showToast(`Copied UPI: ${partner.pInfo.upi}`, 'success');
+                                    }}
+                                    className="text-[11px] text-blue-600 hover:underline font-bold cursor-pointer"
+                                  >
+                                    Copy UPI
+                                  </button>
                                 )}
-                              </div>
-                            ) : (
-                              <div className="bg-slate-50/60 border border-dashed border-slate-200 rounded-2xl p-3 text-center">
-                                <p className="text-[11px] text-slate-400 font-medium">Bank &amp; UPI account not linked yet</p>
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEditPartnerBank(partner.hotelObj || { name: partner.name })}
-                                  className="text-[11px] text-teal-700 font-black hover:underline mt-1 inline-flex items-center gap-1 cursor-pointer"
-                                >
-                                  <span>+ Add Bank / UPI Details</span>
-                                </button>
                               </div>
                             )}
 
-                            {/* Property Financial Numbers */}
-                            <div className="grid grid-cols-3 gap-2 text-center bg-white p-2.5 rounded-2xl border border-slate-150">
+                            {/* Clean 3-Stat Row */}
+                            <div className="grid grid-cols-3 gap-2 bg-slate-50/70 p-2.5 rounded-xl border border-slate-100 text-center">
                               <div>
-                                <span className="text-[9px] text-slate-400 uppercase font-bold block">Tariff Collected</span>
-                                <strong className="text-xs font-black text-slate-800">₹{partner.gross.toLocaleString('en-IN')}</strong>
+                                <span className="text-[10px] text-slate-500 font-semibold block">Tariff ({partner.totalBookings})</span>
+                                <strong className="text-xs sm:text-sm font-black text-slate-900">₹{partner.gross.toLocaleString('en-IN')}</strong>
                               </div>
                               <div>
-                                <span className="text-[9px] text-slate-400 uppercase font-bold block">Commission Cleared</span>
-                                <strong className="text-xs font-black text-emerald-700">₹{partner.settled.toLocaleString('en-IN')}</strong>
+                                <span className="text-[10px] text-slate-500 font-semibold block">Cleared</span>
+                                <strong className="text-xs sm:text-sm font-black text-emerald-700">₹{partner.settled.toLocaleString('en-IN')}</strong>
                               </div>
                               <div>
-                                <span className="text-[9px] text-amber-800 uppercase font-bold block">Commission Due</span>
-                                <strong className={`text-xs font-black ${hasPending ? 'text-amber-900' : 'text-slate-500'}`}>
+                                <span className="text-[10px] text-slate-500 font-semibold block">Due</span>
+                                <strong className={`text-xs sm:text-sm font-black ${hasPending ? 'text-amber-700' : 'text-slate-500'}`}>
                                   ₹{partner.pendingCommission.toLocaleString('en-IN')}
                                 </strong>
                               </div>
                             </div>
 
-                            {/* Actions: Record Collection & WhatsApp Statement */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <span className="text-[11px] text-slate-500 font-medium">
+                            {/* Action Row (Clean & Minimal) */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                              <span className="text-[11px] font-bold">
                                 {hasPending ? (
-                                  <span className="text-amber-800 font-bold">⚠️ Hotel owes ₹{partner.pendingCommission.toLocaleString('en-IN')} ({partner.pendingCount} bookings)</span>
+                                  <span className="text-amber-800">₹{partner.pendingCommission.toLocaleString('en-IN')} due ({partner.pendingCount} pending)</span>
                                 ) : (
-                                  <span className="text-emerald-700 font-bold">✓ All commissions cleared</span>
+                                  <span className="text-emerald-700 flex items-center gap-1">
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                    All settled
+                                  </span>
                                 )}
                               </span>
 
-                              <div className="flex items-center gap-2">
-                                {hasPending && (
+                              {hasPending && (
+                                <div className="flex items-center gap-2">
                                   <button
                                     type="button"
                                     onClick={() => handleSendCommissionWhatsAppInvoice(partner)}
-                                    className="text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                                    title="Send Commission Statement on WhatsApp"
+                                    className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer"
                                   >
-                                    <span>📲 Request via WhatsApp</span>
+                                    WhatsApp Bill
                                   </button>
-                                )}
-
-                                <button
-                                  type="button"
-                                  disabled={!hasPending}
-                                  onClick={() => {
-                                    setSelectedHotelForBatchPayout(partner.name);
-                                    setBatchPayoutUtrInput(`COMM-REC-${Date.now().toString().slice(-6)}`);
-                                    setBatchPayoutModalOpen(true);
-                                  }}
-                                  className={`text-xs font-black px-4 py-2 rounded-xl transition-all cursor-pointer shadow-xs ${hasPending
-                                    ? 'bg-purple-900 hover:bg-purple-950 text-white active:scale-98'
-                                    : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                    }`}
-                                >
-                                  ⚡ Mark ₹{partner.pendingCommission.toLocaleString('en-IN')} Received
-                                </button>
-                              </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedHotelForBatchPayout(partner.name);
+                                      setBatchPayoutUtrInput(`COMM-REC-${Date.now().toString().slice(-6)}`);
+                                      setBatchPayoutModalOpen(true);
+                                    }}
+                                    className="text-[11px] font-black px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer"
+                                  >
+                                    Mark ₹{partner.pendingCommission.toLocaleString('en-IN')} Paid
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
@@ -5832,103 +5924,100 @@ export default function AdminPanelPage() {
                     </div>
                   </div>
 
-                  {/* ── SECTION 2: LIVE BOOKINGS COMMISSION LEDGER ── */}
-                  <div className="space-y-4 pt-4 border-t border-slate-200">
+                  {/* ── SECTION 2: BOOKINGS LEDGER ── */}
+                  <div className="space-y-3.5 pt-4 border-t border-slate-200">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                          <Coins className="w-4 h-4 text-emerald-700" />
-                          <span>Individual Hotel Bookings Commission Ledger ({filteredBookings.length})</span>
-                        </h3>
-                        <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                          Audit every room reservation, room tariff collected at front desk, and 10% platform commission status
-                        </p>
-                      </div>
+                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <Coins className="w-4 h-4 text-emerald-700" />
+                        <span>Bookings Ledger ({filteredBookings.length})</span>
+                      </h3>
 
-                      {/* Status Tabs */}
-                      <div className="w-full sm:w-auto overflow-x-auto pb-1 scrollbar-hide touch-pan-x">
-                        <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 min-w-max shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => setPayoutStatusFilter('all')}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutStatusFilter === 'all'
-                              ? 'bg-slate-900 text-white font-black shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                          >
-                            All ({adminHotelBookings.length})
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPayoutStatusFilter('pending')}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0 ${payoutStatusFilter === 'pending'
-                              ? 'bg-amber-800 text-white font-black shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                          >
-                            <span>Pending</span>
-                            <span className="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded-full">
-                              {adminHotelBookings.filter(b => (b.payoutStatus || '').toLowerCase() !== 'settled').length}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPayoutStatusFilter('settled')}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${payoutStatusFilter === 'settled'
-                              ? 'bg-emerald-800 text-white font-black shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                          >
-                            Cleared ({adminHotelBookings.filter(b => (b.payoutStatus || '').toLowerCase() === 'settled').length})
-                          </button>
+                      <div className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+                        <button
+                          type="button"
+                          onClick={() => setPayoutStatusFilter('all')}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${payoutStatusFilter === 'all'
+                            ? 'bg-white text-slate-900 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                          All ({adminHotelBookings.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPayoutStatusFilter('pending')}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${payoutStatusFilter === 'pending'
+                            ? 'bg-white text-amber-800 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                          Pending ({adminHotelBookings.filter(b => (b.payoutStatus || '').toLowerCase() !== 'settled').length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPayoutStatusFilter('settled')}
+                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${payoutStatusFilter === 'settled'
+                            ? 'bg-white text-emerald-800 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                          Cleared ({adminHotelBookings.filter(b => (b.payoutStatus || '').toLowerCase() === 'settled').length})
+                        </button>
+                      </div>
+                    </div>
+
+                    {adminHotelBookings.length > 0 && (
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div className="relative flex-1">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={payoutSearchQuery}
+                            onChange={e => setPayoutSearchQuery(e.target.value)}
+                            placeholder="Search guest, phone, booking ID, hotel, or UTR..."
+                            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:border-slate-400 rounded-xl text-xs font-semibold text-slate-800 outline-none"
+                          />
                         </div>
-                      </div>
-                    </div>
 
-                    {/* Filter & Search Bar */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                      <div className="relative flex-1">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={payoutSearchQuery}
-                          onChange={e => setPayoutSearchQuery(e.target.value)}
-                          placeholder="Search by Guest Name, Phone, Booking ID, Hotel, or UTR..."
-                          className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-bold text-slate-800 outline-none placeholder:font-normal"
-                        />
+                        <select
+                          value={payoutHotelFilter}
+                          onChange={e => setPayoutHotelFilter(e.target.value)}
+                          className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none cursor-pointer"
+                        >
+                          <option value="all">All Hotels ({partnerSummaries.length})</option>
+                          {partnerSummaries.map(p => (
+                            <option key={p.name} value={p.name}>{p.name}</option>
+                          ))}
+                        </select>
                       </div>
-
-                      <select
-                        value={payoutHotelFilter}
-                        onChange={e => setPayoutHotelFilter(e.target.value)}
-                        className="bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none cursor-pointer"
-                      >
-                        <option value="all">🏨 All Properties ({partnerSummaries.length})</option>
-                        {partnerSummaries.map(p => (
-                          <option key={p.name} value={p.name}>{p.name}</option>
-                        ))}
-                      </select>
-                    </div>
+                    )}
 
                     {/* Ledger List */}
                     {filteredBookings.length === 0 ? (
-                      <div className="p-12 text-center space-y-2 bg-slate-50 rounded-3xl border border-slate-200">
-                        <span className="text-3xl block">🔍</span>
-                        <h4 className="font-black text-sm text-slate-800">No booking commission records match your filter</h4>
-                        <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                          Try adjusting your search query, property filter, or status toggle to view bookings.
+                      <div className="p-8 text-center space-y-2 bg-slate-50/70 rounded-2xl border border-slate-200">
+                        <h4 className="font-extrabold text-sm text-slate-700">
+                          {adminHotelBookings.length === 0
+                            ? 'No hotel bookings yet'
+                            : 'No bookings match your current filter'}
+                        </h4>
+                        <p className="text-xs text-slate-500">
+                          {adminHotelBookings.length === 0
+                            ? 'Once customers reserve hotel rooms, bookings and 10% commissions will appear here.'
+                            : 'Clear or adjust your search filter to see all bookings.'}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPayoutStatusFilter('all');
-                            setPayoutHotelFilter('all');
-                            setPayoutSearchQuery('');
-                          }}
-                          className="mt-2 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
-                        >
-                          Reset Filters
-                        </button>
+                        {adminHotelBookings.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPayoutStatusFilter('all');
+                              setPayoutHotelFilter('all');
+                              setPayoutSearchQuery('');
+                            }}
+                            className="text-xs font-bold text-blue-600 hover:underline cursor-pointer pt-1"
+                          >
+                            Reset Filters
+                          </button>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-3">
@@ -6146,40 +6235,9 @@ export default function AdminPanelPage() {
 
                 {adminListingSubTab === 'businesses' ? (
                   <>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider">Local Business Directories</h3>
-                        <p className="text-[11px] text-slate-500 font-medium mt-0.5">Review listing stats, toggle verified checkmarks, multi-select bulk operations, and search listings.</p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={() => {
-                            setNewBizCategory('Home Loan');
-                            setAdminAddBizModalOpen(true);
-                          }}
-                          className="bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                          title="Directly add a Business under Loans Categories"
-                        >
-                          <span>🏦 + Add Loan Biz</span>
-                        </button>
-                        <button
-                          onClick={() => {
-                            setNewBizCategory('Health Insurance');
-                            setAdminAddBizModalOpen(true);
-                          }}
-                          className="bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                          title="Directly add a Business under Insurance Categories"
-                        >
-                          <span>🛡️ + Add Insurance Biz</span>
-                        </button>
-                        <button
-                          onClick={() => setAdminAddBizModalOpen(true)}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
-                        >
-                          <PlusCircle className="w-4 h-4" />
-                          <span>➕ Add Direct Business</span>
-                        </button>
-                      </div>
+                    <div>
+                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider">Local Business Directories</h3>
+                      <p className="text-[11px] text-slate-500 font-medium mt-0.5">Review listing stats, toggle verified checkmarks, multi-select bulk operations, and search listings.</p>
                     </div>
 
                     {/* Admin Search Bar & Multi-Select Controls */}
@@ -6238,77 +6296,31 @@ export default function AdminPanelPage() {
                       )}
                     </div>
 
-                    {/* Filter Pills: Status (Live, On Hold) & Category */}
+                    {/* Filter Bar: Status Dropdown & Category */}
                     <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200/90 rounded-xl p-2.5 shadow-2xs">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider pl-1">Status:</span>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizStatusFilter('all')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${adminBizStatusFilter === 'all'
-                          ? 'bg-slate-900 text-white shadow-2xs font-black'
-                          : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider pl-1">Status:</span>
+                        <select
+                          value={adminBizStatusFilter}
+                          onChange={(e) => setAdminBizStatusFilter(e.target.value as 'all' | 'live' | 'hold')}
+                          aria-label="Filter businesses by status"
+                          className={`border text-xs font-bold rounded-lg px-2.5 py-1 focus:outline-none focus:border-teal-500 cursor-pointer ${
+                            adminBizStatusFilter === 'live'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : adminBizStatusFilter === 'hold'
+                                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                : 'bg-slate-50 border-slate-200 text-slate-800'
                           }`}
-                      >
-                        All ({businesses.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizStatusFilter('live')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${adminBizStatusFilter === 'live'
-                          ? 'bg-emerald-700 text-white shadow-xs font-black ring-2 ring-emerald-400'
-                          : 'bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/70'
-                          }`}
-                      >
-                        <span>🟢 Live ({liveBizCount})</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizStatusFilter('hold')}
-                        className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${adminBizStatusFilter === 'hold'
-                          ? 'bg-amber-600 text-white shadow-xs font-black ring-2 ring-amber-400'
-                          : 'bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100/70'
-                          }`}
-                      >
-                        <span>⏸️ On Hold / Hidden ({holdBizCount})</span>
-                      </button>
-
-                      <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
-
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Category:</span>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizCategoryFilter('all')}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${adminBizCategoryFilter === 'all'
-                          ? 'bg-slate-800 text-white shadow-2xs font-bold'
-                          : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100'
-                          }`}
-                      >
-                        All Categories
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizCategoryFilter('loans')}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${adminBizCategoryFilter === 'loans'
-                          ? 'bg-teal-700 text-white shadow-xs font-black ring-2 ring-teal-400'
-                          : 'bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100/70'
-                          }`}
-                      >
-                        <span>🏦 Loans ({loansBizCount})</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAdminBizCategoryFilter('insurance')}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${adminBizCategoryFilter === 'insurance'
-                          ? 'bg-sky-700 text-white shadow-xs font-black ring-2 ring-sky-400'
-                          : 'bg-sky-50 border border-sky-200 text-sky-800 hover:bg-sky-100/70'
-                          }`}
-                      >
-                        <span>🛡️ Insurance ({insuranceBizCount})</span>
-                      </button>
+                        >
+                          <option value="all">All ({businesses.length})</option>
+                          <option value="live">🟢 Live ({liveBizCount})</option>
+                          <option value="hold">⏸️ On Hold / Hidden ({holdBizCount})</option>
+                        </select>
+                      </div>
 
                       {/* Dropdown for specific category */}
                       <select
-                        value={['all', 'loans', 'insurance'].includes(adminBizCategoryFilter) ? '' : adminBizCategoryFilter}
+                        value={adminBizCategoryFilter === 'all' ? '' : adminBizCategoryFilter}
                         onChange={(e) => setAdminBizCategoryFilter(e.target.value || 'all')}
                         className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-2.5 py-1 focus:outline-none focus:border-teal-500 cursor-pointer ml-auto"
                       >
@@ -6798,7 +6810,21 @@ export default function AdminPanelPage() {
                             <span>Refresh</span>
                           </button>
                           <button
-                            onClick={() => setAdminAddVehicleModalOpen(true)}
+                            onClick={() => {
+                              setEditingVehicleId(null);
+                              setAdminVehForm({
+                                name: '',
+                                category: 'Car & Cab',
+                                vehicleModel: '',
+                                capacity: '4+1 Passengers',
+                                ratePerKm: '₹12/km (AC Local & Outstation)',
+                                location: 'Boisar West & Station',
+                                phone: '',
+                                timing: '24x7 Available on Call',
+                                image: '',
+                              });
+                              setAdminAddVehicleModalOpen(true);
+                            }}
                             className="bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                           >
                             <PlusCircle className="w-4 h-4" />
@@ -6923,6 +6949,14 @@ export default function AdminPanelPage() {
                                   <td className="py-3 px-3 text-center">
                                     <div className="flex items-center justify-center gap-1.5">
                                       <button
+                                        onClick={() => openEditVehicleModal(v)}
+                                        className="text-[10px] font-black text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                                        title="Edit Vehicle & Driver Details"
+                                      >
+                                        <Edit className="w-3 h-3" />
+                                        <span>Edit</span>
+                                      </button>
+                                      <button
                                         onClick={() => handleToggleFeatureVehicle(v.id, Boolean(v.featured))}
                                         className={`text-[10px] font-black px-2 py-1 rounded-lg border transition-all cursor-pointer whitespace-nowrap ${v.featured
                                           ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs hover:bg-amber-500'
@@ -6999,7 +7033,21 @@ export default function AdminPanelPage() {
                             <span>Refresh</span>
                           </button>
                           <button
-                            onClick={() => setAdminAddTechModalOpen(true)}
+                            onClick={() => {
+                              setEditingTechId(null);
+                              setAdminTechForm({
+                                name: '',
+                                category: 'AC Service',
+                                experience: '5+ Yrs Experience',
+                                phone: '',
+                                location: 'Boisar West',
+                                visitingFee: '₹199 Inspection Fee',
+                                timing: 'Available On-Demand',
+                                allowCalls: true,
+                                image: '',
+                              });
+                              setAdminAddTechModalOpen(true);
+                            }}
                             className="bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                           >
                             <PlusCircle className="w-4 h-4" />
@@ -7136,6 +7184,14 @@ export default function AdminPanelPage() {
                                   <td className="py-3 px-3 text-center">
                                     <div className="flex items-center justify-center gap-1.5">
                                       <button
+                                        onClick={() => openEditTechnicianModal(t)}
+                                        className="text-[10px] font-black text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                                        title="Edit Service Provider Details"
+                                      >
+                                        <Edit className="w-3 h-3" />
+                                        <span>Edit</span>
+                                      </button>
+                                      <button
                                         onClick={() => handleToggleFeatureTechnician(t.id, Boolean(t.featured))}
                                         className={`text-[10px] font-black px-2 py-1 rounded-lg border transition-all cursor-pointer whitespace-nowrap ${t.featured
                                           ? 'bg-amber-400 text-slate-950 border-amber-500 shadow-2xs hover:bg-amber-500'
@@ -7212,7 +7268,17 @@ export default function AdminPanelPage() {
                             <span>Refresh</span>
                           </button>
                           <button
-                            onClick={() => setAdminAddDonorModalOpen(true)}
+                            onClick={() => {
+                              setEditingDonorId(null);
+                              setAdminDonorForm({
+                                name: '',
+                                bloodGroup: 'O+',
+                                location: 'Boisar West',
+                                phone: '',
+                                lastDonated: 'Ready to donate',
+                              });
+                              setAdminAddDonorModalOpen(true);
+                            }}
                             className="bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                           >
                             <PlusCircle className="w-4 h-4" />
@@ -7363,6 +7429,14 @@ export default function AdminPanelPage() {
                                   </td>
                                   <td className="py-3 px-3 text-center">
                                     <div className="flex items-center justify-center gap-1.5">
+                                      <button
+                                        onClick={() => openEditDonorModal(d)}
+                                        className="text-[10px] font-black text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                                        title="Edit Blood Donor Details"
+                                      >
+                                        <Edit className="w-3 h-3" />
+                                        <span>Edit</span>
+                                      </button>
                                       {d.verified ? (
                                         <button
                                           onClick={() => handleToggleApproveDonor(d.id, true)}
@@ -10314,7 +10388,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== ADMIN EDIT BUSINESS DETAILS MODAL ==================== */}
       {adminEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="fixed inset-0" onClick={() => setAdminEditModalOpen(false)} />
           <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
@@ -10834,919 +10908,53 @@ export default function AdminPanelPage() {
           </div>
         </div>
       )}
-      {/* ==================== ADMIN DIRECT BUSINESS CREATION MODAL ==================== */}
+      {/* ==================== ADMIN 4-STEP BUSINESS REGISTRATION MODAL ==================== */}
       {adminAddBizModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/65 backdrop-blur-sm p-2 sm:p-4">
           <div className="fixed inset-0" onClick={() => setAdminAddBizModalOpen(false)} />
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3.5 mb-4 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">➕ Add Direct Business / Profile — Admin Entry</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">Create verified listings directly. Tagged with "👑 Created by Admin".</p>
-                </div>
+          <div className="relative w-full max-w-5xl bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 z-10 flex flex-col max-h-[94vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
+            {/* Compact Admin Header Strip */}
+            <div className="sticky top-0 z-20 flex items-center justify-between bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 py-3 rounded-t-3xl">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-black uppercase tracking-wider shrink-0">
+                  👑 Admin Entry
+                </span>
+                <span className="text-xs sm:text-sm font-black text-slate-900 truncate">
+                  Add Business (Unlimited • Editable Owner Number)
+                </span>
               </div>
               <button
+                type="button"
                 onClick={() => setAdminAddBizModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer shrink-0"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Form Body */}
-            <form onSubmit={handleCreateDirectAdminBusiness} className="space-y-5 text-xs text-slate-700">
-              
-              {/* SECTION 1: Business Details & Structured Address */}
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3.5">
-                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                  <h4 className="font-black text-xs text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>🏢</span> Business Details &amp; Address
-                  </h4>
-                  <button
-                    type="button"
-                    onClick={handleAutoDetectAdminLocation}
-                    disabled={isDetectingAdminLocation}
-                    className="text-[10px] font-black text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
-                  >
-                    <span>📍</span>
-                    <span>{isDetectingAdminLocation ? 'Detecting GPS...' : 'Auto-Fetch GPS'}</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Business Name */}
-                  <div className="sm:col-span-2">
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Business / Shop Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={newBizName}
-                      onChange={(e) => setNewBizName(e.target.value)}
-                      placeholder="e.g. Dr. Sameer Khan Clinic or Nevada Family Restaurant"
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                    />
-                  </div>
-
-                  {/* Category Selection with Loans & Insurance Multi-Select Quick Chips */}
-                  <div className="sm:col-span-2 bg-gradient-to-r from-emerald-50/80 via-teal-50/60 to-sky-50/80 border border-teal-200/90 rounded-2xl p-3.5 space-y-3 shadow-2xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200/60 pb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🏦</span>
-                        <div>
-                          <h5 className="text-[11px] font-black text-teal-950 uppercase tracking-wide">
-                            Loans &amp; Insurance Categories Select
-                          </h5>
-                          <p className="text-[10px] text-teal-700 font-medium">
-                            Click multiple categories below to assign all offered loan or insurance services
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-[10px] text-teal-700 font-bold bg-white/80 px-2.5 py-0.5 rounded-full border border-teal-200 shadow-2xs">
-                        💡 Multi-Select Enabled
-                      </span>
-                    </div>
-
-                    {/* Selected Categories Box (Displays all currently selected categories with ✕ removal) */}
-                    {parseCategories(newBizCategory).length > 0 && (
-                      <div className="bg-white border border-teal-300 rounded-xl p-2.5 shadow-2xs space-y-1.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1">
-                            <span>🏷️ Added Categories:</span>
-                            <span className="bg-teal-700 text-white text-[9px] px-1.5 py-0.2 rounded-full font-bold">
-                              {parseCategories(newBizCategory).length}
-                            </span>
-                          </span>
-                          {parseCategories(newBizCategory).length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => setNewBizCategory(parseCategories(newBizCategory)[0])}
-                              className="text-[9px] text-slate-400 hover:text-rose-600 font-bold cursor-pointer"
-                            >
-                              Clear extra
-                            </button>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {parseCategories(newBizCategory).map(cat => {
-                            const isLoan = LOAN_CATEGORIES.some(c => c.toLowerCase() === cat.toLowerCase());
-                            const isIns = INSURANCE_CATEGORIES.some(c => c.toLowerCase() === cat.toLowerCase());
-                            return (
-                              <span
-                                key={cat}
-                                className={`inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-lg border shadow-2xs transition-all ${
-                                  isLoan
-                                    ? 'bg-teal-50 border-teal-300 text-teal-900'
-                                    : isIns
-                                    ? 'bg-sky-50 border-sky-300 text-sky-900'
-                                    : 'bg-slate-100 border-slate-300 text-slate-800'
-                                }`}
-                              >
-                                <span>{isLoan ? '🏦' : isIns ? '🛡️' : '🏢'}</span>
-                                <span>{cat}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => setNewBizCategory(removeCategoryFromStr(newBizCategory, cat))}
-                                  className="text-slate-400 hover:text-rose-600 ml-0.5 font-bold cursor-pointer transition-colors"
-                                  title={`Remove ${cat}`}
-                                >
-                                  ✕
-                                </button>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Loans Chips */}
-                    <div className="space-y-1.5">
-                      <div className="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <span>💳 Loans in Boisar (Select Multiple):</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {LOAN_CATEGORIES.map((cat) => {
-                          const isSel = parseCategories(newBizCategory).some(c => c.toLowerCase() === cat.toLowerCase());
-                          return (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => {
-                                const nextCat = toggleMultiCategory(newBizCategory, cat);
-                                setNewBizCategory(nextCat);
-                                if (!newBizDescription) {
-                                  setNewBizDescription(`Verified ${nextCat} services in Boisar. Best interest rates, quick approvals & hassle-free documentation.`);
-                                }
-                              }}
-                              className={`text-[11px] px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                                isSel
-                                  ? 'bg-teal-700 text-white shadow-xs ring-2 ring-teal-400 scale-102 font-black'
-                                  : 'bg-white/95 text-slate-700 hover:bg-teal-100 hover:text-teal-900 border border-slate-200'
-                              }`}
-                            >
-                              <span>{isSel ? '✓' : '+'}</span>
-                              <span>{cat}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Insurance Chips */}
-                    <div className="space-y-1.5 pt-1">
-                      <div className="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                        <span>🛡️ Insurance Plans (Select Multiple):</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {INSURANCE_CATEGORIES.map((cat) => {
-                          const isSel = parseCategories(newBizCategory).some(c => c.toLowerCase() === cat.toLowerCase());
-                          return (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => {
-                                const nextCat = toggleMultiCategory(newBizCategory, cat);
-                                setNewBizCategory(nextCat);
-                                if (!newBizDescription) {
-                                  setNewBizDescription(`Verified ${nextCat} provider in Boisar. Instant policy issuance, cashless claim assistance & expert advice.`);
-                                }
-                              }}
-                              className={`text-[11px] px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                                isSel
-                                  ? 'bg-sky-700 text-white shadow-xs ring-2 ring-sky-400 scale-102 font-black'
-                                  : 'bg-white/95 text-slate-700 hover:bg-sky-100 hover:text-sky-900 border border-slate-200'
-                              }`}
-                            >
-                              <span>{isSel ? '✓' : '+'}</span>
-                              <span>{cat}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Standard Dropdown below chips */}
-                    <div className="pt-2 border-t border-teal-200/50">
-                      <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">
-                        Selected Business Category *
-                      </label>
-                      <select
-                        value={newBizCategory}
-                        onChange={(e) => setNewBizCategory(e.target.value)}
-                        className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer shadow-2xs"
-                      >
-                        {parseCategories(newBizCategory).length > 1 && (
-                          <option value={newBizCategory}>
-                            ✓ Multiple Selected: {newBizCategory}
-                          </option>
-                        )}
-                        <optgroup label="🏦 Loans & Finance Categories">
-                          {LOAN_CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>{cat}</option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="🛡️ Insurance Categories">
-                          {INSURANCE_CATEGORIES.map((cat) => (
-                            <option key={cat} value={cat}>{cat}</option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="🏢 All Other General Categories">
-                          {categoriesList.filter(c => !LOAN_CATEGORIES.includes(c) && !INSURANCE_CATEGORIES.includes(c)).map((cat, idx) => (
-                            <option key={idx} value={cat}>{cat}</option>
-                          ))}
-                        </optgroup>
-                        {customAdminCategories.length > 0 && (
-                          <optgroup label="✨ Custom Added Categories">
-                            {customAdminCategories.map((cat, idx) => (
-                              <option key={idx} value={cat}>{cat}</option>
-                            ))}
-                          </optgroup>
-                        )}
-                        <option value="Other">Other Custom Category...</option>
-                      </select>
-                    </div>
-
-                    {/* Custom Category Input if 'Other' selected */}
-                    {newBizCategory === 'Other' && (
-                      <div className="pt-1">
-                        <label className="block text-[10px] text-teal-800 font-black uppercase tracking-wider mb-1">Custom Category Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={newBizCustomCat}
-                          onChange={(e) => setNewBizCustomCat(e.target.value)}
-                          placeholder="e.g. Cake Designer or Solar Agency"
-                          className="w-full bg-white border border-teal-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Locality / Area */}
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Area / Locality *</label>
-                    <select
-                      value={newBizLocation}
-                      onChange={(e) => setNewBizLocation(e.target.value)}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer shadow-2xs"
-                    >
-                      <option value="Boisar West">Boisar West</option>
-                      <option value="Boisar East">Boisar East</option>
-                      <option value="Ostwal Wonder City">Ostwal Wonder City</option>
-                      <option value="Tarapur MIDC">Tarapur MIDC</option>
-                      <option value="Navapur Road">Navapur Road</option>
-                      <option value="Kambode">Kambode</option>
-                      <option value="Palghar">Palghar</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Structured Address Fields */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Shop / Plot / Wing</label>
-                    <input
-                      type="text"
-                      value={newBizPlotNo}
-                      onChange={(e) => setNewBizPlotNo(e.target.value)}
-                      placeholder="Shop No. 12"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Building / Complex</label>
-                    <input
-                      type="text"
-                      value={newBizBldgName}
-                      onChange={(e) => setNewBizBldgName(e.target.value)}
-                      placeholder="Ostwal Mall"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Street / Road</label>
-                    <input
-                      type="text"
-                      value={newBizStreet}
-                      onChange={(e) => setNewBizStreet(e.target.value)}
-                      placeholder="TAPS Road"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Landmark</label>
-                    <input
-                      type="text"
-                      value={newBizLandmark}
-                      onChange={(e) => setNewBizLandmark(e.target.value)}
-                      placeholder="Opp D-Mart"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">City</label>
-                    <input
-                      type="text"
-                      value={newBizCity}
-                      onChange={(e) => setNewBizCity(e.target.value)}
-                      className="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Pincode</label>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={newBizPincode}
-                      onChange={(e) => setNewBizPincode(e.target.value.replace(/\D/g, ''))}
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">GST Number (Opt)</label>
-                    <input
-                      type="text"
-                      maxLength={15}
-                      value={newBizGst}
-                      onChange={(e) => setNewBizGst(e.target.value.toUpperCase())}
-                      placeholder="27AAAAA0000A1Z5"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 uppercase"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 2: Contact & Online Details */}
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3">
-                <h4 className="font-black text-xs text-slate-800 uppercase tracking-wider border-b border-slate-200/80 pb-2 flex items-center gap-1.5">
-                  <span>📞</span> Contact Person &amp; Communication
-                </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Contact Person Name</label>
-                    <input
-                      type="text"
-                      value={newBizContactPerson}
-                      onChange={(e) => setNewBizContactPerson(e.target.value)}
-                      placeholder="e.g. Ramesh Patel"
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Phone Number *</label>
-                    <input
-                      type="tel"
-                      maxLength={10}
-                      value={newBizPhone}
-                      onChange={(e) => setNewBizPhone(e.target.value.replace(/\D/g, ''))}
-                      placeholder="10-digit mobile number"
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">WhatsApp Number</label>
-                      <button
-                        type="button"
-                        onClick={() => setNewBizWhatsapp(newBizPhone)}
-                        className="text-[9px] font-bold text-teal-600 hover:underline cursor-pointer"
-                      >
-                        Copy Phone
-                      </button>
-                    </div>
-                    <input
-                      type="tel"
-                      maxLength={10}
-                      value={newBizWhatsapp}
-                      onChange={(e) => setNewBizWhatsapp(e.target.value.replace(/\D/g, ''))}
-                      placeholder="10-digit WhatsApp"
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Email Address</label>
-                    <input
-                      type="email"
-                      value={newBizEmail}
-                      onChange={(e) => setNewBizEmail(e.target.value)}
-                      placeholder="shop@example.com"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Website URL</label>
-                    <input
-                      type="text"
-                      value={newBizWebsite}
-                      onChange={(e) => setNewBizWebsite(e.target.value)}
-                      placeholder="https://..."
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">Google Maps Link</label>
-                    <input
-                      type="text"
-                      value={newBizGoogleMaps}
-                      onChange={(e) => setNewBizGoogleMaps(e.target.value)}
-                      placeholder="https://maps.google.com/..."
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 3: Description, Timings & Media */}
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-2xl space-y-3.5">
-                <h4 className="font-black text-xs text-slate-800 uppercase tracking-wider border-b border-slate-200/80 pb-2 flex items-center gap-1.5">
-                  <span>🕒</span> Timings, About Description &amp; Photos
-                </h4>
-
-                {/* About / Bio Description */}
-                <div>
-                  <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">About Business / Bio Description *</label>
-                  <textarea
-                    rows={2}
-                    value={newBizDescription}
-                    onChange={(e) => setNewBizDescription(e.target.value)}
-                    placeholder="Describe services, products, doctor consultation timings, facilities, why clients should choose this business..."
-                    className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 shadow-2xs"
-                  />
-                </div>
-
-                {/* Working Hours Day Schedule Builder */}
-                <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-                  <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">🕐 Daily Working Hours</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[140px] overflow-y-auto pr-1">
-                    {Object.entries(newBizSchedule).map(([day, slot]) => (
-                      <div key={day} className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 p-1.5 rounded-lg">
-                        <span className="text-[9px] font-black text-slate-700 w-7 shrink-0">{day}</span>
-                        {slot.closed ? (
-                          <span className="flex-1 text-[9px] font-bold text-rose-500 bg-rose-50 border border-rose-200 rounded px-2 py-0.5 text-center">Closed</span>
-                        ) : (
-                          <div className="flex items-center gap-1 flex-1 min-w-0">
-                            <input
-                              type="time"
-                              value={slot.open}
-                              onChange={(e) => setNewBizSchedule(prev => ({ ...prev, [day]: { ...prev[day], open: e.target.value } }))}
-                              className="w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px] font-bold text-slate-800"
-                            />
-                            <span className="text-[8px] text-slate-400 font-bold">-</span>
-                            <input
-                              type="time"
-                              value={slot.close}
-                              onChange={(e) => setNewBizSchedule(prev => ({ ...prev, [day]: { ...prev[day], close: e.target.value } }))}
-                              className="w-full min-w-0 bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px] font-bold text-slate-800"
-                            />
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setNewBizSchedule(prev => ({ ...prev, [day]: { ...prev[day], closed: !prev[day].closed } }))}
-                          className={`text-[8px] font-black px-1.5 py-0.5 rounded border transition-colors cursor-pointer shrink-0 ${slot.closed
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                              : 'bg-rose-50 border-rose-200 text-rose-600'
-                            }`}
-                        >
-                          {slot.closed ? 'Open' : 'Close'}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Profile / Cover Image Upload */}
-                <div className="space-y-1.5">
-                  <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">
-                    🖼️ Main Cover Photo
-                  </label>
-                  <div className="flex items-center gap-3 bg-white border border-slate-250 rounded-2xl p-2.5">
-                    <div className="h-14 w-18 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
-                      {newBizImage ? (
-                        <img src={newBizImage} alt="Preview" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-lg">📷</span>
-                      )}
-                    </div>
-                    <div className="flex-1 space-y-1 text-left">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        id="admin-add-photo-picker"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            const base64 = reader.result as string;
-                            if (base64) setNewBizImage(base64);
-                          };
-                          reader.readAsDataURL(file);
-                          e.target.value = '';
-                        }}
-                        className="hidden"
-                      />
-                      <div className="flex items-center gap-2">
-                        <label
-                          htmlFor="admin-add-photo-picker"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black cursor-pointer shadow-xs"
-                        >
-                          <span>📁 Choose Main Cover Photo from Gallery</span>
-                        </label>
-                        {newBizImage && (
-                          <button
-                            type="button"
-                            onClick={() => setNewBizImage('')}
-                            className="text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Multiple Gallery Photos Upload Section */}
-                <div className="space-y-2 bg-white border border-slate-250 rounded-2xl p-3">
-                  <div className="flex items-center justify-between">
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">
-                      📸 Business Photos Gallery ({newBizGallery.length} Photos)
-                    </label>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      id="admin-add-gallery-picker"
-                      onChange={(e) => {
-                        const files = Array.from(e.target.files || []);
-                        if (files.length === 0) return;
-                        files.forEach((file) => {
-                          const reader = new FileReader();
-                          reader.onloadend = () => {
-                            const base64 = reader.result as string;
-                            if (base64) {
-                              setNewBizGallery(prev => [...prev, base64]);
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        });
-                        e.target.value = '';
-                      }}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor="admin-add-gallery-picker"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-black cursor-pointer shadow-xs"
-                    >
-                      <span>📁 ➕ Choose Multiple Photos from Gallery</span>
-                    </label>
-                  </div>
-
-                  {newBizGallery.length > 0 ? (
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 pt-1 border-t border-slate-100">
-                      {newBizGallery.map((imgUrl, idx) => (
-                        <div key={idx} className="relative group h-14 rounded-xl border border-slate-200 overflow-hidden bg-slate-50 shadow-2xs">
-                          <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
-                          <button
-                            type="button"
-                            onClick={() => setNewBizGallery(prev => prev.filter((_, i) => i !== idx))}
-                            className="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black shadow-md hover:bg-rose-700 cursor-pointer"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-[9px] text-slate-400 font-medium italic">No store interior/service photos added yet.</p>
-                  )}
-                </div>
-
-                {/* Social Links */}
-                <div className="grid grid-cols-2 gap-3 pt-1">
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">📸 Instagram Profile</label>
-                    <input
-                      type="text"
-                      value={newBizInstagram}
-                      onChange={(e) => setNewBizInstagram(e.target.value)}
-                      placeholder="@username or URL"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[9px] text-slate-500 font-extrabold uppercase mb-1">▶️ YouTube Channel</label>
-                    <input
-                      type="text"
-                      value={newBizYoutube}
-                      onChange={(e) => setNewBizYoutube(e.target.value)}
-                      placeholder="YouTube channel URL"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* SECTION 4: Services & Products Catalog (Exact request: "and serives add bi krske") */}
-              <div className="bg-teal-50/50 border border-teal-200 p-4 rounded-2xl space-y-4">
-                <div className="flex items-center justify-between border-b border-teal-200/80 pb-2">
-                  <h4 className="font-black text-xs text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <span>🛠️</span> Offered Services Directory ({newBizServices.length})
-                  </h4>
-                  <span className="text-[10px] text-teal-700 font-bold">Add specific services for this business</span>
-                </div>
-
-                {/* Add Service Inputs */}
-                <div className="bg-white border border-teal-200 rounded-xl p-3 space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <div className="sm:col-span-1">
-                      <input
-                        type="text"
-                        value={newBizSvcInput.name}
-                        onChange={(e) => setNewBizSvcInput(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="Service Name (e.g. Root Canal / Full AC Service)"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                    </div>
-                    <div>
-                      <input
-                        type="text"
-                        value={newBizSvcInput.price}
-                        onChange={(e) => setNewBizSvcInput(prev => ({ ...prev, price: e.target.value }))}
-                        placeholder="Price ₹ (e.g. 499 or 0)"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                    </div>
-                    <div>
-                      <input
-                        type="text"
-                        value={newBizSvcInput.duration}
-                        onChange={(e) => setNewBizSvcInput(prev => ({ ...prev, duration: e.target.value }))}
-                        placeholder="Duration (e.g. 45 Mins)"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={newBizSvcInput.desc}
-                      onChange={(e) => setNewBizSvcInput(prev => ({ ...prev, desc: e.target.value }))}
-                      placeholder="Short description of service (optional)..."
-                      className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!newBizSvcInput.name.trim()) {
-                          alert('Please enter a service name.');
-                          return;
-                        }
-                        setNewBizServices(prev => [...prev, { ...newBizSvcInput }]);
-                        setNewBizSvcInput({ name: '', price: '', duration: '', desc: '' });
-                      }}
-                      className="bg-teal-700 hover:bg-teal-800 text-white font-black text-xs px-4 py-1.5 rounded-lg shadow-xs cursor-pointer shrink-0"
-                    >
-                      ➕ Add Service
-                    </button>
-                  </div>
-                </div>
-
-                {/* Added Services List */}
-                {newBizServices.length > 0 ? (
-                  <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-1">
-                    {newBizServices.map((srv, idx) => (
-                      <div key={idx} className="flex items-center justify-between bg-white border border-teal-150 p-2 rounded-xl text-xs shadow-2xs">
-                        <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-teal-50 text-teal-700 font-black text-[10px] flex items-center justify-center">✓</span>
-                          <div>
-                            <span className="font-extrabold text-slate-800">{srv.name}</span>
-                            {srv.duration && <span className="text-[10px] text-slate-400 font-bold ml-2">⏱️ {srv.duration}</span>}
-                            {srv.desc && <p className="text-[10px] text-slate-500 font-medium">{srv.desc}</p>}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <span className="font-black text-teal-700">{srv.price ? `₹${srv.price}` : 'Contact for Price'}</span>
-                          <button
-                            type="button"
-                            onClick={() => setNewBizServices(prev => prev.filter((_, i) => i !== idx))}
-                            className="text-rose-600 hover:text-rose-700 font-bold p-1 cursor-pointer"
-                            title="Delete service"
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-[10px] text-teal-700 italic">No services added yet. Fill above to add services for this shop/listing.</p>
-                )}
-
-                {/* Products Catalog Builder */}
-                <div className="border-t border-teal-200/80 pt-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <h5 className="font-black text-xs text-teal-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <span>🛍️</span> Featured Products ({newBizProducts.length})
-                    </h5>
-                  </div>
-                  <div className="bg-white border border-teal-200 rounded-xl p-3 space-y-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <input
-                        type="text"
-                        value={newBizProdInput.name}
-                        onChange={(e) => setNewBizProdInput(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder="Product Name (e.g. PVC Pipe)"
-                        className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                      <input
-                        type="text"
-                        value={newBizProdInput.price}
-                        onChange={(e) => setNewBizProdInput(prev => ({ ...prev, price: e.target.value }))}
-                        placeholder="Price ₹ (e.g. 300)"
-                        className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                      <input
-                        type="text"
-                        value={newBizProdInput.desc}
-                        onChange={(e) => setNewBizProdInput(prev => ({ ...prev, desc: e.target.value }))}
-                        placeholder="Short description..."
-                        className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          id="admin-product-photo-upload"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (!file) return;
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              const base64 = reader.result as string;
-                              if (base64) setNewBizProdInput(p => ({ ...p, image: base64 } as any));
-                            };
-                            reader.readAsDataURL(file);
-                            e.target.value = '';
-                          }}
-                        />
-                        <label
-                          htmlFor="admin-product-photo-upload"
-                          className="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-[10px] font-black cursor-pointer shadow-2xs"
-                        >
-                          {(newBizProdInput as any).image ? '✓ Photo Attached' : '📁 Add Item Photo'}
-                        </label>
-                        {(newBizProdInput as any).image && (
-                          <button
-                            type="button"
-                            onClick={() => setNewBizProdInput(p => ({ ...p, image: '' } as any))}
-                            className="text-[10px] text-rose-600 font-bold hover:underline"
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!newBizProdInput.name.trim()) {
-                            alert('Please enter a product name.');
-                            return;
-                          }
-                          setNewBizProducts(prev => [...prev, { ...newBizProdInput }]);
-                          setNewBizProdInput({ name: '', price: '', desc: '', image: '' } as any);
-                        }}
-                        className="bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs px-3.5 py-1.5 rounded-lg shadow-xs cursor-pointer shrink-0"
-                      >
-                        ➕ Add Product
-                      </button>
-                    </div>
-                  </div>
-
-                  {newBizProducts.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {newBizProducts.map((prod, idx) => (
-                        <span key={idx} className="bg-white border border-teal-200 px-2.5 py-1 rounded-lg text-[10px] font-bold text-slate-800 flex items-center gap-1.5 shadow-2xs">
-                          {(prod as any).image ? <span className="text-xs">🖼️</span> : <span>📦</span>}
-                          <span>{prod.name} ({prod.price ? `₹${prod.price}` : 'Free'})</span>
-                          <button
-                            type="button"
-                            onClick={() => setNewBizProducts(prev => prev.filter((_, i) => i !== idx))}
-                            className="text-rose-600 font-bold hover:text-rose-700 cursor-pointer ml-1"
-                          >
-                            ✕
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* SECTION 5: Admin Rating & Badges */}
-              <div className="bg-amber-50/60 border border-amber-200 p-4 rounded-2xl space-y-3">
-                <h4 className="font-black text-xs text-amber-900 uppercase tracking-wider border-b border-amber-200/80 pb-1.5 flex items-center gap-1.5">
-                  <span>👑</span> Admin Rating, Plan &amp; Verification Badges
-                </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Initial Customer Rating ⭐</label>
-                    <select
-                      value={newBizRating}
-                      onChange={(e) => setNewBizRating(e.target.value)}
-                      className="w-full bg-white border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
-                    >
-                      <option value="5.0">5.0 ⭐ (Excellent)</option>
-                      <option value="4.8">4.8 ⭐ (Very Good)</option>
-                      <option value="4.5">4.5 ⭐ (Good)</option>
-                      <option value="4.0">4.0 ⭐ (Average)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Subscription Plan Tier</label>
-                    <select
-                      value={newBizSubscription}
-                      onChange={(e) => setNewBizSubscription(e.target.value)}
-                      className="w-full bg-white border border-amber-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer"
-                    >
-                      <option value="Admin Created">Admin Created (VIP)</option>
-                      <option value="Premium">Premium Plan</option>
-                      <option value="Gold">Gold Plan</option>
-                      <option value="Silver">Silver Plan</option>
-                      <option value="Free">Free Plan</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-extrabold text-emerald-900">
-                    <input
-                      type="checkbox"
-                      checked={newBizVerified}
-                      onChange={(e) => setNewBizVerified(e.target.checked)}
-                      className="w-4 h-4 text-emerald-600 rounded border-emerald-300 focus:ring-emerald-500"
-                    />
-                    <span>✓ Auto-Verify Business (Verified Checkmark Badge)</span>
-                  </label>
-
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-extrabold text-teal-900">
-                    <input
-                      type="checkbox"
-                      checked={newBizPremium}
-                      onChange={(e) => setNewBizPremium(e.target.checked)}
-                      className="w-4 h-4 text-teal-600 rounded border-teal-300 focus:ring-teal-500"
-                    />
-                    <span>⭐ Mark as Featured / Top Sponsored</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Submit Buttons */}
-              <div className="flex gap-3 pt-3 justify-end border-t border-slate-200">
-                <button
-                  type="button"
-                  onClick={() => setAdminAddBizModalOpen(false)}
-                  className="px-5 py-2.5 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl font-bold cursor-pointer transition-colors text-xs"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={addingDirectBiz}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-lg transition-all hover:scale-[1.01] cursor-pointer flex items-center gap-2"
-                >
-                  {addingDirectBiz ? 'Creating Listing & Services...' : '👑 Create Business with Services (Tagged Admin)'}
-                </button>
-              </div>
-            </form>
+            <BusinessRegistrationWizard
+              isModal={true}
+              isAdminMode={true}
+              initialCategory={adminWizardInitialCategory}
+              onSuccess={(created) => {
+                setAdminAddBizModalOpen(false);
+                fetchAdminData();
+                if (created?.name) {
+                  logEvent(`Added business "${created.name}" (${created.phone || 'Admin'}) via 4-Step Admin Wizard.`);
+                }
+              }}
+              onCancel={() => setAdminAddBizModalOpen(false)}
+            />
           </div>
         </div>
       )}
 
+
+
       {/* ==================== ADMIN DIRECT SPECIALIST CREATION MODAL ==================== */}
       {adminAddSpecialistModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="fixed inset-0" onClick={() => setAdminAddSpecialistModalOpen(false)} />
           <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
             {/* Modal Header */}
@@ -11995,7 +11203,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== ADMIN DIRECT TRAVELS & VEHICLE CREATION MODAL ==================== */}
       {adminAddVehicleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="fixed inset-0" onClick={() => setAdminAddVehicleModalOpen(false)} />
           <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
             {/* Modal Header */}
@@ -12005,8 +11213,12 @@ export default function AdminPanelPage() {
                   <Car className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">🚗 Add Travels &amp; Vehicle Listing</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">Add verified driver or agency directly into the server database.</p>
+                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">
+                    {editingVehicleId !== null ? `✏️ Edit Vehicle Listing (#${editingVehicleId})` : '🚗 Add Travels & Vehicle Listing'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {editingVehicleId !== null ? 'Update driver, model, fares, photo, or phone — changes reflect live immediately.' : 'Add verified driver or agency directly into the server database.'}
+                  </p>
                 </div>
               </div>
               <button
@@ -12122,22 +11334,50 @@ export default function AdminPanelPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Vehicle Photo URL (Optional)</label>
-                <input
-                  type="url"
-                  value={adminVehForm.image}
-                  onChange={e => setAdminVehForm(prev => ({ ...prev, image: e.target.value }))}
-                  placeholder="https://images.unsplash.com/... or leave blank for default"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600"
-                />
+              <div className="space-y-2">
+                <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">Vehicle Photo (Upload or URL)</label>
+                <div className="flex items-center gap-3">
+                  {adminVehForm.image && (
+                    <img src={adminVehForm.image} alt="Vehicle preview" className="w-14 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+                  )}
+                  <input
+                    type="text"
+                    value={adminVehForm.image}
+                    onChange={e => setAdminVehForm(prev => ({ ...prev, image: e.target.value }))}
+                    placeholder="Paste photo URL or upload from device"
+                    className="flex-1 bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-blue-600"
+                  />
+                  <label className="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-[11px] font-black cursor-pointer shrink-0">
+                    📷 Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          if (typeof reader.result === 'string') {
+                            setAdminVehForm(prev => ({ ...prev, image: reader.result as string }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
 
               {/* Submit */}
               <div className="flex gap-3 pt-3 justify-end border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setAdminAddVehicleModalOpen(false)}
+                  onClick={() => {
+                    setEditingVehicleId(null);
+                    setAdminAddVehicleModalOpen(false);
+                  }}
                   className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl font-bold cursor-pointer transition-colors text-xs"
                 >
                   Cancel
@@ -12146,7 +11386,7 @@ export default function AdminPanelPage() {
                   type="submit"
                   className="bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-xs px-6 py-2 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
                 >
-                  🚗 Save Vehicle to Database
+                  {editingVehicleId !== null ? '💾 Save Live Changes' : '🚗 Save Vehicle to Database'}
                 </button>
               </div>
             </form>
@@ -12156,7 +11396,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== ADD HOME TECHNICIAN / SERVICE MODAL ==================== */}
       {adminAddTechModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="fixed inset-0" onClick={() => setAdminAddTechModalOpen(false)} />
           <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 text-left">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4 shrink-0">
@@ -12165,8 +11405,12 @@ export default function AdminPanelPage() {
                   <Wrench className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">➕ Add Home Technician / Helper</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">Add service providers directly to Majh Boisar Home Services database.</p>
+                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">
+                    {editingTechId !== null ? `✏️ Edit Home Service / Helper (#${editingTechId})` : '➕ Add Home Technician / Helper'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {editingTechId !== null ? 'Edit name, category, rates, phone, location, or photo — updates live immediately.' : 'Add service providers directly to Majh Boisar Home Services database.'}
+                  </p>
                 </div>
               </div>
               <button
@@ -12304,22 +11548,50 @@ export default function AdminPanelPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider mb-1">Profile Photo URL (Optional)</label>
-                <input
-                  type="url"
-                  value={adminTechForm.image}
-                  onChange={e => setAdminTechForm(prev => ({ ...prev, image: e.target.value }))}
-                  placeholder="https://images.unsplash.com/... or leave blank for default"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-600"
-                />
+              <div className="space-y-2">
+                <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">Profile Photo (Upload or URL)</label>
+                <div className="flex items-center gap-3">
+                  {adminTechForm.image && (
+                    <img src={adminTechForm.image} alt="Technician preview" className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
+                  )}
+                  <input
+                    type="text"
+                    value={adminTechForm.image}
+                    onChange={e => setAdminTechForm(prev => ({ ...prev, image: e.target.value }))}
+                    placeholder="Paste photo URL or upload from device"
+                    className="flex-1 bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-600"
+                  />
+                  <label className="px-3 py-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 rounded-xl text-[11px] font-black cursor-pointer shrink-0">
+                    📷 Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                          if (typeof reader.result === 'string') {
+                            setAdminTechForm(prev => ({ ...prev, image: reader.result as string }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
               </div>
 
               {/* Submit */}
               <div className="flex gap-3 pt-3 justify-end border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setAdminAddTechModalOpen(false)}
+                  onClick={() => {
+                    setEditingTechId(null);
+                    setAdminAddTechModalOpen(false);
+                  }}
                   className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl font-bold cursor-pointer transition-colors text-xs"
                 >
                   Cancel
@@ -12328,7 +11600,7 @@ export default function AdminPanelPage() {
                   type="submit"
                   className="bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs px-6 py-2 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
                 >
-                  🔧 Save Service to Database
+                  {editingTechId !== null ? '💾 Save Live Changes' : '🔧 Save Service to Database'}
                 </button>
               </div>
             </form>
@@ -12338,7 +11610,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== ADD BLOOD DONOR MODAL ==================== */}
       {adminAddDonorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="fixed inset-0" onClick={() => setAdminAddDonorModalOpen(false)} />
           <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 text-left">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4 shrink-0">
@@ -12347,8 +11619,12 @@ export default function AdminPanelPage() {
                   <Heart className="w-5 h-5 fill-rose-100" />
                 </div>
                 <div>
-                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">➕ Add Voluntary Blood Donor</h3>
-                  <p className="text-[11px] text-slate-500 font-medium">Add emergency blood donor profile directly to Majh Boisar database.</p>
+                  <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider">
+                    {editingDonorId !== null ? `✏️ Edit Blood Donor (#${editingDonorId})` : '➕ Add Voluntary Blood Donor'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {editingDonorId !== null ? 'Edit donor name, blood group, phone, area, or availability live.' : 'Add emergency blood donor profile directly to Majh Boisar database.'}
+                  </p>
                 </div>
               </div>
               <button
@@ -12433,7 +11709,10 @@ export default function AdminPanelPage() {
               <div className="flex gap-3 pt-3 justify-end border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setAdminAddDonorModalOpen(false)}
+                  onClick={() => {
+                    setEditingDonorId(null);
+                    setAdminAddDonorModalOpen(false);
+                  }}
                   className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 rounded-xl font-bold cursor-pointer transition-colors text-xs"
                 >
                   Cancel
@@ -12442,7 +11721,7 @@ export default function AdminPanelPage() {
                   type="submit"
                   className="bg-rose-700 hover:bg-rose-800 text-white font-extrabold text-xs px-6 py-2 rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
                 >
-                  🩸 Save &amp; Publish Blood Donor
+                  {editingDonorId !== null ? '💾 Save Live Changes' : '🩸 Save & Publish Blood Donor'}
                 </button>
               </div>
             </form>
@@ -12452,7 +11731,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== POST ADMIN JOB MODAL ==================== */}
       {adminJobModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="fixed inset-0" onClick={() => setAdminJobModalOpen(false)} />
           <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4 shrink-0">
@@ -12717,7 +11996,7 @@ export default function AdminPanelPage() {
 
       {/* ==================== 🏖️ ADMIN ADD RESORT & VILLA MODAL ==================== */}
       {adminAddResortModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
           <div className="fixed inset-0" onClick={() => setAdminAddResortModalOpen(false)} />
           <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 z-10 flex flex-col max-h-[90vh] overflow-y-auto text-left">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
@@ -12939,7 +12218,7 @@ export default function AdminPanelPage() {
         const pInfo = getPartnerPayoutDetails(selectedBookingForPayout.hotelId || selectedBookingForPayout.hotelName);
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-left animate-in fade-in zoom-in duration-200 my-8">
               <div className="flex items-center justify-between border-b border-slate-150 pb-3">
                 <div className="flex items-center gap-2.5">
@@ -13091,7 +12370,7 @@ export default function AdminPanelPage() {
         const pInfo = getPartnerPayoutDetails(selectedHotelForBatchPayout);
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-left animate-in fade-in zoom-in duration-200 my-8">
               <div className="flex items-center justify-between border-b border-slate-150 pb-3">
                 <div className="flex items-center gap-2.5">
@@ -13226,7 +12505,7 @@ export default function AdminPanelPage() {
 
       {/* ── 3. EDIT HOTEL PARTNER BANK & UPI DETAILS MODAL ── */}
       {editPartnerBankModalOpen && selectedPartnerForBankEdit && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-left animate-in fade-in zoom-in duration-200 my-8">
             <div className="flex items-center justify-between border-b border-slate-150 pb-3">
               <div className="flex items-center gap-2.5">
@@ -13346,7 +12625,7 @@ export default function AdminPanelPage() {
 
       {/* 4. ASSIGN HOTEL OWNER MODAL */}
       {assignHotelModalOpen && assigningHotel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between">
               <div>
@@ -13417,7 +12696,7 @@ export default function AdminPanelPage() {
 
       {/* 5. ASSIGN BUSINESS OWNER MODAL */}
       {assignBizModalOpen && assigningBiz && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between">
               <div>
@@ -13490,7 +12769,7 @@ export default function AdminPanelPage() {
       {/* ACTIVITY & NOTIFICATIONS CENTER MODAL                     */}
       {/* ======================================================== */}
       {notificationsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5 animate-in fade-in duration-200">
           <div
             className="fixed inset-0"
             onClick={() => setNotificationsModalOpen(false)}

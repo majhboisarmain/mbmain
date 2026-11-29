@@ -4324,6 +4324,7 @@ if (shouldShowRegistrationWizard || (isLoggedIn && !isAnyAdmin && businessesList
   return (
     <div className="min-h-screen bg-slate-50/70 py-5 sm:py-8 text-slate-800 font-sans">
       <BusinessRegistrationWizard
+        isAdminMode={isAnyAdmin}
         onSuccess={(created) => {
           if (created && created.id) {
             setBusinessesList((prev) => [created, ...prev]);
@@ -9383,7 +9384,6 @@ return (
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <h5 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-                            <span>🗑️</span> Delete Business Listing
                           </h5>
                           <p className="text-[11px] text-rose-600 font-medium">
                             Permanently remove this business listing from directory.
@@ -10189,9 +10189,10 @@ return (
           onClick={() => setNewBizModalOpen(false)}
         />
 
-        <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 p-4 sm:p-7 z-10 flex flex-col max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+        <div className="relative w-full max-w-5xl bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 p-4 sm:p-6 z-10 flex flex-col max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
           <BusinessRegistrationWizard
             isModal={true}
+            isAdminMode={isAnyAdmin}
             onSuccess={(created) => {
               if (created && created.id) {
                 setBusinessesList((prev) => [created, ...prev]);

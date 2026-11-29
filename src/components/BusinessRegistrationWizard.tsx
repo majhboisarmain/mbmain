@@ -57,12 +57,16 @@ interface BusinessRegistrationWizardProps {
   onSuccess?: (business: any) => void;
   onCancel?: () => void;
   isModal?: boolean;
+  isAdminMode?: boolean;
+  initialCategory?: string;
 }
 
 export default function BusinessRegistrationWizard({
   onSuccess,
   onCancel,
-  isModal = false
+  isModal = false,
+  isAdminMode = false,
+  initialCategory = ''
 }: BusinessRegistrationWizardProps) {
   const { loggedInUser, login, showToast, checkBusinessStatus, setHasRegisteredBusiness } = useApp();
 
@@ -95,7 +99,7 @@ export default function BusinessRegistrationWizard({
   const [userEditedContactPerson, setUserEditedContactPerson] = useState(false);
 
   // STEP 3: Category, Timings & Photos
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState(initialCategory || '');
   const [categorySearch, setCategorySearch] = useState('');
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
   const [extraCategories, setExtraCategories] = useState<string[]>([]);
@@ -123,11 +127,12 @@ export default function BusinessRegistrationWizard({
   const [errorMessage, setErrorMessage] = useState('');
 
   const registeredPhone = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
-  const isCallingNumberLocked = registeredPhone.length === 10;
+  const isCallingNumberLocked = !isAdminMode && registeredPhone.length === 10;
 
-  // Prefill contact details from logged-in user and keep Calling number locked to registered phone
+  // Prefill contact details from logged-in user (skipped in Admin Mode so Admin can enter any owner's number)
   const hasPrefilledRef = useRef(false);
   useEffect(() => {
+    if (isAdminMode) return;
     if (registeredPhone.length === 10) {
       setPhone(registeredPhone);
       if (!userEditedWhatsapp && !whatsapp) {
@@ -146,7 +151,7 @@ export default function BusinessRegistrationWizard({
         setEmail(loggedInUser.email);
       }
     }
-  }, [loggedInUser, registeredPhone, userEditedContactPerson, userEditedWhatsapp, userEditedEmail, whatsapp]);
+  }, [isAdminMode, loggedInUser, registeredPhone, userEditedContactPerson, userEditedWhatsapp, userEditedEmail, whatsapp]);
 
   // Validation
   const validateStep1 = () => {
@@ -428,10 +433,13 @@ export default function BusinessRegistrationWizard({
         rating: 5.0,
         reviewsCount: 1,
         featured: selectedPlan !== 'Free',
+        premium: selectedPlan !== 'Free',
         subscription: selectedPlan,
         catalog: products.length > 0 ? products : undefined,
         ownerPhone: finalCallingPhone,
-        contactPerson: contactPerson.trim()
+        contactPerson: contactPerson.trim(),
+        verified: isAdminMode ? true : undefined,
+        createdBy: isAdminMode ? 'Admin' : undefined
       };
 
       const res = await fetch('/api/businesses', {
@@ -447,24 +455,32 @@ export default function BusinessRegistrationWizard({
 
       const created = await res.json();
 
-      // Ensure user session & business status is immediately synced
-      const cleanPhone = finalCallingPhone;
-      login(contactPerson.trim() || bizName.trim(), cleanPhone, email.trim() || undefined);
-      setHasRegisteredBusiness(true);
-      await checkBusinessStatus(cleanPhone);
+      if (!isAdminMode) {
+        // Ensure user session & business status is immediately synced for normal owners
+        const cleanPhone = finalCallingPhone;
+        login(contactPerson.trim() || bizName.trim(), cleanPhone, email.trim() || undefined);
+        setHasRegisteredBusiness(true);
+        await checkBusinessStatus(cleanPhone);
 
-      // Save local ownership ID for instant recognition
-      if (typeof window !== 'undefined' && created?.id) {
-        try {
-          const key = `majh_boisar_my_biz_ids_${cleanPhone}`;
-          const currentIds = JSON.parse(localStorage.getItem(key) || '[]');
-          if (!currentIds.includes(created.id)) {
-            localStorage.setItem(key, JSON.stringify([...currentIds, created.id]));
-          }
-        } catch (_) {}
+        // Save local ownership ID for instant recognition
+        if (typeof window !== 'undefined' && created?.id) {
+          try {
+            const key = `majh_boisar_my_biz_ids_${cleanPhone}`;
+            const currentIds = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!currentIds.includes(created.id)) {
+              localStorage.setItem(key, JSON.stringify([...currentIds, created.id]));
+            }
+          } catch (_) {}
+        }
       }
 
-      showToast(`🎉 Congratulations! "${bizName.trim()}" is now registered!`, 'success', 5000);
+      showToast(
+        isAdminMode
+          ? `👑 "${bizName.trim()}" added & published live via Admin!`
+          : `🎉 Congratulations! "${bizName.trim()}" is now registered!`,
+        'success',
+        5000
+      );
 
       if (onSuccess) {
         onSuccess(created);
@@ -919,7 +935,11 @@ export default function BusinessRegistrationWizard({
                     <label className="text-xs font-bold text-slate-700">
                       Phone number (Calling)*
                     </label>
-                    {isCallingNumberLocked ? (
+                    {isAdminMode ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-700 bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                        👑 Admin Entry — Enter Any Mobile Number
+                      </span>
+                    ) : isCallingNumberLocked ? (
                       <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                         <Lock className="w-3 h-3" />
                         Registered Number (Fixed)

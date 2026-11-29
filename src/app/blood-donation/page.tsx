@@ -78,15 +78,22 @@ export default function BloodDonationPage() {
 
       const handleVisibility = () => {
         if (document.visibilityState === 'visible') {
-          fetchDonors();
+          fetchDonors(true);
         }
       };
+      const handleFocus = () => fetchDonors(true);
+      const interval = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          fetchDonors(true);
+        }
+      }, 30000);
       fetchDonors();
       document.addEventListener('visibilitychange', handleVisibility);
-      window.addEventListener('focus', fetchDonors);
+      window.addEventListener('focus', handleFocus);
       return () => {
+        clearInterval(interval);
         document.removeEventListener('visibilitychange', handleVisibility);
-        window.removeEventListener('focus', fetchDonors);
+        window.removeEventListener('focus', handleFocus);
       };
     }
     fetchDonors();
@@ -108,8 +115,8 @@ export default function BloodDonationPage() {
   const [isDonorPendingDeletion, setIsDonorPendingDeletion] = useState(false);
   const [submittingRemoval, setSubmittingRemoval] = useState(false);
 
-  const fetchDonors = async () => {
-    setLoadingDonors(true);
+  const fetchDonors = async (silent = false) => {
+    if (!silent) setLoadingDonors(true);
     try {
       const uDigits = userPhoneDigits ? userPhoneDigits.slice(-10) : '';
       const uParam = uDigits ? `&userPhone=${uDigits}` : '';

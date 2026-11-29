@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db';
 import { uploadImage, uploadGallery } from '@/lib/cloudinary';
 import { specialProfiles } from '@/lib/mockProfiles';
 import { apiBusinessesCache } from '../route';
-import { isAdminRequest } from '@/lib/auth';
+import { isAdminRequest, getVerifiedUserPhone } from '@/lib/auth';
 
 export async function GET(
   request: NextRequest,
@@ -184,11 +184,36 @@ export async function PUT(
 
     const isAdmin = isAdminRequest(request);
 
-    // Ownership verification: Prevent IDOR (only business owner or admin can update listing)
-    const isClickOnly = (phoneClicks !== undefined || whatsappClicks !== undefined || directionClicks !== undefined || websiteClicks !== undefined) &&
-      name === undefined && phone === undefined && category === undefined && description === undefined && address === undefined;
+    // Safe atomic click counter path: returns early so it can never mutate business fields or ownership
+    const isClickOnly =
+      (phoneClicks !== undefined || whatsappClicks !== undefined || directionClicks !== undefined || websiteClicks !== undefined) &&
+      name === undefined &&
+      phone === undefined &&
+      category === undefined &&
+      description === undefined &&
+      address === undefined &&
+      body.createdBy === undefined &&
+      body.verified === undefined &&
+      body.premium === undefined &&
+      body.subscription === undefined &&
+      body.services === undefined;
 
-    if (!isClickOnly && !isAdmin) {
+    if (isClickOnly && !isAdmin) {
+      const clickInc: any = {};
+      if (phoneClicks !== undefined) clickInc.phoneClicks = { increment: 1 };
+      if (whatsappClicks !== undefined) clickInc.whatsappClicks = { increment: 1 };
+      if (directionClicks !== undefined) clickInc.directionClicks = { increment: 1 };
+      if (websiteClicks !== undefined) clickInc.websiteClicks = { increment: 1 };
+      const updatedClicks = await prisma.business.update({
+        where: { id: businessId },
+        data: clickInc,
+        select: { id: true, phoneClicks: true, whatsappClicks: true, directionClicks: true, websiteClicks: true },
+      });
+      return NextResponse.json(updatedClicks);
+    }
+
+    // Ownership verification: Prevent IDOR (only verified OTP session matching owner or Admin JWT can update listing)
+    if (!isAdmin) {
       const existingBiz = await prisma.business.findUnique({
         where: { id: businessId },
         select: { id: true, phone: true, createdBy: true }
@@ -200,18 +225,18 @@ export async function PUT(
 
       const createdByDigits = (existingBiz.createdBy || '').replace(/\D/g, '').slice(-10);
       const phoneDigits = (existingBiz.phone || '').replace(/\D/g, '').slice(-10);
-      const callerPhone = (body.callerPhone || body.ownerPhone || request.headers.get('x-user-phone') || '').replace(/\D/g, '').slice(-10);
+      const verifiedCallerPhone = getVerifiedUserPhone(request);
 
       const isAuthorized = Boolean(
-        callerPhone && (
-          (createdByDigits && callerPhone === createdByDigits) ||
-          (phoneDigits && callerPhone === phoneDigits)
+        verifiedCallerPhone && (
+          (createdByDigits && verifiedCallerPhone === createdByDigits) ||
+          (phoneDigits && verifiedCallerPhone === phoneDigits)
         )
       );
 
       if (!isAuthorized) {
         return NextResponse.json(
-          { error: 'Forbidden: You do not have permission to modify this business listing.' },
+          { error: 'Forbidden: Verified owner session or Admin privileges required to modify this business.' },
           { status: 403 }
         );
       }
@@ -281,15 +306,16 @@ export async function PUT(
     }
     if (body.hasHomeDelivery !== undefined) data.hasHomeDelivery = body.hasHomeDelivery === true || body.hasHomeDelivery === 'true';
     
-    // Support setting or incrementing clicks & views
-    if (body.views !== undefined) data.views = body.views;
-    if (phoneClicks !== undefined) data.phoneClicks = phoneClicks;
-    if (whatsappClicks !== undefined) data.whatsappClicks = whatsappClicks;
-    if (directionClicks !== undefined) data.directionClicks = directionClicks;
-    if (websiteClicks !== undefined) data.websiteClicks = websiteClicks;
-
-    // Admin: assign/update business owner phone (used for dashboard login)
-    if (body.createdBy !== undefined) data.createdBy = body.createdBy ? body.createdBy.toString().replace(/\D/g, '').slice(-10) : null;
+    // Support setting or incrementing clicks & views (Admin only for arbitrary overrides)
+    if (isAdmin) {
+      if (body.views !== undefined) data.views = body.views;
+      if (phoneClicks !== undefined) data.phoneClicks = phoneClicks;
+      if (whatsappClicks !== undefined) data.whatsappClicks = whatsappClicks;
+      if (directionClicks !== undefined) data.directionClicks = directionClicks;
+      if (websiteClicks !== undefined) data.websiteClicks = websiteClicks;
+      // Admin: assign/update business owner phone (used for dashboard login)
+      if (body.createdBy !== undefined) data.createdBy = body.createdBy ? body.createdBy.toString().replace(/\D/g, '').slice(-10) : null;
+    }
 
     // Sync services if provided
     if (body.services !== undefined && Array.isArray(body.services)) {

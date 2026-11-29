@@ -7,12 +7,17 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized: Admin privileges required' }, { status: 401 });
+    }
+
     const { id } = await params;
     const body = await req.json();
     const { status } = body;
 
-    if (!status) {
-      return NextResponse.json({ error: 'Status is required' }, { status: 400 });
+    const ALLOWED_STATUSES = ['Pending', 'Approved', 'Rejected', 'Paused', 'Completed'];
+    if (!status || !ALLOWED_STATUSES.includes(status)) {
+      return NextResponse.json({ error: 'Valid status is required' }, { status: 400 });
     }
 
     const updated = await prisma.adOrder.update({

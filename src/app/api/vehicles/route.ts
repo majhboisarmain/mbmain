@@ -183,11 +183,75 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { id, verified, featured } = body;
+    const {
+      id,
+      name,
+      category,
+      vehicleModel,
+      capacity,
+      ratePerKm,
+      location,
+      phone,
+      timing,
+      imageBase64,
+      image,
+      verified,
+      featured
+    } = body;
     if (!id) return badRequestResponse('Vehicle ID is required');
 
     const updateFields: string[] = [];
     const params: any[] = [];
+
+    if (name !== undefined) {
+      params.push(String(name).trim());
+      updateFields.push(`"name" = $${params.length}`);
+    }
+    if (category !== undefined) {
+      params.push(String(category).trim());
+      updateFields.push(`"category" = $${params.length}`);
+    }
+    if (vehicleModel !== undefined) {
+      params.push(String(vehicleModel).trim());
+      updateFields.push(`"vehicleModel" = $${params.length}`);
+    }
+    if (capacity !== undefined) {
+      params.push(String(capacity).trim());
+      updateFields.push(`"capacity" = $${params.length}`);
+    }
+    if (ratePerKm !== undefined) {
+      params.push(String(ratePerKm).trim());
+      updateFields.push(`"ratePerKm" = $${params.length}`);
+    }
+    if (location !== undefined) {
+      params.push(String(location).trim());
+      updateFields.push(`"location" = $${params.length}`);
+    }
+    if (phone !== undefined) {
+      params.push(String(phone).trim());
+      updateFields.push(`"phone" = $${params.length}`);
+    }
+    if (timing !== undefined) {
+      params.push(String(timing).trim());
+      updateFields.push(`"timing" = $${params.length}`);
+    }
+
+    const rawImage = imageBase64 || (typeof image === 'string' && image.startsWith('data:image/') ? image : null);
+    if (rawImage) {
+      let imageUrl: string | null = null;
+      try {
+        imageUrl = await uploadImage(rawImage);
+      } catch (uploadErr) {
+        console.warn('Vehicle image upload warning:', uploadErr);
+      }
+      if (imageUrl) {
+        params.push(imageUrl);
+        updateFields.push(`"image" = $${params.length}`);
+      }
+    } else if (image !== undefined) {
+      params.push(image ? String(image).trim() : null);
+      updateFields.push(`"image" = $${params.length}`);
+    }
 
     if (verified !== undefined) {
       params.push(Boolean(verified));

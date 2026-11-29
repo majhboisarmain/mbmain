@@ -4,6 +4,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import BackButton from '@/components/BackButton';
+import ServiceRegistrationWizard, { ServiceWizardFormValues } from '@/components/ServiceRegistrationWizard';
 import { 
   Wrench, MapPin, Phone, MessageSquare, Plus, CheckCircle, 
   Star, Camera, Search, ArrowLeft, ChevronRight, Sparkles, 
@@ -478,24 +480,15 @@ function ServicesPageContent() {
   // Add Helper Form
   const [helperName, setHelperName] = useState('');
   const [helperRole, setHelperRole] = useState<string>('House Maid');
-  const [helperTiming, setHelperTiming] = useState('Morning & Evening (Part-Time)');
-  const [helperExp, setHelperExp] = useState('4+ Yrs Experience');
-  const [helperSalary, setHelperSalary] = useState('₹2,500/mo (Bartan+Jhadu+Pocha)');
-  const [helperLocation, setHelperLocation] = useState('Ostwal Empire');
+  const [helperTiming, setHelperTiming] = useState('');
+  const [helperExp, setHelperExp] = useState('');
+  const [helperSalary, setHelperSalary] = useState('');
+  const [helperLocation, setHelperLocation] = useState('');
   const [helperPhone, setHelperPhone] = useState('');
   const [helperAllowCalls, setHelperAllowCalls] = useState(true);
   const [helperImage, setHelperImage] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
-  // Pre-fill phone if logged in
-  useEffect(() => {
-    if ((showHelperModal || showAddForm) && loggedInUser) {
-      if (!helperName) setHelperName(loggedInUser.name || '');
-      if (!helperPhone) setHelperPhone(loggedInUser.phone || '');
-      if (!formName) setFormName(loggedInUser.name || '');
-      if (!formPhone) setFormPhone(loggedInUser.phone || '');
-    }
-  }, [showHelperModal, showAddForm, loggedInUser]);
+  const [previewServiceImg, setPreviewServiceImg] = useState<{ src: string; name: string; role: string } | null>(null);
 
   const handleOpenHelperModal = () => {
     if (!isLoggedIn) {
@@ -503,7 +496,11 @@ function ServicesPageContent() {
       showToast('Please login to register service', 'info');
       return;
     }
+    setSuccessMsg('');
     setShowHelperModal(true);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleOpenProviderModal = () => {
@@ -535,7 +532,7 @@ function ServicesPageContent() {
   // Load live profiles from PostgreSQL database and sync any local items
   const loadLiveProfiles = async () => {
     try {
-      const res = await fetch('/api/technicians', {
+      const res = await fetch(`/api/technicians?_t=${Date.now()}`, {
         cache: 'no-store',
         headers: { 'Cache-Control': 'no-cache' }
       });
@@ -701,8 +698,26 @@ function ServicesPageContent() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      loadLiveProfiles();
+
+      const onVisibility = () => {
+        if (document.visibilityState === 'visible') loadLiveProfiles();
+      };
+      const onFocus = () => loadLiveProfiles();
+      const interval = setInterval(() => {
+        if (document.visibilityState === 'visible') loadLiveProfiles();
+      }, 30000);
+
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('focus', onFocus);
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('focus', onFocus);
+      };
+    } else {
+      loadLiveProfiles();
     }
-    loadLiveProfiles();
   }, []);
 
   useEffect(() => {
@@ -714,9 +729,9 @@ function ServicesPageContent() {
     }
   }, [catParam]);
 
-  // Lock background scroll when modals are open
+  // Lock background scroll only when legacy modal is open
   useEffect(() => {
-    if (showAddForm || showHelperModal) {
+    if (showAddForm) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -724,7 +739,7 @@ function ServicesPageContent() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [showAddForm, showHelperModal]);
+  }, [showAddForm]);
 
   // Render SVG Symbol by Category Type
   const renderCategoryIcon = (type: ServiceCategory['iconType'], colorClass: string) => {
@@ -978,6 +993,116 @@ function ServicesPageContent() {
     }
   };
 
+  const handleServiceWizardSubmit = async (values: ServiceWizardFormValues) => {
+    const roleVal = values.role;
+    const defaultImg = roleVal.includes('Maid') ? 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Driver') ? 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Cook') ? 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Babysitter') ? 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Electrician') ? 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Plumber') ? 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('AC') ? 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Painter') ? 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Carpenter') ? 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=500&auto=format&fit=crop&q=80'
+      : roleVal.includes('Movers') ? 'https://images.unsplash.com/photo-1600518464441-9154a4dea21b?w=500&auto=format&fit=crop&q=80'
+      : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80';
+
+    const finalImage = values.image || defaultImg;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/technicians', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: values.name,
+          category: roleVal,
+          experience: values.experience || 'Experienced in Boisar',
+          phone: values.phone,
+          location: values.location,
+          visitingFee: values.salary,
+          timing: values.timing,
+          allowCalls: values.allowCalls,
+          image: finalImage,
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        showToast(errData.error || 'Failed to register service profile to server', 'error');
+        return;
+      }
+
+      const saved = await res.json();
+      const newHelper: DomesticHelper = {
+        id: String(saved.id),
+        name: saved.name,
+        role: saved.category,
+        timing: saved.timing || values.timing,
+        experience: saved.experience,
+        expectedSalary: saved.visitingFee,
+        location: saved.location,
+        phone: saved.phone,
+        allowCalls: saved.allowCalls !== false,
+        rating: saved.rating || 5.0,
+        reviewsCount: saved.reviewsCount || 1,
+        verified: !!saved.verified,
+        image: saved.image || finalImage
+      };
+
+      const newProvider: ServiceProvider = {
+        id: String(saved.id),
+        name: saved.name,
+        category: saved.category,
+        experience: saved.experience,
+        phone: saved.phone,
+        location: saved.location,
+        visitingFee: saved.visitingFee,
+        allowCalls: saved.allowCalls !== false,
+        rating: saved.rating || 5.0,
+        reviewsCount: saved.reviewsCount || 1,
+        verified: !!saved.verified,
+        image: saved.image || finalImage
+      };
+
+      if (saved.verified) {
+        if (isDomesticHelperCategory(saved.category || roleVal)) {
+          setDomesticHelpers(prev => [newHelper, ...prev.filter(h => String(h.id) !== String(newHelper.id))]);
+          if (typeof window !== 'undefined') {
+            try {
+              const currentH = JSON.parse(localStorage.getItem('majh_boisar_domestic_helpers') || '[]');
+              localStorage.setItem('majh_boisar_domestic_helpers', JSON.stringify([newHelper, ...currentH.filter((h: any) => String(h.id) !== String(newHelper.id))]));
+            } catch {}
+          }
+        } else {
+          setProviders(prev => [newProvider, ...prev.filter(p => String(p.id) !== String(newProvider.id))]);
+          if (typeof window !== 'undefined') {
+            try {
+              const currentP = JSON.parse(localStorage.getItem('majh_boisar_tech_list') || '[]');
+              localStorage.setItem('majh_boisar_tech_list', JSON.stringify([newProvider, ...currentP.filter((p: any) => String(p.id) !== String(newProvider.id))]));
+            } catch {}
+          }
+        }
+        setSelectedCategory(roleVal);
+        setHelperFilter(roleVal);
+        setSuccessMsg('🎉 Profile Registered Successfully Live on Majh Boisar!');
+        showToast(`🎉 ${roleVal} Profile Registered Live on Majh Boisar!`, 'success');
+      } else {
+        setSuccessMsg('⏳ Profile submitted! Admin will verify and activate your profile shortly.');
+        showToast(`⏳ ${roleVal} profile submitted for verification! It will go live once approved by Admin.`, 'info', 6000);
+      }
+
+      setTimeout(() => {
+        setSuccessMsg('');
+        setShowHelperModal(false);
+      }, 1800);
+    } catch {
+      showToast('Network error while registering profile. Please check connection.', 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleAddHelperSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!helperName.trim() || !helperPhone.trim()) {
@@ -1194,23 +1319,46 @@ function ServicesPageContent() {
       });
   }, [providers, selectedCategory, selectedArea, searchQuery]);
 
+  if (showHelperModal) {
+    return (
+      <ServiceRegistrationWizard
+        regions={BOISAR_REGIONS}
+        roleHints={ROLE_PRESETS}
+        registeredPhone={loggedInUser?.phone || ''}
+        isSubmitting={isSubmitting}
+        successMessage={successMsg}
+        onCancel={() => {
+          setShowHelperModal(false);
+          setSuccessMsg('');
+        }}
+        onSubmit={handleServiceWizardSubmit}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
       
       {/* 1. Top Breadcrumbs Bar */}
       <div className="bg-white border-b border-slate-200 py-2.5 px-3 sm:px-6 lg:px-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-left">
-          <div className="flex items-center gap-2 text-xs truncate min-w-0">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 text-left">
+          <div className="flex items-center gap-2 sm:gap-3 text-xs truncate min-w-0">
+            <BackButton variant="pill" label="Back" fallbackUrl="/" />
             <Link href="/" className="text-slate-500 hover:text-teal-900 font-bold transition-colors shrink-0">
               Home
             </Link>
-            <span className="text-slate-300">/</span>
+            <span className="text-slate-300 shrink-0">/</span>
             <h1 className="text-teal-900 font-black truncate inline-block text-xs">RO Purifier Repair &amp; Home Services in Boisar</h1>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 font-bold shrink-0">
-            <span className="hidden sm:inline">100% Free Direct Connect</span>
-          </div>
+          <button
+            type="button"
+            onClick={handleOpenHelperModal}
+            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[11px] sm:text-xs font-black px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.6]" />
+            <span>Add Your Service</span>
+          </button>
         </div>
       </div>
 
@@ -1301,83 +1449,100 @@ function ServicesPageContent() {
               </div>
 
               {/* Filtered Helpers Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
                 {filteredDomesticHelpers.map((helper) => (
                   <div
                     key={helper.id}
-                    className={`bg-white rounded-2xl p-3.5 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${
+                    className={`bg-white rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${
                       helper.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200 hover:border-pink-300'
                     }`}
                   >
                     <div>
                       {helper.featured && (
-                        <div className="mb-2">
-                          <span className="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1 border border-amber-300">
+                        <div className="mb-2.5">
+                          <span className="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 text-[9.5px] font-black px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1 border border-amber-300">
                             ⭐ Top Choice / Featured
                           </span>
                         </div>
                       )}
-                      <div className="flex items-start gap-3">
-                        <img
-                          src={helper.image}
-                          alt={helper.name}
-                          className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 group-hover:scale-105 transition-transform duration-300"
-                        />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">{helper.name}</h4>
-                            <span className="bg-emerald-50 text-emerald-700 text-[8.5px] font-black px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
+                      <div className="flex items-start gap-3.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewServiceImg({ src: helper.image, name: helper.name, role: helper.role })}
+                          className="w-20 h-20 min-[400px]:w-24 min-[400px]:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs cursor-pointer group-hover:border-pink-300 transition-colors"
+                          title="Tap to view full photo"
+                        >
+                          <img
+                            src={helper.image}
+                            alt={helper.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </button>
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <h4 className="text-base sm:text-[17px] font-black text-slate-900 leading-snug line-clamp-2">
+                              {helper.name}
+                            </h4>
+                            <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded-full border border-emerald-200 shrink-0 mt-0.5">
                               ✓ Verified
                             </span>
                           </div>
-                          <span className="inline-block bg-pink-50 text-pink-700 text-[9.5px] font-black px-2 py-0.5 rounded-md mt-0.5">
-                            {helper.role}
-                          </span>
-                          <p className="text-[10px] text-slate-500 font-bold mt-1 truncate">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="inline-block bg-pink-50 border border-pink-200/80 text-pink-700 text-[10.5px] font-black px-2.5 py-0.5 rounded-md">
+                              {helper.role}
+                            </span>
+                            {(helper.reviewsCount || 0) > 1 && (
+                              <span className="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-0.5">
+                                ⭐ {Number(helper.rating || 5).toFixed(1)} ({helper.reviewsCount})
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-600 font-semibold flex items-center gap-1 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                            <span className="truncate">{helper.location}</span>
+                          </p>
+                          <p className="text-[11px] text-slate-500 font-bold truncate">
                             🕒 {helper.timing}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-                        <p className="text-[10.5px] text-slate-600 font-bold flex items-center gap-1 truncate">
-                          <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                          <span>{helper.location} • {helper.experience}</span>
-                        </p>
-                        <p className="text-[11px] font-black text-pink-700 leading-snug">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold mt-3 pt-2.5 border-t border-slate-100">
+                        <span className="text-slate-600 truncate">{helper.experience}</span>
+                        <span className="font-black text-pink-700 bg-pink-50 border border-pink-200/80 px-2.5 py-1 rounded-lg shrink-0 max-w-[62%] truncate">
                           {helper.expectedSalary?.replace(/💰/g, '').trim()}
-                        </p>
+                        </span>
                       </div>
                     </div>
 
                     {/* Contact Actions: Call & WA or WhatsApp Only */}
-                    <div className="pt-2.5 mt-2.5 border-t border-slate-100">
+                    <div className="pt-3 mt-3 border-t border-slate-100">
                       {helper.allowCalls === false ? (
                         <a
                           href={`https://wa.me/91${helper.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${helper.name}, I found your profile on Majh Boisar. I need a ${helper.role} in Boisar.`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-[11px] py-1.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
+                          className="w-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <MessageSquare className="w-3 h-3" />
+                          <MessageSquare className="w-4 h-4" />
                           <span>WhatsApp for Booking</span>
                         </a>
                       ) : (
                         <div className="flex items-center gap-2">
                           <a
                             href={`tel:${helper.phone}`}
-                            className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-black text-[11px] py-1.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <Phone className="w-3 h-3" />
+                            <Phone className="w-3.5 h-3.5" />
                             <span>Call</span>
                           </a>
                           <a
                             href={`https://wa.me/91${helper.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${helper.name}, I need a ${helper.role} in Boisar. Please share your availability & charges.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-[11px] py-1.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer"
+                            className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <MessageSquare className="w-3 h-3" />
+                            <MessageSquare className="w-3.5 h-3.5" />
                             <span>WhatsApp</span>
                           </a>
                         </div>
@@ -1391,84 +1556,124 @@ function ServicesPageContent() {
 
           {/* Matching Local Technicians / Providers */}
           {filteredProviders.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
                     {selectedCategory && selectedCategory !== 'All' ? `${selectedCategory} (${filteredProviders.length})` : `Verified Technicians (${filteredProviders.length})`}
                   </h3>
                 </div>
-                <span className="text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded-full">
+                <span className="text-[10.5px] font-bold text-teal-700 bg-teal-50 border border-teal-200/80 px-2.5 py-0.5 rounded-full">
                   Direct Contact
                 </span>
               </div>
 
               {/* Directory Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {filteredProviders.map((tech) => (
                   <div
                     key={tech.id}
-                    className="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-2xs hover:shadow-md hover:border-teal-500/50 transition-all flex flex-col justify-between group text-left"
+                    className={`bg-white rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${
+                      tech.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200/90 hover:border-teal-500/50'
+                    }`}
                   >
                     <div>
-                      <div className="flex items-start gap-3">
-                        <img
-                          src={tech.image || 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop&q=80'}
-                          alt={tech.name}
-                          className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shrink-0 group-hover:scale-102 transition-transform duration-200"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">{tech.name}</h4>
-                            <span className="bg-emerald-50 text-emerald-700 text-[8.5px] font-black px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
+                      {tech.featured && (
+                        <div className="mb-2.5">
+                          <span className="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 text-[9.5px] font-black px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1 border border-amber-300">
+                            ⭐ Top Choice / Featured
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-start gap-3.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewServiceImg({
+                              src: tech.image || 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop&q=80',
+                              name: tech.name,
+                              role: tech.category,
+                            })
+                          }
+                          className="w-20 h-20 min-[400px]:w-24 min-[400px]:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs cursor-pointer group-hover:border-teal-400 transition-colors"
+                          title="Tap to view full photo"
+                        >
+                          <img
+                            src={tech.image || 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop&q=80'}
+                            alt={tech.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        </button>
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <h4 className="text-base sm:text-[17px] font-black text-slate-900 leading-snug line-clamp-2">
+                              {tech.name}
+                            </h4>
+                            <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded-full border border-emerald-200 shrink-0 mt-0.5">
                               ✓ Verified
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                            <span className="bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded-md">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="bg-teal-50 border border-teal-200 text-teal-800 text-[10.5px] font-black px-2.5 py-0.5 rounded-md">
                               {tech.category}
                             </span>
-                            <span className="text-[10px] font-bold text-amber-600 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded-md flex items-center gap-0.5">
-                              ⭐ 4.9 (34)
-                            </span>
+                            {(tech.reviewsCount || 0) > 1 && (
+                              <span className="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-0.5">
+                                ⭐ {Number(tech.rating || 5).toFixed(1)} ({tech.reviewsCount})
+                              </span>
+                            )}
                           </div>
 
-                          <p className="text-[10.5px] text-slate-500 font-medium flex items-center gap-1 mt-1 truncate">
-                            <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                            <span>{tech.location}</span>
+                          <p className="text-xs text-slate-600 font-semibold flex items-center gap-1 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                            <span className="truncate">{tech.location}</span>
                           </p>
                         </div>
                       </div>
 
                       {/* Experience and Visiting Fee Row */}
-                      <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 mt-2.5 pt-2 border-t border-slate-100">
-                        <span className="text-slate-500">{tech.experience}</span>
-                        <span className="font-black text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-150">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold mt-3 pt-2.5 border-t border-slate-100">
+                        <span className="text-slate-600 truncate">{tech.experience}</span>
+                        <span className="font-black text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg shrink-0 max-w-[62%] truncate">
                           {tech.visitingFee?.replace(/💰/g, '').trim()}
                         </span>
                       </div>
                     </div>
 
                     {/* 1-Tap Actions */}
-                    <div className="flex items-center gap-2 pt-2.5 mt-2.5 border-t border-slate-100">
-                      <a
-                        href={`tel:${tech.phone}`}
-                        className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl text-center shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>Call</span>
-                      </a>
-                      <a
-                        href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-extrabold text-xs py-2 rounded-xl text-center shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <MessageSquare className="w-3.5 h-3.5" />
-                        <span>WhatsApp</span>
-                      </a>
+                    <div className="pt-3 mt-3 border-t border-slate-100">
+                      {tech.allowCalls === false ? (
+                        <a
+                          href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <MessageSquare className="w-4 h-4" />
+                          <span>WhatsApp for Booking</span>
+                        </a>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={`tel:${tech.phone}`}
+                            className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Call</span>
+                          </a>
+                          <a
+                            href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>WhatsApp</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1577,239 +1782,44 @@ function ServicesPageContent() {
 
       </div>
 
-      {/* ── ADD HELPER / MAID PROFILE MODAL (Compact 2-Column Grid) ── */}
-      {showHelperModal && (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl relative border border-slate-200 max-h-[88vh] flex flex-col text-left overflow-hidden">
-            
+      {/* ── PHOTO PREVIEW LIGHTBOX ── */}
+      {previewServiceImg && (
+        <div
+          onClick={() => setPreviewServiceImg(null)}
+          className="fixed inset-0 z-[300] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-lg w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200"
+          >
             <button
-              onClick={() => setShowHelperModal(false)}
-              className="absolute top-3.5 right-3.5 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer z-10"
+              type="button"
+              onClick={() => setPreviewServiceImg(null)}
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer"
+              aria-label="Close preview"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
-
-            <div className="border-b border-slate-100 pb-2 mb-2.5">
-              <div className="flex items-center gap-1.5 text-pink-700">
-                <HeartHandshake className="w-4 h-4" />
-                <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider">Add Profile / Service in Boisar</h3>
-              </div>
-              <p className="text-[10px] text-slate-500 mt-0.5">Register as maid, cook, driver, technician, painter, electrician or helper</p>
+            <div className="bg-slate-900 flex items-center justify-center max-h-[70vh]">
+              <img
+                src={previewServiceImg.src}
+                alt={previewServiceImg.name}
+                className="w-full max-h-[70vh] object-contain"
+              />
             </div>
-
-            {successMsg ? (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3 flex items-center gap-2 text-xs font-black animate-in fade-in">
-                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{successMsg}</span>
+            <div className="p-3.5 bg-white flex items-center justify-between gap-2 border-t border-slate-100">
+              <div className="min-w-0">
+                <p className="text-sm font-black text-slate-900 truncate">{previewServiceImg.name}</p>
+                <p className="text-xs font-bold text-teal-700 truncate">{previewServiceImg.role}</p>
               </div>
-            ) : (
-              <form onSubmit={handleAddHelperSubmit} className="space-y-2 overflow-y-auto pr-1">
-                {/* Profile Photo Upload Compact */}
-                <div className="bg-pink-50/50 p-2 rounded-xl border border-pink-100 flex items-center gap-2.5">
-                  {helperImage ? (
-                    <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-pink-300 shrink-0">
-                      <img src={helperImage} alt="Profile Preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setHelperImage('')}
-                        className="absolute top-0.5 right-0.5 bg-black/70 hover:bg-black text-white rounded-full p-0.5"
-                      >
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-10 h-10 rounded-xl bg-pink-100 border border-pink-200 text-pink-600 flex items-center justify-center shrink-0">
-                      <Camera className="w-4 h-4" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <label className="inline-flex items-center gap-1 bg-white hover:bg-pink-100 text-pink-700 font-bold text-[10.5px] px-2.5 py-1 rounded-lg cursor-pointer border border-pink-200 transition-colors shadow-2xs">
-                      <Camera className="w-3 h-3" />
-                      <span>{helperImage ? 'Change Photo' : 'Upload Profile Photo'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          try {
-                            const { compressImage } = await import('@/lib/imageCompressor');
-                            const compressed = await compressImage(file, 800, 800, 0.85);
-                            setHelperImage(compressed);
-                          } catch (err) {
-                            const reader = new FileReader();
-                            reader.onload = (ev) => setHelperImage(ev.target?.result as string);
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="hidden"
-                      />
-                    </label>
-                    <p className="text-[9px] text-slate-400 mt-0.5">Upload photo from gallery (Optional)</p>
-                  </div>
-                </div>
-
-                {/* 2-Column Inputs Grid */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Full Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={helperName}
-                      onChange={e => setHelperName(e.target.value)}
-                      placeholder="e.g. Sunita Kamble"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Contact Mobile *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={helperPhone}
-                      onChange={e => setHelperPhone(e.target.value)}
-                      placeholder="e.g. 7769947217"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Job Role / Category *</label>
-                    <select
-                      value={helperRole}
-                      onChange={e => {
-                        const newRole = e.target.value;
-                        setHelperRole(newRole);
-                        const preset = ROLE_PRESETS[newRole];
-                        if (preset) {
-                          setHelperTiming(preset.timingDefault);
-                          setHelperSalary(preset.rateDefault);
-                          setHelperLocation(preset.locationDefault);
-                          setHelperExp(preset.expDefault);
-                        }
-                      }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600 cursor-pointer truncate"
-                    >
-                      <option value="House Maid">🧹 House Maid (कामवाली बाई)</option>
-                      <option value="Electricians">⚡ Electricians (इलेक्ट्रीशियन)</option>
-                      <option value="Plumbers">🚰 Plumbers (प्लंबर)</option>
-                      <option value="AC Service">❄️ AC Service &amp; Repair (एसी)</option>
-                      <option value="Cook / Chef">👨‍🍳 Cook / Chef (कुक)</option>
-                      <option value="Car Driver">🚗 Car Driver (ड्राइवर)</option>
-                      <option value="Carpenters">🪚 Carpenters (कारपेंटर)</option>
-                      <option value="Painters">🎨 Painters (पेंटर)</option>
-                      <option value="Babysitter">👶 Babysitter (बेबीसिटर)</option>
-                      <option value="Deep Clean">✨ Deep Clean (सफाई)</option>
-                      <option value="Pest Control">🦟 Pest Control</option>
-                      <option value="Packers &amp; Movers">📦 Packers &amp; Movers</option>
-                      <option value="Elderly Care">👵 Elderly Care</option>
-                      <option value="RO Purifier">💧 RO Water Filter</option>
-                      <option value="Washing Machine &amp; Fridge">🧊 Appliance Repair</option>
-                      <option value="CCTV &amp; Security">📹 CCTV &amp; Security</option>
-                      <option value="Solar Panels">☀️ Solar &amp; Inverter</option>
-                      <option value="Tile &amp; Masonry">🧱 Masonry Work</option>
-                      <option value="Auto Mechanic">🔧 Auto Mechanic</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5 truncate">
-                      {(ROLE_PRESETS[helperRole] || ROLE_PRESETS['House Maid']).timingLabel}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={helperTiming}
-                      onChange={e => setHelperTiming(e.target.value)}
-                      placeholder={(ROLE_PRESETS[helperRole] || ROLE_PRESETS['House Maid']).timingPlaceholder}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5 truncate">
-                      {(ROLE_PRESETS[helperRole] || ROLE_PRESETS['House Maid']).rateLabel}
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={helperSalary}
-                      onChange={e => setHelperSalary(e.target.value)}
-                      placeholder={(ROLE_PRESETS[helperRole] || ROLE_PRESETS['House Maid']).ratePlaceholder}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Boisar Region *</label>
-                    <select
-                      value={helperLocation}
-                      onChange={e => setHelperLocation(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600 cursor-pointer"
-                    >
-                      {BOISAR_REGIONS.map((region) => (
-                        <option key={region} value={region}>
-                          {region}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Experience</label>
-                  <input
-                    type="text"
-                    value={helperExp}
-                    onChange={e => setHelperExp(e.target.value)}
-                    placeholder={(ROLE_PRESETS[helperRole] || ROLE_PRESETS['House Maid']).expPlaceholder}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-pink-600"
-                  />
-                </div>
-
-                {/* Allow Direct Calls Privacy Choice */}
-                <div className="bg-slate-50 border border-slate-200/90 rounded-xl p-2 flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] font-black text-slate-800 block">Show Direct Call Button?</span>
-                    <span className="text-[8.5px] text-slate-500 block">Or allow WhatsApp only for privacy</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setHelperAllowCalls(true)}
-                      className={`px-2 py-1 rounded-lg text-[9.5px] font-bold border transition-all cursor-pointer ${
-                        helperAllowCalls ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      Call &amp; WA
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHelperAllowCalls(false)}
-                      className={`px-2 py-1 rounded-lg text-[9.5px] font-bold border transition-all cursor-pointer ${
-                        !helperAllowCalls ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      WhatsApp Only
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={`w-full bg-pink-600 hover:bg-pink-700 active:scale-[0.98] text-white font-black text-xs py-2.5 rounded-xl shadow-md transition-all cursor-pointer mt-1 ${isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
-                >
-                  {isSubmitting ? 'Registering Profile Live...' : 'Submit & Register Profile'}
-                </button>
-              </form>
-            )}
+              <button
+                type="button"
+                onClick={() => setPreviewServiceImg(null)}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer shrink-0"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
