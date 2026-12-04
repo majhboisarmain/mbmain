@@ -3307,7 +3307,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           }`}>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-slate-900/75"
             onClick={() => {
               setActiveSpecialCategory(null);
               setSelectedProfile(null);
@@ -3316,7 +3316,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           />
 
           {/* Panel Container (Full Page Overlay for Portals) */}
-          <div className={`relative bg-slate-50 flex flex-col z-10 transition-all duration-300 overflow-hidden w-full ${activeSpecialCategory === 'properties'
+          <div className={`relative bg-slate-50 flex flex-col z-10 overflow-hidden w-full ${activeSpecialCategory === 'properties'
               ? 'h-full h-[100dvh] max-h-[100dvh] rounded-none'
               : 'h-full max-h-[92vh] sm:max-h-[85vh] max-w-5xl rounded-3xl shadow-2xl border border-slate-200'
             }`}>
@@ -3464,7 +3464,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             )}
 
             {/* Content Body */}
-            <div ref={portalContentRef} className={`flex-1 overflow-y-auto ${activeSpecialCategory === 'properties' || selectedProfile?.listingType === 'property' ? 'p-0' : 'p-4 sm:p-6 space-y-6'}`}>
+            <div ref={portalContentRef} className={`flex-1 overflow-y-auto overscroll-contain ${activeSpecialCategory === 'properties' || selectedProfile?.listingType === 'property' ? 'p-0' : 'p-4 sm:p-6 space-y-6'}`}>
               {selectedProfile?.listingType === 'property' ? (
                 /* PROPERTY DETAIL VIEW (Exact NoBroker Style) */
                 <div className="animate-in fade-in duration-200 bg-slate-50 min-h-full pb-28 relative text-left">
@@ -3551,13 +3551,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         )}
 
                         {/* 2. Main Edge-to-Edge Hero Image Carousel (Image 2) */}
-                        <div className="relative w-full h-[260px] min-[390px]:h-[300px] sm:h-[420px] bg-slate-950 overflow-hidden select-none">
-                          <img
-                            src={activePhoto}
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 w-full h-full object-cover blur-md opacity-35 scale-110 pointer-events-none"
-                          />
+                        <div className="relative w-full h-[260px] min-[390px]:h-[300px] sm:h-[420px] bg-slate-900 overflow-hidden select-none">
                           <img
                             src={activePhoto}
                             alt={propTitle}
@@ -3573,7 +3567,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           </div>
 
                           {/* Photos counter badge */}
-                          <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1.5 z-10 pointer-events-none">
+                          <div className="absolute top-3 left-3 bg-slate-900/85 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1.5 z-10 pointer-events-none">
                             <Camera className="w-3.5 h-3.5 text-white" />
                             <span>{activePhotoIndex + 1}/{photos.length} Photos</span>
                           </div>
@@ -3582,7 +3576,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           <button
                             type="button"
                             onClick={() => setFullImagePreview(activePhoto)}
-                            className="absolute bottom-3 right-3 bg-black/60 hover:bg-black/80 backdrop-blur-xs text-white text-[10px] sm:text-[11px] font-black px-3 py-1.5 rounded-lg flex items-center gap-1.5 z-10 cursor-pointer shadow-md transition-all active:scale-95"
+                            className="absolute bottom-3 right-3 bg-slate-900/85 hover:bg-black text-white text-[10px] sm:text-[11px] font-black px-3 py-1.5 rounded-lg flex items-center gap-1.5 z-10 cursor-pointer shadow-md active:scale-95"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Full Photo</span>
@@ -3597,7 +3591,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                   e.stopPropagation();
                                   setActivePhotoIndex((prev) => (prev > 0 ? prev - 1 : photos.length - 1));
                                 }}
-                                className="absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-xs z-10 cursor-pointer transition-all active:scale-90"
+                                className="absolute left-2.5 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white p-2 rounded-full z-10 cursor-pointer active:scale-90"
                                 title="Previous"
                               >
                                 <ChevronLeft className="w-4 h-4" />
@@ -3608,7 +3602,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                   e.stopPropagation();
                                   setActivePhotoIndex((prev) => (prev < photos.length - 1 ? prev + 1 : 0));
                                 }}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/80 text-white p-2 rounded-full backdrop-blur-xs z-10 cursor-pointer transition-all active:scale-90"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-black/70 hover:bg-black/90 text-white p-2 rounded-full z-10 cursor-pointer active:scale-90"
                                 title="Next"
                               >
                                 <ChevronRight className="w-4 h-4" />
@@ -4372,7 +4366,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                       }
                                       setSelectedProfile(property);
                                     }}
-                                    className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
+                                    className={`rounded-2xl border transition-shadow flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
                                         ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
                                         : isFeaturedProp
                                           ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
@@ -4400,17 +4394,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                     ) : (
                                       <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
                                         {propGallery.length <= 1 ? (
-                                          <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
-                                            <img
-                                              src={propGallery[0]}
-                                              alt=""
-                                              aria-hidden="true"
-                                              className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                            />
+                                          <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-900 overflow-hidden relative shadow-2xs flex items-center justify-center">
                                             <img
                                               src={propGallery[0]}
                                               alt={property.name || property.category}
-                                              className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                              decoding="async"
+                                              className="max-w-full max-h-full w-auto h-auto object-contain"
                                             />
                                           </div>
                                         ) : (
@@ -4420,17 +4409,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                             {propGallery.map((imgUrl: string, idx: number) => (
                                               <div
                                                 key={idx}
-                                                className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
+                                                className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-900 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
                                               >
-                                                <img
-                                                  src={imgUrl}
-                                                  alt=""
-                                                  aria-hidden="true"
-                                                  className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                                />
                                                 <img decoding="async" src={imgUrl}
                                                   alt={`${property.name || property.category} photo ${idx + 1}`}
-                                                  className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                                  className="max-w-full max-h-full w-auto h-auto object-contain"
                                                   loading="lazy"
                                                 />
                                               </div>
@@ -4440,11 +4423,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                                         {/* Top-Left: Gallery Count & Type Badge */}
                                         <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 pointer-events-none">
-                                          <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
+                                          <div className="bg-slate-900/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
                                             <Camera className="w-3 h-3 text-slate-200" />
                                             <span>{propGallery.length}+</span>
                                           </div>
-                                          <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                          <span className="bg-slate-950/90 text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
                                             {isRentProp ? 'RENT' : 'SALE'}
                                           </span>
                                         </div>
@@ -4465,7 +4448,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                                 showToast('Property link copied to clipboard! 📋', 'success');
                                               }
                                             }}
-                                            className="w-8 h-8 rounded-full bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center transition-all active:scale-90 cursor-pointer backdrop-blur-xs"
+                                            className="w-8 h-8 rounded-full bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 shadow-md flex items-center justify-center active:scale-90 cursor-pointer"
                                             title="Share Property"
                                           >
                                             <Share2 className="w-3.5 h-3.5 text-slate-600" />
@@ -4875,7 +4858,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         return (
                           <div
                             key={`profile-${profile.id || 'p'}-${idx}`}
-                            className={`rounded-2xl border transition-all flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
+                            className={`rounded-2xl border transition-shadow flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
                                 ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
                                 : isFeaturedProp
                                   ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
@@ -4910,17 +4893,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             ) : (
                               <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
                                 {propGallery.length <= 1 ? (
-                                  <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-950 overflow-hidden relative shadow-2xs flex items-center justify-center">
-                                    <img
-                                      src={propGallery[0]}
-                                      alt=""
-                                      aria-hidden="true"
-                                      className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                    />
+                                  <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-900 overflow-hidden relative shadow-2xs flex items-center justify-center">
                                     <img
                                       src={propGallery[0]}
                                       alt={profile.name || profile.category}
-                                      className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                      decoding="async"
+                                      className="max-w-full max-h-full w-auto h-auto object-contain"
                                     />
                                   </div>
                                 ) : (
@@ -4930,17 +4908,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                     {propGallery.map((imgUrl: string, idx: number) => (
                                       <div
                                         key={idx}
-                                        className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-950 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
+                                        className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-900 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
                                       >
-                                        <img
-                                          src={imgUrl}
-                                          alt=""
-                                          aria-hidden="true"
-                                          className="absolute inset-0 w-full h-full object-cover blur-lg scale-110 opacity-40 pointer-events-none"
-                                        />
                                         <img decoding="async" src={imgUrl}
                                           alt={`${profile.name || profile.category} photo ${idx + 1}`}
-                                          className="relative max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                                          className="max-w-full max-h-full w-auto h-auto object-contain"
                                           loading="lazy"
                                         />
                                       </div>
@@ -4950,11 +4922,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                                 {/* Top-Left: Gallery Count & Type Badge & VIP Badge */}
                                 <div className="absolute top-4 left-4 flex items-center gap-1.5 z-10 flex-wrap pointer-events-none">
-                                  <div className="bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
+                                  <div className="bg-slate-900/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1">
                                     <Camera className="w-3 h-3 text-slate-200" />
                                     <span>{propGallery.length}+</span>
                                   </div>
-                                  <span className="bg-slate-950/80 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                  <span className="bg-slate-950/90 text-white text-[9.5px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">
                                     {isRentProp ? 'RENT' : 'SALE'}
                                   </span>
                                   {(() => {
@@ -5686,7 +5658,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             {activeSpecialCategory === 'properties' && !selectedProfile && (
               <nav
                 aria-label="Real Estate Quick Navigation"
-                className="shrink-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_25px_rgba(0,0,0,0.06)] z-40 select-none pb-[env(safe-area-inset-bottom,0px)]"
+                className="shrink-0 bg-white border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-40 select-none pb-[env(safe-area-inset-bottom,0px)]"
               >
                 <div className="max-w-md sm:max-w-lg mx-auto px-2 sm:px-6 h-13 flex items-center justify-between relative">
 
