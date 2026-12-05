@@ -1055,7 +1055,21 @@ _Please confirm order acceptance & delivery time._`;
               </>
             ) : (
               <div className="h-full w-full relative bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-900/20 via-slate-950 to-slate-950" />
+                {business.image && (
+                  <img
+                    src={business.image}
+                    alt=""
+                    aria-hidden="true"
+                    className="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
+                  />
+                )}
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-900/25 via-slate-950/75 to-slate-950/90" />
+                <div className="hidden md:flex absolute inset-y-0 right-6 items-center gap-3 z-10 pointer-events-none">
+                  <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-right text-white shadow-lg">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-teal-300">{business.category}</p>
+                    <p className="text-sm font-black tracking-tight">{business.location}, Boisar</p>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1193,71 +1207,75 @@ _Please confirm order acceptance & delivery time._`;
               </div>
             </div>
 
-            {/* Shop Name - 100% Clear & Prominent */}
-            <div className="pt-1 pb-1">
-              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
-                {business.name}
-              </h1>
-            </div>
+            <div className="md:flex md:items-center md:justify-between md:gap-6">
+              <div className="min-w-0">
+                {/* Shop Name - 100% Clear & Prominent */}
+                <div className="pt-1 pb-1">
+                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+                    {business.name}
+                  </h1>
+                </div>
 
-            {/* Ratings, Location & 12-Hour Timing in 1 Clean Line */}
-            <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-600 pb-3">
-              <span className="inline-flex items-center gap-1 text-slate-800 font-bold text-xs">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0" />
-                <span>{business.rating ? business.rating.toFixed(1) : '5.0'}</span>
-                <span className="text-slate-400 font-normal">({business.reviewCount || 0} reviews)</span>
-              </span>
+                {/* Ratings, Location & 12-Hour Timing in 1 Clean Line */}
+                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-600 pb-3 md:pb-0">
+                  <span className="inline-flex items-center gap-1 text-slate-800 font-bold text-xs">
+                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0" />
+                    <span>{business.rating ? business.rating.toFixed(1) : '5.0'}</span>
+                    <span className="text-slate-400 font-normal">({business.reviewCount || 0} reviews)</span>
+                  </span>
 
-              <span className="text-slate-300">•</span>
+                  <span className="text-slate-300">•</span>
 
-              <span className="flex items-center gap-1 text-slate-600 font-medium text-xs">
-                <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                <span>{business.location}, Boisar</span>
-              </span>
+                  <span className="flex items-center gap-1 text-slate-600 font-medium text-xs">
+                    <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <span>{business.location}, Boisar</span>
+                  </span>
 
-              <span className="text-slate-300">•</span>
+                  <span className="text-slate-300">•</span>
 
-              {/* 12-Hour Timing */}
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                <span className={`w-2 h-2 rounded-full ${timing.isOpenNow ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                <span className={timing.isOpenNow ? 'text-emerald-700 font-bold' : 'text-slate-500 font-bold'}>
-                  {timing.isOpenNow ? 'Open Now' : 'Closed'}
-                </span>
-                <span className="text-slate-400 font-normal">({timing.text})</span>
-              </span>
-            </div>
-
-            {/* Action Buttons Row: Clean, Balanced Minimal 3-Button Grid */}
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3 pt-3 border-t border-slate-100">
-              <a
-                href={business.phone ? `tel:${business.phone.replace(/\D/g, '')}` : '#'}
-                onClick={() => trackClick('phoneClicks')}
-                className="py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
-              >
-                <Phone className="w-3.5 h-3.5 text-white shrink-0" />
-                <span>Call</span>
-              </a>
-
-              <a
-                href={getWhatsAppUrl(business.whatsapp || business.phone, `Hi ${business.name}, I found your storefront on Majh Boisar and would like to ask a few questions.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackClick('whatsappClicks')}
-                className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
-              >
-                <MessageSquare className="w-3.5 h-3.5 text-white shrink-0" />
-                <span>WhatsApp</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setEnquiryModalOpen(true)}
-                className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer"
-              >
-                <Mail className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                <span>Enquire</span>
-              </button>
+                  {/* 12-Hour Timing */}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                    <span className={`w-2 h-2 rounded-full ${timing.isOpenNow ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                    <span className={timing.isOpenNow ? 'text-emerald-700 font-bold' : 'text-slate-500 font-bold'}>
+                      {timing.isOpenNow ? 'Open Now' : 'Closed'}
+                    </span>
+                    <span className="text-slate-400 font-normal">({timing.text})</span>
+                  </span>
+                </div>
               </div>
+
+              {/* Action Buttons Row: Clean, Balanced Minimal 3-Button Grid */}
+              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 md:shrink-0">
+                <a
+                  href={business.phone ? `tel:${business.phone.replace(/\D/g, '')}` : '#'}
+                  onClick={() => trackClick('phoneClicks')}
+                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
+                >
+                  <Phone className="w-3.5 h-3.5 text-white shrink-0" />
+                  <span>Call</span>
+                </a>
+
+                <a
+                  href={getWhatsAppUrl(business.whatsapp || business.phone, `Hi ${business.name}, I found your storefront on Majh Boisar and would like to ask a few questions.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackClick('whatsappClicks')}
+                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-white shrink-0" />
+                  <span>WhatsApp</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setEnquiryModalOpen(true)}
+                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                  <span>Enquire</span>
+                </button>
+              </div>
+            </div>
             </div>
 
           </div>

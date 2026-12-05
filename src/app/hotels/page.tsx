@@ -52,7 +52,8 @@ export default function HotelsPage() {
   const router = useRouter();
   const { loggedInUser, isLoggedIn, setLoginModalOpen, showToast } = useApp();
 
-  const [hotels, setHotels] = useState<HotelItem[]>(BOISAR_HOTELS);
+  const [hotels, setHotels] = useState<HotelItem[]>([]);
+  const [loadingHotels, setLoadingHotels] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'All' | 'Hourly' | 'DayNight' | 'Couple' | 'Luxury' | 'Budget' | 'Station' | 'MIDC'>('All');
   const [sortBy, setSortBy] = useState<'recommended' | 'price_low' | 'price_high' | 'rating' | 'station' | 'midc'>('recommended');
@@ -271,7 +272,7 @@ export default function HotelsPage() {
 
   const fetchLiveHotels = async () => {
     try {
-      const res = await fetch('/api/hotels');
+      const res = await fetch('/api/hotels', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.hotels) && data.hotels.length > 0) {
@@ -279,11 +280,13 @@ export default function HotelsPage() {
           return;
         }
       }
+      setHotels(getAllHotels());
     } catch (e) {
       console.error('Failed to fetch live hotels:', e);
+      setHotels(getAllHotels());
+    } finally {
+      setLoadingHotels(false);
     }
-    // Fallback to static if offline
-    setHotels(getAllHotels());
   };
 
   useEffect(() => {
@@ -690,7 +693,13 @@ export default function HotelsPage() {
 
             {/* Hotel Cards List */}
             <div className="space-y-4">
-              {filteredAndSortedHotels.map((hotel, hotelIdx) => {
+              {loadingHotels && hotels.length === 0 ? (
+                <div className="bg-white rounded-3xl border border-slate-200 p-4 space-y-3 animate-pulse">
+                  <div className="w-full h-[260px] rounded-2xl bg-slate-200" />
+                  <div className="h-5 w-48 bg-slate-200 rounded-lg" />
+                  <div className="h-4 w-64 bg-slate-100 rounded-lg" />
+                </div>
+              ) : filteredAndSortedHotels.map((hotel, hotelIdx) => {
                 const currentImgIdx = cardPhotoIndex[hotel.id] || 0;
                 const activePhoto = hotel.gallery[currentImgIdx] || hotel.gallery[0];
                 const thumbnails = hotel.gallery.slice(0, 4);
@@ -711,16 +720,16 @@ export default function HotelsPage() {
                     <div className="flex flex-col md:flex-row gap-4 lg:gap-5 items-stretch">
                       {/* Left: Main Image */}
                       <div 
-                        style={{ minWidth: '340px', maxWidth: '380px', height: '210px' }} 
+                        style={{ minWidth: '380px', maxWidth: '420px', height: '270px' }} 
                         className="hidden sm:flex gap-2 shrink-0"
                       >
-                        <div className="relative flex-1 h-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0">
+                        <div className="relative flex-1 h-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0 flex items-center justify-center">
                           <img 
                             src={activePhoto} 
                             alt={hotel.name} 
                             loading={hotelIdx < 2 ? "eager" : "lazy"}
                             decoding="async"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                            className="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-500" 
                           />
 
                           <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 flex-wrap pointer-events-none">
@@ -780,13 +789,13 @@ export default function HotelsPage() {
 
                       {/* Mobile Photo Banner */}
                       <div className="sm:hidden space-y-1.5 w-full">
-                        <div className="relative w-full h-[190px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0">
+                        <div className="relative w-full h-[260px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0 flex items-center justify-center">
                           <img 
                             src={activePhoto} 
                             alt={hotel.name} 
                             loading={hotelIdx < 2 ? "eager" : "lazy"}
                             decoding="async"
-                            className="w-full h-full object-cover" 
+                            className="max-w-full max-h-full w-auto h-auto object-contain" 
                           />
 
                           <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 flex-wrap pointer-events-none">

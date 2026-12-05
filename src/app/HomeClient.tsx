@@ -1026,11 +1026,31 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
     return {};
   });
 
+  // Featured Restaurants on Homepage (Admin Managed)
+  const [featuredRestaurants, setFeaturedRestaurants] = useState<HomeFeaturedRestaurant[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('majh_boisar_featured_restaurants');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) { }
+    }
+    return DEFAULT_FEATURED_RESTAURANTS;
+  });
+
   useEffect(() => {
     const handleStorageChange = () => {
       try {
         const saved = localStorage.getItem('majh_boisar_property_custom_ads');
         if (saved) setPropertyCustomAds(JSON.parse(saved));
+
+        const savedRestos = localStorage.getItem('majh_boisar_featured_restaurants');
+        if (savedRestos) {
+          const parsed = JSON.parse(savedRestos);
+          if (Array.isArray(parsed) && parsed.length > 0) setFeaturedRestaurants(parsed);
+        }
       } catch (e) { }
     };
     window.addEventListener('storage', handleStorageChange);
@@ -2391,19 +2411,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           </div>
         </div>
 
-        {/* 2. Quick Services & Hubs — NoBroker 8 Cards Grid Style */}
+        {/* 2. Quick Services & Hubs — Clean White Cards */}
         <div className="w-full border-b border-slate-200/70 py-3 sm:py-4.5">
           <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
             <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3.5 items-stretch">
-
               {/* 1. Properties */}
               <Link
                 href="/properties"
                 onClick={() => { setActiveSpecialCategory('properties'); setSelectedProfile(null); }}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-emerald-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-purple-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
               >
-                <div className="min-h-[26px] sm:min-h-[28px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[10px] min-[360px]:text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-emerald-700 transition-colors text-center leading-tight truncate">
+                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
+                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-purple-700 transition-colors text-center leading-tight line-clamp-1">
                     Properties
                   </h3>
                 </div>
@@ -2414,13 +2433,13 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="eager"
                   />
                 </div>
               </Link>
 
-              {/* 2. Find a Job */}
+              {/* 2. Jobs */}
               <Link
                 href="/jobs"
                 className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
@@ -2437,13 +2456,13 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="eager"
                   />
                 </div>
               </Link>
 
-              {/* 3. Home Services */}
+              {/* 3. Services */}
               <div
                 onClick={() => router.push('/services')}
                 className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
@@ -2460,13 +2479,13 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="eager"
                   />
                 </div>
               </div>
 
-              {/* 4. Hotel Booking */}
+              {/* 4. Hotels */}
               <div
                 onClick={() => router.push('/hotels')}
                 className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-yellow-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
@@ -2483,7 +2502,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="eager"
                   />
                 </div>
@@ -2506,7 +2525,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="lazy"
                   />
                 </div>
@@ -2529,30 +2548,30 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="lazy"
                   />
                 </div>
               </div>
 
-              {/* 7. Resorts */}
+              {/* 7. Food and Dining */}
               <div
-                onClick={() => router.push('/resorts')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-teal-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                onClick={() => router.push('/food')}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-orange-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
               >
                 <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-teal-700 transition-colors text-center leading-tight line-clamp-1">
-                    Resorts
+                  <h3 className="text-[10px] min-[350px]:text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-[#ff5200] transition-colors text-center leading-tight">
+                    Food and Dining
                   </h3>
                 </div>
                 <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
                   <img
-                    src="/imagess/home icons/resort.webp"
-                    alt="Resorts"
-                    width={88}
-                    height={88}
+                    src="/imagess/hero/Gourmet Dining Under a Silver Cloche.png"
+                    alt="Food and Dining"
+                    width={96}
+                    height={96}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-22 lg:h-22 object-contain scale-110 transition-transform duration-300 group-hover:scale-120 drop-shadow-sm"
                     loading="lazy"
                   />
                 </div>
@@ -2575,14 +2594,71 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     width={88}
                     height={88}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-sm"
+                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
                     loading="lazy"
                   />
                 </div>
               </div>
-
             </div>
           </div>
+        </div>
+      </div>
+{/* 4. Foodie & Dining Portal (Hi Foodie, Dine in Boisar!) */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5 text-left">
+          {/* Top Greeting Header */}
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xl shrink-0">🍕</span>
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+                  Hi Foodie, Dine in Boisar!
+                </h3>
+              </div>
+            </div>
+
+            <button
+              onClick={() => router.push('/food')}
+              className="text-xs font-extrabold text-[#ff5200] hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-full flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+            >
+              <span>See all</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          {/* Quick Meal Type Circular Images */}
+          <div className="flex items-start gap-3.5 sm:gap-5 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
+            {[
+              { id: 'lunch', label: 'Lunch', query: 'Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'dinner', label: 'Dinner', query: 'Family Dining', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'fastfood', label: 'Fast Food', query: 'Fast Food', img: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'nearme', label: 'Near Me', query: 'All', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'breakfast', label: 'Breakfast', query: 'Pure Veg & Thali', img: 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'cafes', label: 'Cafes', query: 'Cafe', img: 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?w=240&h=240&fit=crop&auto=format&q=80' },
+              { id: 'sweets', label: 'Sweets & Bakery', query: 'Desserts & Bakery', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=240&h=240&fit=crop&auto=format&q=80' }
+            ].map(meal => (
+              <button
+                key={meal.id}
+                type="button"
+                onClick={() => router.push(`/food?category=${encodeURIComponent(meal.query)}`)}
+                className="snap-start shrink-0 flex flex-col items-center gap-1.5 cursor-pointer group active:scale-95 focus:outline-none"
+              >
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden ring-2 ring-slate-100 shadow-xs group-hover:ring-[#ff5200] transition-all duration-200 group-hover:scale-105">
+                  <img
+                    src={meal.img}
+                    alt={meal.label}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-[#ff5200] whitespace-nowrap transition-colors">
+                  {meal.label}
+                </span>
+              </button>
+            ))}
+          </div>
+
         </div>
       </div>
 
@@ -2650,15 +2726,52 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {/* 4. Verified Services & Financial Rails */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-7 sm:mt-10">
         <div className="space-y-7 sm:space-y-10">
+          {/* Stores & Shopping Section */}
+          <div className="py-1">
+            {/* Left-Aligned Section Header with Indigo Underline + Shop All Link */}
+            <div className="flex items-end justify-between gap-2 mb-3 sm:mb-3.5 px-1">
+              <div className="text-left">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
+                  Stores &amp; <span className="border-b-4 border-indigo-500 pb-0.5">Shopping</span>
+                </h3>
+                <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
+                  Explore Boisar&apos;s Best Stores &amp; Markets
+                </p>
+              </div>
+              <Link
+                href="/shopping"
+                className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-full transition-colors"
+              >
+                Shop All <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* MajhBoisar Shopping Landscape Thumbnail Banner */}
+            <div className="px-1">
+              <Link
+                href="/shopping"
+                className="group block w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <img
+                  src="/majhboisar-shopping-banner.jpg"
+                  alt="MajhBoisar Shopping - Groceries, Fruits & Daily Essentials"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-contain sm:object-cover bg-white group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                />
+              </Link>
+            </div>
+          </div>
+
           {/* Loans in Boisar Section - 2x2 Grid with Swipe */}
           <div className="py-1">
             {/* Left-Aligned Section Header with Amber Underline */}
             <div className="text-left mb-3.5 sm:mb-4 px-1">
               <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
-                Loans in <span className="border-b-4 border-amber-500 pb-0.5">Boisar</span>
+                Loans &amp; Insurance in <span className="border-b-4 border-amber-500 pb-0.5">Boisar</span>
               </h3>
               <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                Lowest Interest Rates • Instant Disbursal
+                Lowest Interest Rates • Cashless Insurance &amp; Family Cover
               </p>
             </div>
 
@@ -2743,6 +2856,60 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       subtitle: 'Tarapur MIDC & Boisar Hub',
                       image: '/loans/commercial-loan.jpg'
                     }
+                  ],
+                  // Slide 3 (Insurance Plans)
+                  [
+                    {
+                      id: 'health-insurance',
+                      title: 'Health Insurance',
+                      subtitle: 'Cashless • 10,000+ Hospitals',
+                      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'term-life',
+                      title: 'Term Life Cover',
+                      subtitle: '₹1 Cr Cover • From ₹490/mo',
+                      image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'vehicle-insurance',
+                      title: 'Vehicle Cover',
+                      subtitle: 'In 2 Mins • Zero Dep Included',
+                      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'shop-insurance',
+                      title: 'Shop & Godown',
+                      subtitle: 'Tarapur MIDC • Fire & Theft',
+                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
+                    }
+                  ],
+                  // Slide 4 (More Insurance Plans)
+                  [
+                    {
+                      id: 'home-insurance',
+                      title: 'Home & Flat',
+                      subtitle: 'From ₹3/Day • Structure & Assets',
+                      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'travel-insurance',
+                      title: 'Travel Policy',
+                      subtitle: 'Worldwide • Flight & Medical',
+                      image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'fire-insurance',
+                      title: 'Fire & Burglary',
+                      subtitle: 'Factory, Warehouse & Stock',
+                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
+                    },
+                    {
+                      id: 'senior-health',
+                      title: 'Senior Citizen Care',
+                      subtitle: 'Pre-existing Illness Covered',
+                      image: 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=600&q=80'
+                    }
                   ]
                 ].map((slide, slideIdx) => (
                   <div
@@ -2783,424 +2950,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             </div>
           </div>
 
-          {/* Insurance Plans Section - 2x2 Grid with Swipe */}
-          <div className="py-1">
-            {/* Left-Aligned Section Header with Emerald Underline */}
-            <div className="text-left mb-3.5 sm:mb-4 px-1">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
-                Insurance <span className="border-b-4 border-emerald-500 pb-0.5">Plans</span>
-              </h3>
-              <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                100% Cashless Claims • Complete Family Cover
-              </p>
-            </div>
 
-            {/* Carousel Container with Left & Right Arrow Buttons */}
-            <div className="relative group px-1">
-              {/* Left Arrow Button */}
-              <button
-                type="button"
-                onClick={scrollInsuranceLeft}
-                aria-label="Scroll Left"
-                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white shadow-md border border-slate-200/90 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-slate-50 cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* Right Arrow Button (Emerald circular button) */}
-              <button
-                type="button"
-                onClick={scrollInsuranceRight}
-                aria-label="Scroll Right"
-                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 shadow-md flex items-center justify-center text-white cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* 2x2 Grid per slide with Swipe Track */}
-              <div
-                ref={insuranceRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1 px-0.5 snap-x snap-mandatory"
-              >
-                {[
-                  // Slide 1 (4 items in 2x2 grid)
-                  [
-                    {
-                      id: 'health-insurance',
-                      title: 'Health Insurance',
-                      subtitle: 'Cashless • 10,000+ Hospitals',
-                      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'term-life',
-                      title: 'Term Life Cover',
-                      subtitle: '₹1 Cr Cover • From ₹490/mo',
-                      image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'vehicle-insurance',
-                      title: 'Vehicle Cover',
-                      subtitle: 'In 2 Mins • Zero Dep Included',
-                      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'shop-insurance',
-                      title: 'Shop & Godown',
-                      subtitle: 'Tarapur MIDC • Fire & Theft',
-                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
-                    }
-                  ],
-                  // Slide 2 (4 items in 2x2 grid)
-                  [
-                    {
-                      id: 'home-insurance',
-                      title: 'Home & Flat',
-                      subtitle: 'From ₹3/Day • Structure & Assets',
-                      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'travel-insurance',
-                      title: 'Travel Policy',
-                      subtitle: 'Worldwide • Flight & Medical',
-                      image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'fire-insurance',
-                      title: 'Fire & Burglary',
-                      subtitle: 'Factory, Warehouse & Stock',
-                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'senior-health',
-                      title: 'Senior Citizen Care',
-                      subtitle: 'Pre-existing Illness Covered',
-                      image: 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=600&q=80'
-                    }
-                  ]
-                ].map((slide, slideIdx) => (
-                  <div
-                    key={slideIdx}
-                    className="w-full min-w-full shrink-0 snap-start grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4"
-                  >
-                    {slide.map((plan) => (
-                      <div
-                        key={plan.id}
-                        onClick={() => router.push(`/category/${getCategorySlug(plan.title)}`)}
-                        className="group relative aspect-[1.15/1] sm:aspect-[1.3/1] md:aspect-[1.4/1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer border border-slate-200/90 bg-slate-900"
-                      >
-                        {/* Full-bleed photo */}
-                        <img decoding="async" src={plan.image}
-                          alt={plan.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                        {/* Dark gradient overlay matching reference */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
-
-                        {/* Bottom Content Bar matching user's image */}
-                        <div className="absolute bottom-2.5 sm:bottom-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 z-10 pointer-events-none text-left">
-                          <h4 className="text-white font-black text-xs sm:text-sm lg:text-base leading-tight drop-shadow-md">
-                            {plan.title}
-                          </h4>
-                          {plan.subtitle && (
-                            <p className="text-white/80 text-[10px] sm:text-xs font-semibold mt-0.5 truncate hidden min-[360px]:block">
-                              {plan.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Digital Marketing Services Section - 2x2 Grid with Swipe */}
-          <div className="py-1">
-            {/* Left-Aligned Section Header with Red Underline */}
-            <div className="text-left mb-3.5 sm:mb-4 px-1">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
-                Digital Marketing <span className="border-b-4 border-red-500 pb-0.5">Services</span>
-              </h3>
-              <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                Leading Digital Marketing Agency in India
-              </p>
-            </div>
-
-            {/* Carousel Container with Left & Right Arrow Buttons */}
-            <div className="relative group px-1">
-              {/* Left Arrow Button */}
-              <button
-                type="button"
-                onClick={scrollDigitalLeft}
-                aria-label="Scroll Left"
-                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white shadow-md border border-slate-200/90 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-slate-50 cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* Right Arrow Button (Red circular button from reference screenshot) */}
-              <button
-                type="button"
-                onClick={scrollDigitalRight}
-                aria-label="Scroll Right"
-                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-red-600 hover:bg-red-700 shadow-md flex items-center justify-center text-white cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* 2x2 Grid per slide with Swipe Track */}
-              <div
-                ref={digitalMarketingRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1 px-0.5 snap-x snap-mandatory"
-              >
-                {[
-                  // Slide 1 (4 items in 2x2 grid - Front Slide)
-                  [
-                    {
-                      id: 'influencer-marketing',
-                      title: 'Creator Collaborations',
-                      subtitle: 'Boisar & Palghar Influencers',
-                      image: '/marketing/creator-collaborations.jpg',
-                      targetUrl: '/creators'
-                    },
-                    {
-                      id: 'web-dev',
-                      title: 'Web Development',
-                      subtitle: 'Modern Websites & Apps',
-                      image: '/marketing/web-dev.jpg'
-                    },
-                    {
-                      id: 'ugc-video',
-                      title: 'UGC Video Ads',
-                      subtitle: 'High Converting Content',
-                      image: '/marketing/ugc-video.jpg'
-                    },
-                    {
-                      id: 'graphic-design',
-                      title: 'Graphic Designing',
-                      subtitle: 'Logos, Banners & Branding',
-                      image: '/marketing/graphic-design.jpg'
-                    }
-                  ],
-                  // Slide 2 (4 items in 2x2 grid)
-                  [
-                    {
-                      id: 'social-media',
-                      title: 'Social Media Growth',
-                      subtitle: 'Instagram & Facebook Ads',
-                      image: '/marketing/social-media.jpg'
-                    },
-                    {
-                      id: 'local-pr',
-                      title: 'Google My Business',
-                      subtitle: 'Local SEO & Reviews',
-                      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'performance-ads',
-                      title: 'Performance Marketing',
-                      subtitle: 'Meta & WhatsApp Funnels',
-                      image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'seo',
-                      title: 'SEO & Google Ranking',
-                      subtitle: '#1 Rank & Leads',
-                      image: '/marketing/seo.jpg'
-                    }
-                  ]
-                ].map((slide, slideIdx) => (
-                  <div
-                    key={slideIdx}
-                    className="w-full min-w-full shrink-0 snap-start grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4"
-                  >
-                    {slide.map((service) => (
-                      <div
-                        key={service.id}
-                        onClick={() => {
-                          if (service.targetUrl) {
-                            router.push(service.targetUrl);
-                          } else if (service.id === 'influencer-marketing') {
-                            router.push('/creators');
-                          } else {
-                            router.push(`/category/${getCategorySlug(service.title)}`);
-                          }
-                        }}
-                        className="group relative aspect-[1.15/1] sm:aspect-[1.3/1] md:aspect-[1.4/1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer border border-slate-200/90 bg-slate-900"
-                      >
-                        {/* Full-bleed photo */}
-                        <img decoding="async" src={service.image}
-                          alt={service.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                        {/* Dark gradient overlay matching reference */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
-
-                        {/* Bottom Content Bar matching user's image */}
-                        <div className="absolute bottom-2.5 sm:bottom-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 z-10 pointer-events-none text-left">
-                          <h4 className="text-white font-black text-xs sm:text-sm lg:text-base leading-tight drop-shadow-md">
-                            {service.title}
-                          </h4>
-                          {service.subtitle && (
-                            <p className="text-white/80 text-[10px] sm:text-xs font-semibold mt-0.5 truncate hidden min-[360px]:block">
-                              {service.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Stores & Shopping Section - 2x2 Grid with Swipe */}
-          <div className="py-1">
-            {/* Left-Aligned Section Header with Indigo Underline */}
-            <div className="text-left mb-3.5 sm:mb-4 px-1">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
-                Stores &amp; <span className="border-b-4 border-indigo-500 pb-0.5">Shopping</span>
-              </h3>
-              <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                Explore Boisar&apos;s Best Stores &amp; Markets
-              </p>
-            </div>
-
-            {/* Carousel Container with Left & Right Arrow Buttons */}
-            <div className="relative group px-1">
-              {/* Left Arrow Button */}
-              <button
-                type="button"
-                onClick={scrollStoreLeft}
-                aria-label="Scroll Left"
-                className="absolute -left-2 sm:-left-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white shadow-md border border-slate-200/90 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-slate-50 cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* Right Arrow Button (Indigo circular button) */}
-              <button
-                type="button"
-                onClick={scrollStoreRight}
-                aria-label="Scroll Right"
-                className="absolute -right-2 sm:-right-3.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 shadow-md flex items-center justify-center text-white cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-              </button>
-
-              {/* 2x2 Grid per slide with Swipe Track */}
-              <div
-                ref={storeRef}
-                className="flex gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-smooth py-1 px-0.5 snap-x snap-mandatory"
-              >
-                {[
-                  // Slide 1 (Front: Daily Groceries, Jewellery & Gold, Home Appliances, Electronics)
-                  [
-                    {
-                      id: 'grocery',
-                      title: 'Daily Groceries',
-                      subtitle: 'Express Delivery | Fresh Daily',
-                      searchQuery: 'Grocery',
-                      image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'jewellery',
-                      title: 'Jewellery & Gold',
-                      subtitle: 'Hallmarked & Bridal Sets',
-                      searchQuery: 'Jewellery',
-                      image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'appliances',
-                      title: 'Home Appliances',
-                      subtitle: 'ACs, TVs & Kitchen Setup',
-                      searchQuery: 'Appliances',
-                      image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'electronics',
-                      title: 'Electronics & Mobiles',
-                      subtitle: '0% EMI | Brand Warranty',
-                      searchQuery: 'Electronics',
-                      image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80'
-                    }
-                  ],
-                  // Slide 2 (Fashion, Furniture, Books & Supplies, Fitness & Sports)
-                  [
-                    {
-                      id: 'fashion',
-                      title: 'Fashion & Boutiques',
-                      subtitle: 'Ethnic & Western Latest Trends',
-                      searchQuery: 'Clothing',
-                      image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'furniture',
-                      title: 'Furniture & Living',
-                      subtitle: 'Factory Prices | Home Decor',
-                      searchQuery: 'Furniture',
-                      image: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'books',
-                      title: 'Books & Supplies',
-                      subtitle: 'School & College | Office Needs',
-                      searchQuery: 'Stationery',
-                      image: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=600&q=80'
-                    },
-                    {
-                      id: 'sports',
-                      title: 'Fitness & Sports',
-                      subtitle: 'Original Gear | Supplements',
-                      searchQuery: 'Gym',
-                      image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80'
-                    }
-                  ]
-                ].map((slide, slideIdx) => (
-                  <div
-                    key={slideIdx}
-                    className="w-full min-w-full shrink-0 snap-start grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-4"
-                  >
-                    {slide.map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => {
-                          const query = item.searchQuery || item.title;
-                          router.push(`/category/${getCategorySlug(query)}`);
-                        }}
-                        className="group relative aspect-[1.15/1] sm:aspect-[1.3/1] md:aspect-[1.4/1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer border border-slate-200/90 bg-slate-900"
-                      >
-                        {/* Full-bleed photo */}
-                        <img decoding="async" src={item.image}
-                          alt={item.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                        {/* Dark gradient overlay matching reference */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
-
-                        {/* Bottom Content Bar matching user's image */}
-                        <div className="absolute bottom-2.5 sm:bottom-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 z-10 pointer-events-none text-left">
-                          <h4 className="text-white font-black text-xs sm:text-sm lg:text-base leading-tight drop-shadow-md">
-                            {item.title}
-                          </h4>
-                          {item.subtitle && (
-                            <p className="text-white/80 text-[10px] sm:text-xs font-semibold mt-0.5 truncate hidden min-[360px]:block">
-                              {item.subtitle}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
 
           {/* Direct WhatsApp Assistance Footer (Short & Compact) */}
           <div className="max-w-xl mx-auto py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2.5 text-left shadow-2xs">
@@ -3968,8 +3718,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('transit')}
                                 className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'transit'
-                                    ? 'bg-rose-50 text-[#e50914] font-black'
-                                    : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-rose-50 text-[#e50914] font-black'
+                                  : 'text-slate-600 hover:text-slate-900'
                                   }`}
                               >
                                 🚆 Transit
@@ -3978,8 +3728,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('essentials')}
                                 className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'essentials'
-                                    ? 'bg-rose-50 text-[#e50914] font-black'
-                                    : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-rose-50 text-[#e50914] font-black'
+                                  : 'text-slate-600 hover:text-slate-900'
                                   }`}
                               >
                                 🛒 Essentials
@@ -3988,8 +3738,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 type="button"
                                 onClick={() => setNeighbourhoodTab('utility')}
                                 className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${neighbourhoodTab === 'utility'
-                                    ? 'bg-rose-50 text-[#e50914] font-black'
-                                    : 'text-slate-600 hover:text-slate-900'
+                                  ? 'bg-rose-50 text-[#e50914] font-black'
+                                  : 'text-slate-600 hover:text-slate-900'
                                   }`}
                               >
                                 ⚡ Utility
@@ -4186,8 +3936,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                 }
                               }}
                               className={`text-base sm:text-lg font-black tracking-tight transition-all cursor-pointer pb-2 sm:pb-2.5 relative px-1.5 sm:px-2 ${isActive
-                                  ? 'text-[#e50914]'
-                                  : 'text-slate-500 hover:text-slate-800'
+                                ? 'text-[#e50914]'
+                                : 'text-slate-500 hover:text-slate-800'
                                 }`}
                             >
                               {tab.label}
@@ -4245,8 +3995,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           type="button"
                           onClick={() => setPropertyAreaFilter('All Areas')}
                           className={`px-3.5 sm:px-4 py-1.5 rounded-full font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${propertyAreaFilter === 'All Areas'
-                              ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
-                              : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
+                            ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
                             }`}
                         >
                           All Areas
@@ -4257,8 +4007,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             type="button"
                             onClick={() => setPropertyAreaFilter(area === propertyAreaFilter ? 'All Areas' : area)}
                             className={`px-3.5 sm:px-4 py-1.5 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${propertyAreaFilter === area
-                                ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
-                                : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
+                              ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
+                              : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
                               }`}
                           >
                             {area}
@@ -4367,18 +4117,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                       setSelectedProfile(property);
                                     }}
                                     className={`rounded-2xl border transition-shadow flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
-                                        ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
-                                        : isFeaturedProp
-                                          ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
-                                          : 'cursor-pointer border-slate-200 hover:border-slate-300'
+                                      ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
+                                      : isFeaturedProp
+                                        ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
+                                        : 'cursor-pointer border-slate-200 hover:border-slate-300'
                                       }`}
                                   >
                                     {/* Top Area: Solid dark panel when Sold Out, or photos when Available */}
                                     {isSoldOut ? (
                                       <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
                                         <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${isRentProp
-                                            ? 'bg-amber-500 border-amber-300 text-slate-950'
-                                            : 'bg-rose-600 border-rose-300 text-white'
+                                          ? 'bg-amber-500 border-amber-300 text-slate-950'
+                                          : 'bg-rose-600 border-rose-300 text-white'
                                           }`}>
                                           <div className="flex items-center justify-center gap-2 mb-1">
                                             <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -4541,8 +4291,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                                         {isSoldOut ? (
                                           <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${isRentProp
-                                              ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                              : 'bg-rose-50 text-rose-700 border-rose-200'
+                                            ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                            : 'bg-rose-50 text-rose-700 border-rose-200'
                                             }`}>
                                             <Lock className="w-3 h-3" />
                                             <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
@@ -4643,8 +4393,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             type="button"
                             onClick={() => setPropertyMode('buy')}
                             className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${propertyMode === 'buy'
-                                ? 'bg-[#da0c23] text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-[#da0c23] text-white shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
                               }`}
                           >
                             Buy
@@ -4653,8 +4403,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             type="button"
                             onClick={() => setPropertyMode('rent')}
                             className={`px-4 sm:px-5 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer ${propertyMode === 'rent'
-                                ? 'bg-[#da0c23] text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-[#da0c23] text-white shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
                               }`}
                           >
                             Rent
@@ -4689,8 +4439,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           value={propertyTypeFilter}
                           onChange={(e) => setPropertyTypeFilter(e.target.value)}
                           className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertyTypeFilter !== 'All Types'
-                              ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
+                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
+                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
                             }`}
                         >
                           <option value="All Types">🏠 All Types</option>
@@ -4708,8 +4458,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           value={bhkFilter}
                           onChange={(e) => setBhkFilter(e.target.value)}
                           className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${bhkFilter !== 'All BHK'
-                              ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
+                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
+                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
                             }`}
                         >
                           <option value="All BHK">🛏️ All BHK</option>
@@ -4727,8 +4477,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           value={propertyAreaFilter}
                           onChange={(e) => setPropertyAreaFilter(e.target.value)}
                           className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertyAreaFilter !== 'All Areas'
-                              ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
+                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
+                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
                             }`}
                         >
                           <option value="All Areas">📍 All Areas</option>
@@ -4745,8 +4495,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           value={propertySortBy}
                           onChange={(e) => setPropertySortBy(e.target.value as any)}
                           className={`w-full appearance-none pl-2.5 pr-6 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer outline-none shadow-2xs border text-left truncate ${propertySortBy !== 'relevance'
-                              ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
+                            ? 'bg-teal-50 border-teal-500 text-teal-900 font-extrabold ring-1 ring-teal-500/20'
+                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-250 hover:border-slate-350'
                             }`}
                         >
                           <option value="relevance">⚡ Relevance</option>
@@ -4768,8 +4518,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                         type="button"
                         onClick={() => setPropertyAreaFilter('All Areas')}
                         className={`px-3 py-1 rounded-full text-xs font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${propertyAreaFilter === 'All Areas'
-                            ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
-                            : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
+                          ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
                           }`}
                       >
                         All
@@ -4780,8 +4530,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           type="button"
                           onClick={() => setPropertyAreaFilter(area === propertyAreaFilter ? 'All Areas' : area)}
                           className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${propertyAreaFilter === area
-                              ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
+                            ? 'bg-[#e50914] text-white border-[#e50914] shadow-xs'
+                            : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
                             }`}
                         >
                           {area}
@@ -4859,10 +4609,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           <div
                             key={`profile-${profile.id || 'p'}-${idx}`}
                             className={`rounded-2xl border transition-shadow flex flex-col group text-left relative overflow-hidden bg-white shadow-2xs hover:shadow-lg ${isSoldOut
-                                ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
-                                : isFeaturedProp
-                                  ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
-                                  : 'cursor-pointer border-slate-200 hover:border-slate-300'
+                              ? 'border-slate-300 opacity-75 grayscale-[25%] cursor-not-allowed select-none'
+                              : isFeaturedProp
+                                ? 'cursor-pointer border-amber-300 ring-1 ring-amber-400/40 hover:border-amber-400'
+                                : 'cursor-pointer border-slate-200 hover:border-slate-300'
                               }`}
                             onClick={() => {
                               if (isSoldOut) {
@@ -4876,8 +4626,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             {isSoldOut ? (
                               <div className="w-full h-48 sm:h-56 bg-gradient-to-br from-slate-900 via-slate-850 to-slate-950 flex flex-col items-center justify-center p-6 text-center select-none relative shrink-0">
                                 <div className={`px-5 py-3 rounded-2xl border-2 shadow-2xl text-center transform -rotate-3 ${isRentProp
-                                    ? 'bg-amber-500 border-amber-300 text-slate-950'
-                                    : 'bg-rose-600 border-rose-300 text-white'
+                                  ? 'bg-amber-500 border-amber-300 text-slate-950'
+                                  : 'bg-rose-600 border-rose-300 text-white'
                                   }`}>
                                   <div className="flex items-center justify-center gap-2 mb-1">
                                     <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -4934,10 +4684,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                     if (!vipBadge) return null;
                                     return (
                                       <span className={`text-[8.5px] font-black px-1.5 py-0.5 rounded-md shadow-xs flex items-center gap-0.5 border ${vipBadge === 'VIP Developer'
-                                          ? 'bg-purple-900/90 text-amber-300 border-amber-400/80'
-                                          : vipBadge === 'VIP Broker'
-                                            ? 'bg-blue-900/90 text-cyan-300 border-cyan-400/80'
-                                            : 'bg-emerald-900/90 text-emerald-300 border-emerald-400/80'
+                                        ? 'bg-purple-900/90 text-amber-300 border-amber-400/80'
+                                        : vipBadge === 'VIP Broker'
+                                          ? 'bg-blue-900/90 text-cyan-300 border-cyan-400/80'
+                                          : 'bg-emerald-900/90 text-emerald-300 border-emerald-400/80'
                                         }`}>
                                         👑 {vipBadge}
                                       </span>
@@ -5078,8 +4828,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                                 {isSoldOut ? (
                                   <span className={`text-xs font-black px-3 py-1.5 rounded-xl border flex items-center gap-1 ${isRentProp
-                                      ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200'
                                     }`}>
                                     <Lock className="w-3 h-3" />
                                     <span>{isRentProp ? 'Rented Out' : 'Sold Out'}</span>
@@ -5237,8 +4987,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             {/* Perfect Circle Frame */}
                             <div
                               className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
-                                  ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
-                                  : `${item.color} hover:scale-105 shadow-2xs`
+                                ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
+                                : `${item.color} hover:scale-105 shadow-2xs`
                                 }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
@@ -5276,8 +5026,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           >
                             <div
                               className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
-                                  ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
-                                  : `${item.color} hover:scale-105 shadow-2xs`
+                                ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
+                                : `${item.color} hover:scale-105 shadow-2xs`
                                 }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
@@ -5313,8 +5063,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                           >
                             <div
                               className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full aspect-square flex items-center justify-center transition-all duration-200 border-2 ${isSelected
-                                  ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
-                                  : `${item.color} hover:scale-105 shadow-2xs`
+                                ? 'bg-slate-900 border-slate-900 text-white shadow-md scale-105 ring-2 ring-slate-900 ring-offset-2'
+                                : `${item.color} hover:scale-105 shadow-2xs`
                                 }`}
                             >
                               <IconComponent className={`w-5 h-5 sm:w-6 sm:h-6 ${isSelected ? 'text-white' : ''}`} />
@@ -5671,8 +5421,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       portalContentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${propertyMode === null && !selectedProfile
-                        ? 'text-[#da0c23]'
-                        : 'text-slate-500 hover:text-slate-800'
+                      ? 'text-[#da0c23]'
+                      : 'text-slate-500 hover:text-slate-800'
                       }`}
                   >
                     {propertyMode === null && !selectedProfile && (
@@ -5695,8 +5445,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       portalContentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                     className={`relative flex-1 flex flex-col items-center justify-center py-0.5 transition-all cursor-pointer group ${propertyMode === 'buy' && !selectedProfile
-                        ? 'text-[#da0c23]'
-                        : 'text-slate-500 hover:text-slate-800'
+                      ? 'text-[#da0c23]'
+                      : 'text-slate-500 hover:text-slate-800'
                       }`}
                   >
                     {propertyMode === 'buy' && !selectedProfile && (
@@ -6288,8 +6038,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                               setNewProfileCategory(next.join(' • ') || wt);
                             }}
                             className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${isSelected
-                                ? 'bg-teal-600 text-white shadow-xs font-extrabold'
-                                : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50'
+                              ? 'bg-teal-600 text-white shadow-xs font-extrabold'
+                              : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50'
                               }`}
                           >
                             {isSelected ? '✓ ' : '+ '}{wt}
@@ -6642,18 +6392,32 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   <input
                     type="file"
                     accept="image/*"
+                    multiple
                     id="portfolio-gallery-upload"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onloadend = () => {
-                        const base64 = reader.result as string;
-                        if (base64 && !newProfilePhotos.includes(base64)) {
-                          setNewProfilePhotos([...newProfilePhotos, base64]);
-                        }
-                      };
-                      reader.readAsDataURL(file);
+                    onChange={async (e) => {
+                      const files = Array.from(e.target.files || []);
+                      if (files.length === 0) return;
+                      const loaded = await Promise.all(
+                        files.map(
+                          (file) =>
+                            new Promise<string>((resolve) => {
+                              const reader = new FileReader();
+                              reader.onloadend = () => resolve((reader.result as string) || '');
+                              reader.onerror = () => resolve('');
+                              reader.readAsDataURL(file);
+                            })
+                        )
+                      );
+                      const valid = loaded.filter(Boolean);
+                      if (valid.length > 0) {
+                        setNewProfilePhotos((prev) => {
+                          const merged = [...prev];
+                          valid.forEach((img) => {
+                            if (!merged.includes(img)) merged.push(img);
+                          });
+                          return merged;
+                        });
+                      }
                       e.target.value = '';
                     }}
                     className="hidden"

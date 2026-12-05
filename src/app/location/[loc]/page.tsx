@@ -334,31 +334,11 @@ export default async function LocationPage({ params }: Props) {
                     <div>
                       {/* Top Photo Grid */}
                       <div className="relative">
-                        {allPhotos.length <= 1 ? (
-                          <Link 
-                            href={bizHref}
-                            className="w-full h-44 sm:h-52 relative overflow-hidden group/photo bg-slate-900 flex items-center justify-center block"
-                          >
-                            <img
-                              src={coverImage}
-                              alt=""
-                              aria-hidden="true"
-                              className="absolute inset-0 w-full h-full object-cover blur-sm opacity-25 scale-110 pointer-events-none"
-                            />
-                            <img
-                              src={coverImage}
-                              alt={biz.name}
-                              className="relative z-10 w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300"
-                            />
-                            {biz.views != null && biz.views > 0 && (
-                              <div className="absolute bottom-2 right-2 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs z-20">
-                                <span>👁️ {biz.views.toLocaleString()} visits</span>
-                              </div>
-                            )}
-                          </Link>
-                        ) : allPhotos.length === 2 ? (
-                          <div className="grid grid-cols-2 gap-1.5 w-full h-44 sm:h-50 p-1.5 bg-slate-50 border-b border-slate-100">
-                            {allPhotos.slice(0, 2).map((imgUrl, pIdx) => (
+                        <div className="grid grid-cols-3 gap-1.5 w-full h-36 sm:h-44 p-1.5 bg-slate-50 border-b border-slate-100">
+                          {[0, 1, 2].map((pIdx) => {
+                            const hasRealPhoto = pIdx < allPhotos.length;
+                            const imgUrl = hasRealPhoto ? allPhotos[pIdx] : coverImage;
+                            return (
                               <Link
                                 key={pIdx}
                                 href={bizHref}
@@ -366,41 +346,24 @@ export default async function LocationPage({ params }: Props) {
                               >
                                 <img
                                   src={imgUrl}
-                                  alt={`${biz.name} photo ${pIdx + 1}`}
+                                  alt={hasRealPhoto ? `${biz.name} photo ${pIdx + 1}` : ''}
+                                  aria-hidden={!hasRealPhoto}
                                   loading="lazy"
-                                  className="w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300"
-                                />
-                                {pIdx === 1 && biz.views != null && biz.views > 0 && (
-                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs">
-                                    <span>👁️ {biz.views.toLocaleString()} visits</span>
-                                  </div>
-                                )}
-                              </Link>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-3 gap-1.5 w-full h-36 sm:h-44 p-1.5 bg-slate-50 border-b border-slate-100">
-                            {allPhotos.slice(0, 3).map((imgUrl, pIdx) => (
-                              <Link
-                                key={pIdx}
-                                href={bizHref}
-                                className="w-full h-full rounded-xl overflow-hidden border border-slate-200/80 shadow-2xs relative bg-slate-900 group/photo flex items-center justify-center block"
-                              >
-                                <img
-                                  src={imgUrl}
-                                  alt={`${biz.name} photo ${pIdx + 1}`}
-                                  loading="lazy"
-                                  className="w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300"
+                                  className={
+                                    hasRealPhoto
+                                      ? 'w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300'
+                                      : 'w-full h-full object-cover blur-md opacity-45 scale-110 pointer-events-none'
+                                  }
                                 />
                                 {pIdx === 2 && biz.views != null && biz.views > 0 && (
-                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs">
+                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs z-10">
                                     <span>👁️ {biz.views.toLocaleString()} visits</span>
                                   </div>
                                 )}
                               </Link>
-                            ))}
-                          </div>
-                        )}
+                            );
+                          })}
+                        </div>
 
                         {/* Top Badges Overlay */}
                         <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">

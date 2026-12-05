@@ -22,6 +22,7 @@ import { compressImage } from '@/lib/imageCompressor';
 import { CATEGORY_CATALOG } from '@/lib/categoryMapping';
 import { deduplicatePropertyList } from '@/lib/propertyUtils';
 import RazorpayCheckoutButton from '@/components/RazorpayCheckoutButton';
+import RestaurantOwnerDashboard from '@/components/RestaurantOwnerDashboard';
 const toTitleCase = (str: string) => {
   return str
     .toLowerCase()
@@ -356,8 +357,8 @@ function DashboardContent() {
 
   // Specialist & Property dashboard states
   const [specialProfile, setSpecialProfile] = useState<any>(null);
-  const [dashboardMode, setDashboardMode] = useState<'shop' | 'specialist' | 'property' | 'hotel'>(
-    modeParam === 'property' ? 'property' : ((hotelIdParam || hotelNameParam || tabParam === 'hotel_bookings') ? 'hotel' : 'shop')
+  const [dashboardMode, setDashboardMode] = useState<'shop' | 'specialist' | 'property' | 'hotel' | 'restaurant'>(
+    modeParam === 'restaurant' ? 'restaurant' : modeParam === 'property' ? 'property' : ((hotelIdParam || hotelNameParam || tabParam === 'hotel_bookings') ? 'hotel' : 'shop')
   );
   // Property Editing States
   const defaultUserProps: any[] = [];
@@ -501,6 +502,28 @@ function DashboardContent() {
   // Jobs states
   const [jobs, setJobs] = useState<any[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(false);
+  const [pendingJobDeletions, setPendingJobDeletions] = useState<number[]>([]);
+  const [requestingJobDeleteId, setRequestingJobDeleteId] = useState<number | null>(null);
+
+  const fetchPendingJobDeletions = async () => {
+    const phoneDigits = (business?.phone || loggedInUser?.phone || '').replace(/\D/g, '').slice(-10);
+    if (!phoneDigits) return;
+    try {
+      const res = await fetch(`/api/deletion-requests?phone=${phoneDigits}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          const ids = data
+            .filter((d: any) => d.status === 'Pending' && d.type === 'job')
+            .map((d: any) => parseInt(d.itemId, 10))
+            .filter((n: number) => !isNaN(n));
+          setPendingJobDeletions(ids);
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const fetchJobs = async () => {
     setLoadingJobs(true);
@@ -520,8 +543,42 @@ function DashboardContent() {
   useEffect(() => {
     if (activeSubTab === 'jobs' && selectedId && dashboardMode === 'shop') {
       fetchJobs();
+      fetchPendingJobDeletions();
     }
   }, [activeSubTab, selectedId, dashboardMode]);
+
+  const handleRequestJobDeletion = async (job: any) => {
+    if (!confirm(`Request deletion for "${job.title}"?\n\nSuper Admin will review and approve first, then this job will be permanently deleted.`)) {
+      return;
+    }
+    setRequestingJobDeleteId(job.id);
+    try {
+      const res = await fetch('/api/deletion-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'job',
+          itemId: job.id,
+          itemName: `${job.title} (${business?.name || 'Company'})`,
+          userName: loggedInUser?.name || business?.name || 'Employer',
+          userPhone: business?.phone || loggedInUser?.phone || '',
+          reason: 'Employer requested job vacancy deletion'
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok || data.alreadyPending) {
+        setPendingJobDeletions((prev) => (prev.includes(job.id) ? prev : [...prev, job.id]));
+        alert('Job deletion request sent to Super Admin! Once approved, this job will be permanently deleted.');
+      } else {
+        alert(data.error || 'Failed to submit job deletion request.');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Network error submitting job deletion request.');
+    } finally {
+      setRequestingJobDeleteId(null);
+    }
+  };
 
   const handleUpdateJobStatus = async (jobId: number, status: string) => {
     if (!confirm(`Are you sure you want to mark this job as ${status}?`)) return;
@@ -4547,6 +4604,16 @@ return (
                       <span>Hotels &amp; Stays</span>
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() => setDashboardMode('restaurant')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'restaurant' ? 'bg-orange-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                  >
+                    <span>🍽️</span>
+                    <span>Restaurants</span>
+                  </button>
                 </div>
               </div>
 
@@ -4610,7 +4677,9 @@ return (
             </div>
           </div>
 
-          {!isHotelDeskMode && dashboardMode === 'property' ? (
+          {!isHotelDeskMode && dashboardMode === 'restaurant' ? (
+            <RestaurantOwnerDashboard userPhone={loggedInUser?.phone || ''} isAdmin={isAdminAuth || isAdmin} />
+          ) : !isHotelDeskMode && dashboardMode === 'property' ? (
             /* REAL ESTATE PROPERTY DASHBOARD */
             <div className="space-y-6 animate-fade-in text-left">
               {/* Clean & Simple Property Dashboard Header */}
@@ -9788,6 +9857,21 @@ return (
                                   className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
                                 >
                                   Re-open Job
+                                </button>
+                              )}
+                              {pendingJobDeletions.includes(job.id) ? (
+                                <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[10px] px-3 py-1.5 rounded-lg">
+                                  <Clock className="w-3 h-3" /> Deletion Pending Admin
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={requestingJobDeleteId === job.id}
+                                  onClick={() => handleRequestJobDeletion(job)}
+                                  className="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer disabled:opacity-50"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  {requestingJobDeleteId === job.id ? 'Requesting...' : 'Request Delete'}
                                 </button>
                               )}
                             </div>

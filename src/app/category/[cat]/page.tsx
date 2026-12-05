@@ -417,75 +417,36 @@ export default async function CategorySEOPage({ params, searchParams }: Props) {
                     >
                       {/* Top Section: Clean Photo Grid (3 Side-by-Side Photos) */}
                       <div className="relative w-full overflow-hidden rounded-t-2xl bg-slate-100">
-                        {allPhotos.length <= 1 ? (
-                          <div className="w-full h-44 sm:h-52 relative overflow-hidden bg-slate-900 flex items-center justify-center block">
-                            <img
-                              src={coverImage}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              decoding="async"
-                              className="absolute inset-0 w-full h-full object-cover blur-sm opacity-25 scale-110 pointer-events-none"
-                            />
-                            <img
-                              src={coverImage}
-                              alt={business.name}
-                              loading="lazy"
-                              decoding="async"
-                              className="relative z-10 w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300"
-                            />
-                            {business.views != null && business.views > 0 && (
-                              <div className="absolute bottom-2 right-2 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs z-20">
-                                <span>👁️ {business.views.toLocaleString()} visits</span>
-                              </div>
-                            )}
-                          </div>
-                        ) : allPhotos.length === 2 ? (
-                          <div className="grid grid-cols-2 gap-1.5 w-full h-44 sm:h-50 p-1.5 bg-slate-50">
-                            {allPhotos.slice(0, 2).map((imgUrl, pIdx) => (
+                        <div className="grid grid-cols-3 gap-1.5 w-full h-38 sm:h-44 p-1.5 bg-slate-50">
+                          {[0, 1, 2].map((pIdx) => {
+                            const hasRealPhoto = pIdx < allPhotos.length;
+                            const imgUrl = hasRealPhoto ? allPhotos[pIdx] : coverImage;
+                            return (
                               <div
                                 key={pIdx}
                                 className="w-full h-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs relative bg-slate-900 flex items-center justify-center block"
                               >
                                 <img
                                   src={imgUrl}
-                                  alt={`${business.name} photo ${pIdx + 1}`}
+                                  alt={hasRealPhoto ? `${business.name} photo ${pIdx + 1}` : ''}
+                                  aria-hidden={!hasRealPhoto}
                                   loading="lazy"
                                   decoding="async"
-                                  className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300"
+                                  className={
+                                    hasRealPhoto
+                                      ? 'w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300'
+                                      : 'w-full h-full object-cover blur-md opacity-45 scale-110 pointer-events-none'
+                                  }
                                 />
-                                {pIdx === 1 && business.views != null && business.views > 0 && (
-                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs">
-                                    <span>👁️ {business.views.toLocaleString()} visits</span>
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-3 gap-1.5 w-full h-38 sm:h-44 p-1.5 bg-slate-50">
-                            {allPhotos.slice(0, 3).map((imgUrl, pIdx) => (
-                              <div
-                                key={pIdx}
-                                className="w-full h-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs relative bg-slate-900 flex items-center justify-center block"
-                              >
-                                <img
-                                  src={imgUrl}
-                                  alt={`${business.name} photo ${pIdx + 1}`}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300"
-                                />
-                                {/* Visits badge on 3rd photo */}
                                 {pIdx === 2 && business.views != null && business.views > 0 && (
-                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs">
+                                  <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs z-10">
                                     <span>👁️ {business.views.toLocaleString()} visits</span>
                                   </div>
                                 )}
                               </div>
-                            ))}
-                          </div>
-                        )}
+                            );
+                          })}
+                        </div>
 
                         {/* Top Badges Overlay */}
                         <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">

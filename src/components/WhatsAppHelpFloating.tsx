@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { X, ChevronRight, Store, Search, MessageSquare } from 'lucide-react';
 
 const SUPPORT_PHONE = '917769947217';
 
 export default function WhatsAppHelpFloating() {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/dashboard')) return null;
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

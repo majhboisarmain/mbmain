@@ -1497,8 +1497,9 @@ export default function BusinessRegistrationWizard({
                   )}
 
                   {galleryPhotos.length < maxGalleryPhotos && (
-                    <label className="block border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-3xl p-5 text-center cursor-pointer transition-all">
+                    <>
                       <input
+                        id="business-gallery-upload"
                         type="file"
                         multiple
                         accept="image/*"
@@ -1506,6 +1507,10 @@ export default function BusinessRegistrationWizard({
                         className="hidden"
                         disabled={isUploadingGallery}
                       />
+                      <label
+                        htmlFor="business-gallery-upload"
+                        className="block border-2 border-dashed border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 rounded-3xl p-5 text-center cursor-pointer transition-all"
+                      >
                       <div className="flex flex-col items-center justify-center space-y-1.5">
                         <div className="w-10 h-10 rounded-2xl bg-slate-200/70 text-slate-700 flex items-center justify-center">
                           <UploadCloud className="w-5 h-5" />
@@ -1516,10 +1521,11 @@ export default function BusinessRegistrationWizard({
                             : `Tap to add gallery photos (${maxGalleryPhotos - galleryPhotos.length} left)`}
                         </span>
                         <span className="text-xs text-slate-400">
-                          Free plan supports up to {maxGalleryPhotos} gallery photos (extra selections auto-capped at {maxGalleryPhotos})
+                          Select one or multiple photos (up to {maxGalleryPhotos} gallery photos)
                         </span>
                       </div>
-                    </label>
+                      </label>
+                    </>
                   )}
 
                   {/* Gallery Grid Previews */}

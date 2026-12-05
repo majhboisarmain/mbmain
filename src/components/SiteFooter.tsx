@@ -3,11 +3,11 @@
 import { usePathname } from 'next/navigation';
 
 /**
- * Global site footer; hidden on admin routes (/adminmb).
+ * Site footer; rendered only on the home page (/).
  */
 export default function SiteFooter() {
   const pathname = usePathname();
-  if (pathname?.startsWith('/adminmb')) {
+  if (pathname !== '/') {
     return null;
   }
 
