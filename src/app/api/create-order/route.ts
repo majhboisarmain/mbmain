@@ -6,6 +6,12 @@ const PLAN_PRICES_PAISE: Record<string, number> = {
   pro: 250000,
   gold: 250000,
   enterprise: 500000,
+  starterpass_1499: 149900,
+  ownerpass: 149900,
+  proagent_2999: 299900,
+  proagent: 299900,
+  buildervip_4999: 499900,
+  builderpass: 499900,
   specialistpro: 4900,
   specialistvip: 9900,
 };

@@ -36,7 +36,7 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
   const { loggedInUser, isLoggedIn, userName, showToast } = useApp();
 
   const [step, setStep] = useState(1);
-  const [selectedPropPlan, setSelectedPropPlan] = useState<'Free' | 'Starter' | 'Pro' | 'Enterprise'>('Free');
+  const [selectedPropPlan, setSelectedPropPlan] = useState<'Free' | 'StarterPass_1499' | 'ProAgent_2999' | 'BuilderVIP_4999'>('Free');
 
   // Step 1: Basic Details
   const [iAm, setIAm] = useState('Owner');
@@ -223,13 +223,13 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
 
     try {
       const propPlanPrices: Record<string, number> = {
-        Starter: 499,
-        Pro: 2500,
-        Enterprise: 5000,
+        StarterPass_1499: 1499,
+        ProAgent_2999: 2999,
+        BuilderVIP_4999: 4999,
       };
 
       if (selectedPropPlan !== 'Free') {
-        const amountRupees = propPlanPrices[selectedPropPlan] || 499;
+        const amountRupees = propPlanPrices[selectedPropPlan] || 1499;
         await new Promise<void>((resolve, reject) => {
           initiateCashfreeCheckout({
             amountInRupees: amountRupees,
@@ -933,52 +933,52 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-slate-900">Free Listing — ₹0 / Lifetime</span>
+                        <span className="text-xs font-black text-slate-900">Free Property Listing — ₹0</span>
                         <span className="text-[9.5px] font-black bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">MajhBoisar Only</span>
                       </div>
-                      <p className="text-[10.5px] text-slate-600 mt-1">Show only on MajhBoisar directory with direct call &amp; WhatsApp.</p>
+                      <p className="text-[10.5px] text-slate-600 mt-1">Basic property listing on MajhBoisar with direct owner/agent contact.</p>
                     </div>
 
-                    {/* 1 Month Plan - ₹499 */}
+                    {/* Owner Pass — ₹1,499 */}
                     <div
-                      onClick={() => setSelectedPropPlan('Starter')}
+                      onClick={() => setSelectedPropPlan('StarterPass_1499')}
                       className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                        selectedPropPlan === 'Starter' ? 'border-teal-600 bg-teal-50/50' : 'border-slate-200 hover:bg-slate-50'
+                        selectedPropPlan === 'StarterPass_1499' ? 'border-teal-600 bg-teal-50/50' : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-slate-900">1 Month Plan — ₹499 / 1 month</span>
-                        <span className="text-[9.5px] font-black bg-teal-600 text-white px-2 py-0.5 rounded-full">Google + Suggestions</span>
+                        <span className="text-xs font-black text-slate-900">Owner Plan — ₹1,499 / 30 Days</span>
+                        <span className="text-[9.5px] font-black bg-teal-600 text-white px-2 py-0.5 rounded-full">2 Properties</span>
                       </div>
-                      <p className="text-[10.5px] text-slate-600 mt-1">Listed on MajhBoisar + Google Search + Featured in Top Property Suggestions.</p>
+                      <p className="text-[10.5px] text-slate-600 mt-1">2 Property Listings + Google Map Location + Direct Calling &amp; Suggestions.</p>
                     </div>
 
-                    {/* 6 Months Plan - ₹2,500 */}
+                    {/* Broker / Agent Pass — ₹2,999 */}
                     <div
-                      onClick={() => setSelectedPropPlan('Pro')}
+                      onClick={() => setSelectedPropPlan('ProAgent_2999')}
                       className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                        selectedPropPlan === 'Pro' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'
+                        selectedPropPlan === 'ProAgent_2999' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-slate-900">6 Months Plan — ₹2,500 / 6 months</span>
-                        <span className="text-[9.5px] font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full">Save ₹494</span>
+                        <span className="text-xs font-black text-slate-900">Broker / Agent Plan — ₹2,999 / 50 Days</span>
+                        <span className="text-[9.5px] font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full">30d + 20 Days Bonus</span>
                       </div>
-                      <p className="text-[10.5px] text-slate-600 mt-1">6 Months Google Search + Smart Suggestions Boost + Gold Featured Badge.</p>
+                      <p className="text-[10.5px] text-slate-600 mt-1">Pro Agent Pass • Multiple Listings + Priority Ranking + Lead Inbox (50 Days).</p>
                     </div>
 
-                    {/* 12 + 1 Month Free Plan - ₹5,000 */}
+                    {/* Builder VIP Pass — ₹4,999 */}
                     <div
-                      onClick={() => setSelectedPropPlan('Enterprise')}
+                      onClick={() => setSelectedPropPlan('BuilderVIP_4999')}
                       className={`p-3 rounded-xl border-2 cursor-pointer transition-all ${
-                        selectedPropPlan === 'Enterprise' ? 'border-amber-500 bg-amber-50/50' : 'border-slate-200 hover:bg-slate-50'
+                        selectedPropPlan === 'BuilderVIP_4999' ? 'border-amber-500 bg-amber-50/50' : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-slate-900">12 + 1 Month Free — ₹5,000 / 13 months</span>
-                        <span className="text-[9.5px] font-black bg-amber-500 text-white px-2 py-0.5 rounded-full">12 + 1 Month FREE</span>
+                        <span className="text-xs font-black text-slate-900">Builder VIP Plan — ₹4,999 / 50 Days</span>
+                        <span className="text-[9.5px] font-black bg-amber-500 text-white px-2 py-0.5 rounded-full">5 Properties + 2 Featured</span>
                       </div>
-                      <p className="text-[10.5px] text-slate-600 mt-1">13 Months Total • #1 Top Placement on Google SEO, Suggestions &amp; Spotlight.</p>
+                      <p className="text-[10.5px] text-slate-600 mt-1">5 Property Listings + 2 Category Featured + Google Map &amp; Top Spotlight (50 Days).</p>
                     </div>
                   </div>
                 </div>
@@ -1046,7 +1046,7 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
                 onClick={step === 3 ? handleFormSubmit : handleNextStep} 
                 className="bg-[#da0c23] hover:bg-[#b8081c] active:scale-95 text-white font-black text-sm sm:text-base px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl transition-all shadow-md cursor-pointer touch-manipulation flex items-center gap-1.5"
               >
-                <span>{step === 1 ? 'Continue to Photos' : step === 2 ? 'Continue to Pricing' : selectedPropPlan === 'Free' ? 'List Property Free' : `Pay ₹${selectedPropPlan === 'Starter' ? '499' : selectedPropPlan === 'Pro' ? '2,500' : '5,000'} & List Property`}</span>
+                <span>{step === 1 ? 'Continue to Photos' : step === 2 ? 'Continue to Pricing' : selectedPropPlan === 'Free' ? 'List Property Free' : `Pay ₹${selectedPropPlan === 'StarterPass_1499' ? '1,499' : selectedPropPlan === 'ProAgent_2999' ? '2,999' : '4,999'} & List Property`}</span>
               </button>
             </>
           )}
