@@ -2176,26 +2176,12 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   return (
     <div className="min-h-screen pb-2 sm:pb-3 text-slate-800 font-sans bg-white">
       <div
-        className="w-full relative"
+        className="w-full"
         style={{
           backgroundImage:
-            "linear-gradient(110deg, #5b00a3 0%, #8614d0 48%, #c04cf2 82%, #e8b8fa 100%)",
+            "linear-gradient(105deg, #7100bd 0%, #a02cdb 52%, #e5b5f7 100%)",
         }}
       >
-        {/* Decorative Ambient Glow, Mesh Orbs & Dot Grid Effect */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none z-0">
-          <div
-            className="absolute inset-0 opacity-35"
-            style={{
-              backgroundImage: "radial-gradient(rgba(255,255,255,0.28) 1px, transparent 1px)",
-              backgroundSize: "20px 20px",
-            }}
-          />
-          <div className="absolute -top-20 -left-16 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-fuchsia-400/30 blur-3xl" />
-          <div className="absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-cyan-300/25 blur-3xl" />
-          <div className="absolute -top-12 right-0 w-72 h-72 rounded-full bg-amber-200/20 blur-3xl" />
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/10 to-transparent" />
-        </div>
 
         {/* 1. Hero Search Panel */}
         <div
