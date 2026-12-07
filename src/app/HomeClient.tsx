@@ -2045,13 +2045,6 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       };
     });
 
-    mapped.sort((a, b) => {
-      if (b.count !== a.count) {
-        return b.count - a.count; // Higher business count appears first
-      }
-      return 0;
-    });
-
     return mapped;
   }, [businesses, dynamicCategories]);
 
@@ -2700,11 +2693,6 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       <div className="flex items-center justify-center scale-110 md:scale-110">
                         {cat.icon}
                       </div>
-                      {cat.count > 0 && (
-                        <span className="absolute -top-1 -right-1 bg-teal-800 text-white text-[8px] sm:text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow-xs pointer-events-none border border-white">
-                          {cat.count}
-                        </span>
-                      )}
                     </div>
 
                     {/* Clean Text Label (2 lines max, centered, readable) */}
