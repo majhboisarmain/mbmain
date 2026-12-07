@@ -2622,7 +2622,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           </div>
 
           {/* Quick Meal Type Circular Images */}
-          <div className="flex items-start gap-3.5 sm:gap-5 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
+          <div className="flex items-start sm:justify-center md:justify-evenly gap-3.5 sm:gap-6 md:gap-8 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
             {[
               { id: 'lunch', label: 'Lunch', query: 'Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=240&h=240&fit=crop&auto=format&q=80' },
               { id: 'dinner', label: 'Dinner', query: 'Family Dining', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=240&h=240&fit=crop&auto=format&q=80' },
