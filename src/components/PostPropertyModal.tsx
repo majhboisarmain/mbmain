@@ -289,7 +289,10 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
         showToast('🎉 Property Submitted! Under verification (will be live within 24 hours).', 'success', 6000);
         setStep(4);
       } else {
-        alert('Failed to post property listing. Please try again.');
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData?.error || errData?.message || 'Failed to post property listing. Please try again.';
+        showToast(msg, 'error', 6000);
+        alert(msg);
       }
     } catch (err) {
       console.error('Error posting property:', err);
@@ -936,7 +939,7 @@ export default function PostPropertyModal({ isOpen, onClose, onAddProperty }: Po
                         <span className="text-xs font-black text-slate-900">Free Property Listing — ₹0</span>
                         <span className="text-[9.5px] font-black bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">MajhBoisar Only</span>
                       </div>
-                      <p className="text-[10.5px] text-slate-600 mt-1">Basic property listing on MajhBoisar with direct owner/agent contact.</p>
+                      <p className="text-[10.5px] text-slate-600 mt-1">Only 1 property allowed per mobile number on Free Plan • Basic MajhBoisar listing.</p>
                     </div>
 
                     {/* Owner Pass — ₹1,499 */}

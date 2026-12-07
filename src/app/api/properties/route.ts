@@ -91,11 +91,32 @@ export async function POST(request: NextRequest) {
       iAm, contactName, contactPhone, whatsappPhone, forAction,
       propertyType, cityName, projectName, addressLocality, bedrooms,
       balconies, furnishing, bathrooms, carpetArea, superArea, price,
-      description, photos, video, videos, mapUrl
+      description, photos, video, videos, mapUrl, subscription
     } = body;
 
     if (!contactName || !contactPhone || !price || !addressLocality) {
       return badRequestResponse('Contact Name, Contact Phone, Locality, and Price are required.');
+    }
+
+    const planSelected = String(subscription || 'Free');
+    const cleanDigits = String(contactPhone).replace(/\D/g, '').slice(-10);
+    if (planSelected === 'Free' && cleanDigits.length >= 7 && !isAdminRequest(request)) {
+      const existingCount = await prisma.propertyListing.count({
+        where: {
+          OR: [
+            { contactPhone: { contains: cleanDigits } },
+            { whatsappPhone: { contains: cleanDigits } }
+          ]
+        }
+      });
+      if (existingCount >= 1) {
+        return NextResponse.json(
+          {
+            error: 'Free Property Listing (₹0) allows only 1 property per mobile number. Please choose an Owner (₹1,499), Broker (₹2,999), or Builder (₹4,999) plan to list more properties.'
+          },
+          { status: 403 }
+        );
+      }
     }
 
     let galleryUrls: string[] = [];
