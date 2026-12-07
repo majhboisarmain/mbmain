@@ -9476,15 +9476,15 @@ return (
               {activeSubTab === 'subscription' && (
                 <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xs space-y-5">
 
-                  {/* Header */}
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-2.5">
+                  {/* Clean & Simple Header */}
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-3">
                     <div>
-                      <h3 className="text-xs sm:text-sm font-black text-slate-800 uppercase tracking-wider">Choose Your Plan</h3>
-                      <p className="text-[11px] text-slate-400 font-medium mt-0.5">Simple pricing. No hidden charges. Upgrade anytime.</p>
+                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Your Listing Plan</h3>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Simple pricing. Instant online activation via Cashfree.</p>
                     </div>
-                    <div className="bg-teal-50 border border-teal-200/80 px-3.5 py-1.5 rounded-xl text-center shadow-2xs">
-                      <span className="text-[9px] text-teal-600 uppercase tracking-widest font-black block">Current Plan</span>
-                      <strong className="text-teal-800 font-black uppercase text-xs">{business.subscription || 'Free'}</strong>
+                    <div className="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                      <span className="text-[10px] text-emerald-700 uppercase tracking-wider font-bold block">Active Plan</span>
+                      <strong className="text-emerald-900 font-extrabold text-sm">{business.subscription || 'Free'}</strong>
                     </div>
                   </div>
 
@@ -9641,103 +9641,85 @@ return (
                     const plansList = isHotel ? hotelPlans : merchantPlans;
 
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {plansList.map((plan) => {
-                          const isActive = business.subscription === plan.tier || (plan.tier === 'Free' && business.subscription === 'Free');
+                          const isActive = business.subscription === plan.tier || (plan.tier === 'Free' && (!business.subscription || business.subscription === 'Free'));
+                          const displayTitle =
+                            plan.tier === 'Free' ? 'Free Listing'
+                            : plan.tier === 'Starter' ? '1 Month Growth Plan'
+                            : plan.tier === 'Pro' ? '6 Months Pro Plan'
+                            : '12 + 1 Month Free Plan';
+
                           return (
                             <div
                               key={plan.tier}
-                              className={`rounded-2xl border-2 p-5 flex flex-col transition-all relative ${plan.highlight
-                                ? 'border-teal-400 bg-teal-50/30 shadow-lg'
-                                : isActive
-                                  ? 'border-teal-400 bg-white shadow-md'
-                                  : 'border-slate-200 bg-white hover:border-slate-300 shadow-sm'
-                                }`}
+                              className={`rounded-2xl border-2 p-5 flex flex-col justify-between gap-4 transition-all ${
+                                isActive
+                                  ? 'border-emerald-600 bg-emerald-50/30 shadow-sm'
+                                  : plan.highlight
+                                    ? 'border-teal-500 bg-white shadow-md'
+                                    : 'border-slate-200 bg-white hover:border-slate-300'
+                              }`}
                             >
-                              {plan.highlight && (
-                                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-teal-500 to-emerald-500 text-white text-[9px] font-black uppercase px-3 py-1 rounded-full shadow-sm whitespace-nowrap">
-                                  ⭐ Most Popular
+                              <div className="space-y-3">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div>
+                                    <h4 className="text-base font-extrabold text-slate-900">{displayTitle}</h4>
+                                    <div className="flex items-baseline gap-1.5 mt-1">
+                                      <span className="text-2xl font-black text-slate-900">{plan.price}</span>
+                                      <span className="text-xs font-semibold text-slate-500">/ {plan.sub}</span>
+                                    </div>
+                                  </div>
+                                  {plan.badge && (
+                                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                                      plan.tier === 'Free'
+                                        ? 'bg-slate-100 text-slate-700'
+                                        : plan.highlight
+                                          ? 'bg-teal-600 text-white'
+                                          : 'bg-amber-100 text-amber-800'
+                                    }`}>
+                                      {plan.badge}
+                                    </span>
+                                  )}
                                 </div>
-                              )}
 
-                              {/* Plan name pill */}
-                              <div className={`inline-block self-start text-[9px] font-black uppercase tracking-wider px-3 py-1 rounded-full mb-3 text-white ${plan.tier === 'Free' ? 'bg-slate-600' :
-                                  plan.tier === 'Starter' ? 'bg-teal-600 shadow-xs' :
-                                    'bg-amber-600 shadow-xs'
-                                }`}>
-                                {isHotel ? (plan.tier === 'Pro' ? 'VIP Resort & Hotel' : plan.tier === 'Starter' ? 'Hotel Partner' : 'Free Hotel') : `${plan.tier} Plan`}
-                              </div>
-
-                              {/* Price */}
-                              <div className="mb-1">
-                                <span className="text-2xl font-black text-slate-800">{plan.price}</span>
-                                <span className="text-[10px] text-slate-400 font-semibold ml-1">{plan.sub}</span>
-                              </div>
-
-                              {/* Badge label */}
-                              {plan.badge ? (
-                                <div className="text-[10px] font-black text-amber-600 mb-3">{plan.badge}</div>
-                              ) : (
-                                <div className="text-[10px] font-semibold text-slate-400 mb-3">No Trusted badge</div>
-                              )}
-
-                              {/* Included perks */}
-                              <ul className="space-y-1.5 mb-4 flex-1">
-                                {plan.perks.map((p, k) => (
-                                  <li key={k} className="text-[10px] text-slate-700 flex items-start gap-1.5 font-semibold">
-                                    <span className="shrink-0">{p.icon}</span>
-                                    <span>{p.text}</span>
-                                  </li>
-                                ))}
-                              </ul>
-
-                              {/* Locked features */}
-                              {plan.locked.length > 0 && (
-                                <ul className="space-y-1 mb-4 border-t border-slate-100 pt-3">
-                                  {plan.locked.map((l, k) => (
-                                    <li key={k} className="text-[10px] text-slate-350 flex items-center gap-1.5 line-through">
-                                      <X className="w-3 h-3 text-slate-300 shrink-0" />
-                                      <span>{l}</span>
+                                <ul className="space-y-2 border-t border-slate-100 pt-3">
+                                  {plan.perks.map((p, k) => (
+                                    <li key={k} className="text-xs sm:text-[13px] text-slate-700 flex items-center gap-2 font-medium">
+                                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                                      <span>{p.text}</span>
                                     </li>
                                   ))}
                                 </ul>
-                              )}
+                              </div>
 
-                              {/* CTA button */}
                               {plan.tier === 'Free' ? (
-                                <div className="w-full py-2.5 rounded-xl text-xs font-black text-center bg-slate-100 text-slate-500 border border-slate-200">
-                                  {isActive ? '✓ Current Plan' : 'Default Plan'}
+                                <div className="w-full py-2.5 rounded-xl text-xs font-extrabold text-center bg-slate-100 text-slate-600">
+                                  {isActive ? '✓ Current Plan' : 'Free Default'}
                                 </div>
                               ) : (
                                 <button
-                                  onClick={() => {
+                                  type="button"
+                                  onClick={async () => {
                                     if (isAdminAuth || currentRole === 'Admin') {
-                                      const normalized = (plan.tier === 'Starter' || plan.tier === 'OwnerPass')
-                                        ? 'StarterPass_1499'
-                                        : (plan.tier === 'Pro' || plan.tier === 'ProAgent')
-                                          ? 'ProAgent_2999'
-                                          : 'BuilderVIP_4999';
-                                      handleActivatePropertyPlan(normalized as any);
+                                      await handleUpgradeSubscription(plan.tier as any);
                                       return;
                                     }
                                     setCheckoutPlan(plan.tier as any);
                                     setCheckoutModalOpen(true);
                                   }}
                                   disabled={isActive}
-                                  className={`w-full py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer shadow-md hover:shadow-lg active:scale-95 text-white ${isActive
-                                      ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed shadow-none'
-                                      : (isAdminAuth || currentRole === 'Admin')
-                                        ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20'
-                                        : plan.tier === 'Starter'
-                                          ? 'bg-teal-600 hover:bg-teal-700 shadow-teal-500/20'
-                                          : 'bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 shadow-emerald-500/20'
-                                    }`}
+                                  className={`w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                                    isActive
+                                      ? 'bg-emerald-100 text-emerald-800 cursor-not-allowed'
+                                      : 'bg-[#0d7b74] hover:bg-[#09645e] text-white shadow-xs'
+                                  }`}
                                 >
                                   {isActive
-                                    ? '✓ Current Plan'
+                                    ? '✓ Active Plan'
                                     : (isAdminAuth || currentRole === 'Admin')
-                                      ? `⚡ 1-Click Activate ${plan.tier} (Admin Free)`
-                                      : `Upgrade to ${plan.tier} — ${plan.price}/mo`}
+                                      ? `Activate ${displayTitle} (Admin Free)`
+                                      : `Choose Plan — ${plan.price}`}
                                 </button>
                               )}
                             </div>
