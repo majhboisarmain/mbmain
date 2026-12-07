@@ -1,12 +1,14 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-// 1. Minimum 32-character JWT secret from environment variables (fail closed in production)
-const ENV_JWT_SECRET = process.env.JWT_SECRET;
-if (!ENV_JWT_SECRET && process.env.NODE_ENV === 'production') {
-  throw new Error('JWT_SECRET environment variable must be configured.');
+// 1. Minimum 32-character JWT secret from environment variables (fail closed at runtime in production)
+function getJwtSecret(): string {
+  const envSecret = process.env.JWT_SECRET;
+  if (!envSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('getJwtSecret() environment variable must be configured.');
+  }
+  return envSecret || 'dev_local_only_jwt_secret_key_change_in_prod_32c';
 }
-const JWT_SECRET = ENV_JWT_SECRET || 'dev_local_only_jwt_secret_key_change_in_prod_32c';
 const BCRYPT_COST_FACTOR = 12;
 
 // In-memory account lockout tracker (IP / User ID based)
@@ -37,7 +39,7 @@ export async function comparePassword(password: string, hash: string): Promise<b
  * Signs a JWT payload with a 30-minute expiration
  */
 export function signJwtToken(payload: object, expiresInMinutes = 30): string {
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, getJwtSecret(), {
     expiresIn: `${expiresInMinutes}m`,
   });
 }
@@ -47,7 +49,7 @@ export function signJwtToken(payload: object, expiresInMinutes = 30): string {
  */
 export function verifyJwtToken<T = any>(token: string): T | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as T;
+    return jwt.verify(token, getJwtSecret()) as T;
   } catch (error) {
     return null;
   }
