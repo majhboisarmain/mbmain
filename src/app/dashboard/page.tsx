@@ -23,6 +23,7 @@ import { CATEGORY_CATALOG } from '@/lib/categoryMapping';
 import { deduplicatePropertyList } from '@/lib/propertyUtils';
 import RazorpayCheckoutButton from '@/components/RazorpayCheckoutButton';
 import RestaurantOwnerDashboard from '@/components/RestaurantOwnerDashboard';
+import { BOISAR_FOOD_DIRECTORY } from '@/lib/foodDiningData';
 const toTitleCase = (str: string) => {
   return str
     .toLowerCase()
@@ -364,6 +365,25 @@ function DashboardContent() {
   const defaultUserProps: any[] = [];
 
   const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '') : '';
+
+  const hasOwnedRestaurant = React.useMemo(() => {
+    if (isAdminAuth || isAdmin) return true;
+    const clean10 = userPhoneDigits.slice(-10);
+    if (!clean10) return false;
+    try {
+      const saved = typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_custom_restaurants') : null;
+      const customList: any[] = saved ? JSON.parse(saved) : [];
+      const combined = [...(Array.isArray(customList) ? customList : []), ...BOISAR_FOOD_DIRECTORY];
+      const matchesFoodDir = combined.some((r: any) => {
+        const p1 = (r.phone || '').replace(/\D/g, '').slice(-10);
+        const p2 = (r.whatsapp || '').replace(/\D/g, '').slice(-10);
+        const p3 = (r.ownerPhone || '').replace(/\D/g, '').slice(-10);
+        return p1 === clean10 || p2 === clean10 || p3 === clean10;
+      });
+      if (matchesFoodDir) return true;
+    } catch {}
+    return false;
+  }, [isAdminAuth, isAdmin, userPhoneDigits]);
 
   const [rawPropertyList, setRawPropertyList] = useState<any[]>(() => {
     if (typeof window !== 'undefined') {
@@ -4605,15 +4625,17 @@ return (
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => setDashboardMode('restaurant')}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'restaurant' ? 'bg-orange-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                  >
-                    <span>🍽️</span>
-                    <span>Restaurants</span>
-                  </button>
+                  {hasOwnedRestaurant && (
+                    <button
+                      type="button"
+                      onClick={() => setDashboardMode('restaurant')}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'restaurant' ? 'bg-orange-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                    >
+                      <span>🍽️</span>
+                      <span>Restaurants</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
