@@ -216,13 +216,13 @@ export default function RazorpayCheckoutPage() {
                 <RazorpayCheckoutButton
                   amountInRupees={amount}
                   name="Majh Boisar"
-                  description={`Payment for ₹${amount} via Razorpay`}
+                  description={`Payment for ₹${amount} via Cashfree`}
                   prefill={{
                     name: customerName,
                     email: customerEmail,
                     contact: customerPhone,
                   }}
-                  buttonText={`Pay ₹${amount.toLocaleString('en-IN')} with Razorpay`}
+                  buttonText={`Pay ₹${amount.toLocaleString('en-IN')} with Cashfree`}
                   onSuccess={(res) => {
                     setPaymentSuccess({
                       order_id: res.order_id,
@@ -237,7 +237,7 @@ export default function RazorpayCheckoutPage() {
                 {/* Razorpay Security Trust Badge */}
                 <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-slate-400 font-medium text-center">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
-                  <span>Secured by Razorpay Standard 256-Bit SSL Encryption</span>
+                  <span>Secured by Cashfree 256-Bit SSL Encryption</span>
                 </div>
               </>
             )}

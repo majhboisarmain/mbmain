@@ -10066,7 +10066,7 @@ return (
                       buttonText={`⚡ Pay ₹${planInfo.amountNum.toLocaleString('en-IN')} Online (Cards, UPI, NetBanking)`}
                       onSuccess={async (res) => {
                         setCheckoutModalOpen(false);
-                        showToast(`Payment of ₹${planInfo.amountNum} verified via Razorpay! 🎉`, 'success');
+                        showToast(`Payment of ₹${planInfo.amountNum} verified via Cashfree! 🎉`, 'success');
                         if (checkoutPlan) {
                           await handleUpgradeSubscription(checkoutPlan as any);
                         }
