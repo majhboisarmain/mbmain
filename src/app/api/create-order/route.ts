@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import Razorpay from 'razorpay';
 import { pool } from '@/lib/db';
 
 const PLAN_PRICES_PAISE: Record<string, number> = {
@@ -13,20 +12,19 @@ const PLAN_PRICES_PAISE: Record<string, number> = {
 
 export async function POST(request: NextRequest) {
   try {
-    const key_id = process.env.RAZORPAY_KEY_ID;
-    const key_secret = process.env.RAZORPAY_KEY_SECRET;
+    const appId = process.env.CASHFREE_APP_ID;
+    const secretKey = process.env.CASHFREE_SECRET_KEY;
 
-    if (!key_id || !key_secret) {
+    if (!appId || !secretKey) {
       return NextResponse.json(
-        { error: 'Razorpay API credentials are not configured on the server.' },
+        { error: 'Cashfree API credentials are not configured on the server.' },
         { status: 401 }
       );
     }
 
     const body = await request.json().catch(() => ({}));
-    const { amount, currency = 'INR', receipt, notes } = body;
+    const { amount, currency = 'INR', receipt, notes, customer } = body;
 
-    // Validate amount as integer within safe bounds (1 INR to 1,00,000 INR)
     let amountNum = Number(amount);
     if (!Number.isFinite(amountNum) || !Number.isInteger(Math.round(amountNum)) || amountNum < 100 || amountNum > 10000000) {
       return NextResponse.json(
@@ -36,7 +34,6 @@ export async function POST(request: NextRequest) {
     }
     amountNum = Math.round(amountNum);
 
-    // Recompute authoritative server-side price if a known plan/hotel stay is specified
     const requestedPlan = String(notes?.plan || notes?.tier || '').toLowerCase().replace(/\s+/g, '');
     if (requestedPlan && PLAN_PRICES_PAISE[requestedPlan]) {
       amountNum = PLAN_PRICES_PAISE[requestedPlan];
@@ -59,41 +56,57 @@ export async function POST(request: NextRequest) {
       } catch {}
     }
 
-    const razorpay = new Razorpay({
-      key_id,
-      key_secret,
+    const baseUrl =
+      process.env.CASHFREE_ENV === 'sandbox'
+        ? 'https://sandbox.cashfree.com/pg/orders'
+        : 'https://api.cashfree.com/pg/orders';
+
+    const orderId = receipt ? String(receipt).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 45) : `mb_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    const cleanPhone = String(customer?.phone || '9999999999').replace(/\D/g, '').slice(-10) || '9999999999';
+
+    const cfRes = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-client-id': appId,
+        'x-client-secret': secretKey,
+        'x-api-version': '2023-08-01',
+      },
+      body: JSON.stringify({
+        order_id: orderId,
+        order_amount: Number((amountNum / 100).toFixed(2)),
+        order_currency: (currency || 'INR').toUpperCase(),
+        customer_details: {
+          customer_id: `cust_${cleanPhone}`,
+          customer_name: String(customer?.name || 'MajhBoisar User').slice(0, 80),
+          customer_email: String(customer?.email || 'support@majhboisar.in'),
+          customer_phone: cleanPhone,
+        },
+        order_note: typeof notes === 'object' && notes !== null ? JSON.stringify(notes).slice(0, 200) : 'MajhBoisar Order',
+      }),
     });
 
-    const options = {
-      amount: Math.round(amountNum), // in paise
-      currency: (currency || 'INR').toUpperCase(),
-      receipt: receipt ? String(receipt) : `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      notes: typeof notes === 'object' && notes !== null ? notes : {},
-    };
-
-    const order = await razorpay.orders.create(options);
-
-    return NextResponse.json(
-      {
-        order_id: order.id,
-        amount: order.amount,
-        currency: order.currency,
-      },
-      { status: 200 }
-    );
-  } catch (error: any) {
-    console.error('Error creating Razorpay order:', error);
-
-    // Auth failures
-    if (error?.statusCode === 401 || (error?.message && error.message.toLowerCase().includes('auth'))) {
+    const data = await cfRes.json().catch(() => ({}));
+    if (!cfRes.ok || !data?.payment_session_id) {
       return NextResponse.json(
-        { error: 'Razorpay authentication failed. Check API credentials.' },
-        { status: 401 }
+        { error: data?.message || 'Failed to create Cashfree order.' },
+        { status: cfRes.status || 500 }
       );
     }
 
     return NextResponse.json(
-      { error: error?.error?.description || error?.message || 'Failed to create order with Razorpay.' },
+      {
+        order_id: data.order_id,
+        payment_session_id: data.payment_session_id,
+        amount: amountNum,
+        currency: data.order_currency || 'INR',
+      },
+      { status: 200 }
+    );
+  } catch (error: any) {
+    console.error('Error creating Cashfree order:', error);
+    return NextResponse.json(
+      { error: error?.message || 'Failed to create order with Cashfree.' },
       { status: 500 }
     );
   }

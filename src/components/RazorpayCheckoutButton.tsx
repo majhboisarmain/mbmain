@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { initiateRazorpayCheckout } from '@/lib/razorpay';
-import { ShieldCheck, Loader2 } from 'lucide-react';
+import { initiateCashfreeCheckout } from '@/lib/cashfree';
+import { Loader2, CreditCard } from 'lucide-react';
 
-interface RazorpayCheckoutButtonProps {
+interface CheckoutButtonProps {
   amountInRupees: number;
   name?: string;
+  itemName?: string;
   description?: string;
-  receipt?: string;
   notes?: Record<string, string>;
   prefill?: {
     name?: string;
@@ -16,43 +16,42 @@ interface RazorpayCheckoutButtonProps {
     contact?: string;
   };
   buttonText?: string;
+  label?: string;
   className?: string;
-  onSuccess?: (verifyResult: { success: boolean; order_id: string; payment_id: string }) => void;
-  onError?: (error: any) => void;
-  onCancel?: () => void;
   disabled?: boolean;
+  onSuccess?: (result: { success: boolean; order_id: string; payment_id: string }) => void | Promise<void>;
+  onError?: (error: any) => void;
 }
 
 export default function RazorpayCheckoutButton({
   amountInRupees,
-  name = 'Majh Boisar',
-  description = 'Online Payment',
-  receipt,
-  notes,
+  name,
+  itemName = 'Majh Boisar Services',
+  description = 'Online Payment via Cashfree',
+  notes = {},
   prefill,
   buttonText,
+  label,
   className = '',
+  disabled = false,
   onSuccess,
   onError,
-  onCancel,
-  disabled = false,
-}: RazorpayCheckoutButtonProps) {
+}: CheckoutButtonProps) {
   const [loading, setLoading] = useState(false);
 
-  const handlePayment = async () => {
+  const handlePay = async () => {
+    if (loading || disabled) return;
+    setLoading(true);
     try {
-      setLoading(true);
-
-      await initiateRazorpayCheckout({
+      await initiateCashfreeCheckout({
         amountInRupees,
-        name,
+        name: name || itemName,
         description,
-        receipt,
         notes,
         prefill,
-        onSuccess: (res) => {
+        onSuccess: async (res) => {
           setLoading(false);
-          onSuccess?.(res);
+          await onSuccess?.(res);
         },
         onFailure: (err) => {
           setLoading(false);
@@ -60,40 +59,23 @@ export default function RazorpayCheckoutButton({
         },
         onDismiss: () => {
           setLoading(false);
-          onCancel?.();
         },
       });
-    } catch (err: any) {
+    } catch (err) {
       setLoading(false);
       onError?.(err);
     }
   };
 
-  const defaultClasses =
-    'w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-black text-xs sm:text-sm shadow-md hover:shadow-lg active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
-
   return (
-    <div className="w-full">
-      <button
-        type="button"
-        onClick={handlePayment}
-        disabled={disabled || loading}
-        className={className || defaultClasses}
-      >
-        {loading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-            <span>Opening Payment...</span>
-          </>
-        ) : (
-          <>
-            <ShieldCheck className="w-4 h-4 shrink-0 text-teal-200" />
-            <span>
-              {buttonText || `⚡ Pay ₹${amountInRupees.toLocaleString('en-IN')} & Activate`}
-            </span>
-          </>
-        )}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={handlePay}
+      disabled={loading || disabled}
+      className={`inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all cursor-pointer disabled:opacity-60 ${className}`}
+    >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+      <span>{loading ? 'Processing...' : buttonText || label || `Pay ₹${amountInRupees}`}</span>
+    </button>
   );
 }
