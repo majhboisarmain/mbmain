@@ -607,7 +607,7 @@ export const CATEGORY_SEARCH_SYNONYMS: Record<string, string[]> = {
   'finance': ['loan', 'loans', 'loan consultant', 'finance', 'financial', 'loans & finance'],
 
   // Gyms & Fitness (combines Gyms, Fitness Centers)
-  'gyms': ['gym', 'gyms', 'fitness', 'fitness center', 'fitness centers', 'workout', 'weight training', 'crossfit'],
+  'gyms': ['gym', 'gyms', 'gyms & fitness centers', 'gyms and fitness centers', 'gym & fitness', 'gym & fitness centers', 'fitness', 'fitness center', 'fitness centers', 'workout', 'weight training', 'crossfit'],
   'fitness-centers': ['gym', 'gyms', 'fitness', 'fitness center', 'fitness centers'],
 
   // Salons & Beauty (combines Salons, Beauty Parlours)
@@ -730,6 +730,10 @@ export function getCategoryMatchingVariants(categorySlugOrTitle: string): string
           .map(w => w.charAt(0).toUpperCase() + w.slice(1))
           .join(' ')
       );
+      const firstHyphen = slugKey.indexOf('-');
+      if (firstHyphen > 0 && !slugKey.includes('-and-')) {
+        variants.add(`${slugKey.slice(0, firstHyphen)} & ${slugKey.slice(firstHyphen + 1).replace(/-/g, ' ')}`);
+      }
     }
   }
 
@@ -737,7 +741,7 @@ export function getCategoryMatchingVariants(categorySlugOrTitle: string): string
   const syns = CATEGORY_SEARCH_SYNONYMS[targetSlug] || CATEGORY_SEARCH_SYNONYMS[getCategorySlug(categorySlugOrTitle)];
   if (syns) {
     syns.forEach(s => {
-      if (s.length >= 4 && !['auto', 'car', 'bus', 'pro', 'art'].includes(s.toLowerCase())) {
+      if (s.length >= 3 && !['auto', 'car', 'bus', 'pro', 'art'].includes(s.toLowerCase())) {
         variants.add(s);
       }
     });
