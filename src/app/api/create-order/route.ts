@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 
 const PLAN_PRICES_PAISE: Record<string, number> = {
-  starter: 14900,
-  pro: 49900,
-  gold: 99900,
-  enterprise: 199900,
+  starter: 49900,
+  pro: 250000,
+  gold: 250000,
+  enterprise: 500000,
   specialistpro: 4900,
   specialistvip: 9900,
 };

@@ -10,6 +10,7 @@ import {
   User, CheckCircle, FileCheck, Search, ChevronDown, Lock
 } from 'lucide-react';
 import { compressImage } from '@/lib/imageCompressor';
+import { initiateCashfreeCheckout } from '@/lib/cashfree';
 import { CATEGORY_CATALOG } from '@/lib/categoryMapping';
 import { EXPLORE_CATEGORIES } from '@/lib/categories';
 
@@ -120,7 +121,7 @@ export default function BusinessRegistrationWizard({
   const [products, setProducts] = useState<{ name: string; price: string }[]>([]);
   const [prodName, setProdName] = useState('');
   const [prodPrice, setProdPrice] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState<'Free' | 'Starter' | 'Pro'>('Free');
+  const [selectedPlan, setSelectedPlan] = useState<'Free' | 'Starter' | 'Pro' | 'Enterprise'>('Free');
 
   // Submission & Error State
   const [submitting, setSubmitting] = useState(false);
@@ -441,6 +442,32 @@ export default function BusinessRegistrationWizard({
         verified: isAdminMode ? true : undefined,
         createdBy: isAdminMode ? 'Admin' : undefined
       };
+
+      const planPrices: Record<string, number> = {
+        Starter: 499,
+        Pro: 2500,
+        Enterprise: 5000,
+      };
+
+      if (selectedPlan !== 'Free' && !isAdminMode) {
+        const amountRupees = planPrices[selectedPlan] || 499;
+        await new Promise<void>((resolve, reject) => {
+          initiateCashfreeCheckout({
+            amountInRupees: amountRupees,
+            name: 'Majh Boisar',
+            description: `${selectedPlan} Listing Plan`,
+            notes: { plan: selectedPlan },
+            prefill: {
+              name: contactPerson.trim() || bizName.trim(),
+              email: email.trim() || 'support@majhboisar.in',
+              contact: finalCallingPhone,
+            },
+            onSuccess: () => resolve(),
+            onFailure: (err) => reject(err instanceof Error ? err : new Error(err?.message || 'Payment failed')),
+            onDismiss: () => reject(new Error('Payment cancelled. Please complete payment to activate your paid plan.')),
+          });
+        });
+      }
 
       const res = await fetch('/api/businesses', {
         method: 'POST',
@@ -1660,7 +1687,7 @@ export default function BusinessRegistrationWizard({
                 {/* Free Plan Card */}
                 <div
                   onClick={() => setSelectedPlan('Free')}
-                  className={`p-5 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                  className={`p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer relative ${
                     selectedPlan === 'Free'
                       ? 'border-emerald-600 bg-emerald-50/50 shadow-md ring-2 ring-emerald-500/20'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
@@ -1668,34 +1695,119 @@ export default function BusinessRegistrationWizard({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-5 h-5 rounded-full border-2 flex items-center justify-center border-emerald-600 bg-emerald-600 text-white text-xs shrink-0">
-                        ✓
+                      <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${selectedPlan === 'Free' ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'}`}>
+                        {selectedPlan === 'Free' ? '✓' : ''}
                       </span>
-                      <span className="text-base sm:text-lg font-extrabold text-slate-900">
-                        Free Lifetime Listing
-                      </span>
+                      <div>
+                        <span className="text-base font-extrabold text-slate-900">Free Listing</span>
+                        <span className="ml-2 text-xs font-black text-emerald-700">₹0 / Lifetime</span>
+                      </div>
                     </div>
-                    <span className="bg-emerald-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">
-                      Recommended
+                    <span className="bg-slate-100 text-slate-700 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">
+                      MajhBoisar Only
                     </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-slate-700 pl-7">
-                    <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <span>Verified Boisar Directory Badge</span>
+                    <div className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /><span>Show Only on MajhBoisar Directory</span></div>
+                    <div className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /><span>Direct Call &amp; WhatsApp Clicks</span></div>
+                    <div className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /><span>Verified Boisar Directory Badge</span></div>
+                    <div className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-600" /><span>Basic Owner Dashboard Access</span></div>
+                  </div>
+                </div>
+
+                {/* Paid Growth Plans Grid */}
+                <div className="grid grid-cols-1 gap-3 pt-1">
+                  {/* 1 Month Plan — ₹499 */}
+                  <div
+                    onClick={() => setSelectedPlan('Starter')}
+                    className={`p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                      selectedPlan === 'Starter'
+                        ? 'border-teal-600 bg-teal-50/50 shadow-md ring-2 ring-teal-500/20'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${selectedPlan === 'Starter' ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300'}`}>
+                          {selectedPlan === 'Starter' ? '✓' : ''}
+                        </span>
+                        <div>
+                          <span className="text-base font-extrabold text-slate-900">1 Month Growth Plan</span>
+                          <span className="ml-2 text-sm font-black text-teal-700">₹499 / 1 month</span>
+                        </div>
+                      </div>
+                      <span className="bg-teal-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">
+                        Google + Suggestions
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <span>Direct Call &amp; WhatsApp Clicks</span>
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-slate-700 pl-7">
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-600" /><span>Listed on MajhBoisar + Google Search</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-600" /><span>Featured in Top Suggestions &amp; Recommendations</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-600" /><span>Priority Category Search Ranking</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-teal-600" /><span>Verified Partner Badge &amp; Lead Inbox</span></div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <span>Business QR Code Standee</span>
+                  </div>
+
+                  {/* 6 Months Plan — ₹2,500 */}
+                  <div
+                    onClick={() => setSelectedPlan('Pro')}
+                    className={`p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                      selectedPlan === 'Pro'
+                        ? 'border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-500/20'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${selectedPlan === 'Pro' ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300'}`}>
+                          {selectedPlan === 'Pro' ? '✓' : ''}
+                        </span>
+                        <div>
+                          <span className="text-base font-extrabold text-slate-900">6 Months Pro Plan</span>
+                          <span className="ml-2 text-sm font-black text-indigo-700">₹2,500 / 6 months</span>
+                        </div>
+                      </div>
+                      <span className="bg-indigo-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">
+                        Popular • Save ₹494
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600" />
-                      <span>Full Owner Dashboard Access</span>
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-slate-700 pl-7">
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-indigo-600" /><span>6 Months Google Search + MajhBoisar Top Rank</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-indigo-600" /><span>Priority Placement in Smart Suggestions</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-indigo-600" /><span>Unlimited Gallery Photos &amp; Catalog Items</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-indigo-600" /><span>Gold Featured Badge &amp; Review Replies</span></div>
+                    </div>
+                  </div>
+
+                  {/* 12 + 1 Month Free Plan — ₹5,000 */}
+                  <div
+                    onClick={() => setSelectedPlan('Enterprise')}
+                    className={`p-4 sm:p-5 rounded-3xl border-2 transition-all cursor-pointer relative ${
+                      selectedPlan === 'Enterprise'
+                        ? 'border-amber-500 bg-amber-50/50 shadow-md ring-2 ring-amber-500/20'
+                        : 'border-slate-200 bg-white hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center text-xs shrink-0 ${selectedPlan === 'Enterprise' ? 'border-amber-500 bg-amber-500 text-white' : 'border-slate-300'}`}>
+                          {selectedPlan === 'Enterprise' ? '✓' : ''}
+                        </span>
+                        <div>
+                          <span className="text-base font-extrabold text-slate-900">12 + 1 Month Free Plan</span>
+                          <span className="ml-2 text-sm font-black text-amber-700">₹5,000 / 13 months</span>
+                        </div>
+                      </div>
+                      <span className="bg-amber-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider shrink-0">
+                        12 + 1 Month FREE
+                      </span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold text-slate-700 pl-7">
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-amber-600" /><span>12 Months + 1 Month Extra FREE (13 Months)</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-amber-600" /><span>#1 Top Rank on Google SEO &amp; Suggestions</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-amber-600" /><span>Homepage Featured Spotlight &amp; VIP Badge</span></div>
+                      <div className="flex items-center gap-2"><Check className="w-4 h-4 text-amber-600" /><span>Unlimited Catalog + Priority WhatsApp Support</span></div>
                     </div>
                   </div>
                 </div>

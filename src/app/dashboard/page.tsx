@@ -9575,61 +9575,64 @@ return (
                         price: '₹0',
                         sub: 'Always free',
                         highlight: false,
-                        badge: null,
+                        badge: 'MajhBoisar Only',
                         perks: [
-                          { icon: '📸', text: '3 Store & Product Photos' },
-                          { icon: '🛒', text: '5 Products / Services in Catalog' },
-                          { icon: '🗺️', text: 'Listed in Boisar Directory & Search' },
+                          { icon: '🗺️', text: 'Show Only on MajhBoisar Directory' },
                           { icon: '📞', text: 'Direct Call & WhatsApp Customer Leads' },
-                          { icon: '🕐', text: 'Store Hours & Open/Closed Display' },
-                          { icon: '📊', text: 'Basic Profile Views Tracker' },
-                          { icon: '🪪', text: 'Verified Business Badge (via Free KYC)' },
+                          { icon: '📸', text: '5 Gallery Photos & 5 Catalog Items' },
+                          { icon: '🪪', text: 'Verified Boisar Directory Badge' },
                         ],
                         locked: [
-                          'Online Home Delivery Cart System',
-                          'Gold Featured Partner Badge',
-                          'Unlimited Products & Services Catalog',
-                          'Customer Review Replies'
+                          'Google Search Indexing & SEO Boost',
+                          'Featured in Top Suggestions',
+                          'Unlimited Catalog & Review Replies'
                         ]
                       },
                       {
                         tier: 'Starter',
-                        price: '₹149',
-                        sub: 'per month',
+                        price: '₹499',
+                        sub: '1 month',
                         highlight: false,
-                        badge: '✔️ Verified Partner',
+                        badge: 'Google + Suggestions',
                         perks: [
-                          { icon: '📸', text: '15 HD Store & Gallery Photos' },
-                          { icon: '🛒', text: '25 Products & Services in Catalog' },
+                          { icon: '🌐', text: 'Listed on MajhBoisar + Google Search' },
+                          { icon: '✨', text: 'Featured in Top Suggestions & Recommendations' },
                           { icon: '🔍', text: 'Priority Listing in Category Search' },
-                          { icon: '🪪', text: 'Official "Verified Partner" Trust Badge' },
-                          { icon: '📊', text: 'Live Analytics (Views, Calls & Inquiries)' },
-                          { icon: '📬', text: 'Direct Customer Enquiry Inbox & Alerts' },
-                          { icon: '📍', text: 'Google Maps Navigation & Location Pin' },
-                          { icon: '🕐', text: 'Working Hours & Holiday Schedule Display' },
+                          { icon: '🪪', text: 'Official Verified Partner Badge' },
+                          { icon: '📬', text: 'Direct Customer Lead Inbox & Analytics' },
                         ],
                         locked: [
-                          'Online Home Delivery Cart System',
-                          'Gold Featured Partner Badge',
+                          'Homepage Featured Spotlight',
                           'Unlimited Inventory Catalog'
                         ]
                       },
                       {
                         tier: 'Pro',
-                        price: '₹349',
-                        sub: 'per month',
+                        price: '₹2,500',
+                        sub: '6 months',
                         highlight: true,
-                        badge: '⭐ Gold Featured Partner',
+                        badge: '⭐ Best Value (6 Months)',
                         perks: [
-                          { icon: '🛵', text: 'Online Home Delivery Cart & Order System' },
-                          { icon: '⭐', text: 'Gold "Featured Partner" Trust Badge' },
-                          { icon: '🛒', text: 'Unlimited Products & Services Catalog' },
-                          { icon: '📸', text: 'Unlimited HD Store & Gallery Photos' },
-                          { icon: '🔍', text: 'Featured Placement in Category & Search' },
-                          { icon: '📊', text: 'Advanced Business Analytics & Insights' },
-                          { icon: '💬', text: 'Customer Review Management & Direct Replies' },
-                          { icon: '⚡', text: '0% Platform Commission on all Orders' },
-                          { icon: '🎯', text: 'Dedicated WhatsApp Priority Support' },
+                          { icon: '🌐', text: '6 Months Google Search + MajhBoisar Top Rank' },
+                          { icon: '✨', text: 'Priority Placement in Smart Suggestions' },
+                          { icon: '🛒', text: 'Unlimited Products, Services & HD Photos' },
+                          { icon: '💬', text: 'Customer Review Management & Replies' },
+                          { icon: '⭐', text: 'Gold Featured Partner Badge' },
+                        ],
+                        locked: []
+                      },
+                      {
+                        tier: 'Enterprise',
+                        price: '₹5,000',
+                        sub: '12 + 1 month FREE',
+                        highlight: false,
+                        badge: '👑 13 Months Total',
+                        perks: [
+                          { icon: '🎁', text: '12 Months + 1 Month Extra FREE (13 Months)' },
+                          { icon: '🚀', text: '#1 Top Placement on Google SEO & Suggestions' },
+                          { icon: '🏆', text: 'Homepage Featured Spotlight & VIP Badge' },
+                          { icon: '🛒', text: 'Unlimited Catalog, Photos & Order System' },
+                          { icon: '🎯', text: 'Dedicated Priority WhatsApp Support' },
                         ],
                         locked: []
                       }
@@ -9638,7 +9641,7 @@ return (
                     const plansList = isHotel ? hotelPlans : merchantPlans;
 
                     return (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {plansList.map((plan) => {
                           const isActive = business.subscription === plan.tier || (plan.tier === 'Free' && business.subscription === 'Free');
                           return (
@@ -9941,18 +9944,26 @@ return (
             const getCheckoutDetails = (plan: string) => {
               if (plan === 'Starter') {
                 return {
-                  name: 'Starter Plan',
-                  price: '₹149',
-                  amountNum: 149,
-                  desc: '15 HD Photos + 25 Products & Services + Official Verified Partner Badge + Live Analytics'
+                  name: '1 Month Growth Plan',
+                  price: '₹499',
+                  amountNum: 499,
+                  desc: 'MajhBoisar + Google Search Indexing + Featured in Suggestions (1 Month)'
                 };
               }
               if (plan === 'Pro') {
                 return {
-                  name: 'Pro Plan',
-                  price: '₹349',
-                  amountNum: 349,
-                  desc: 'Gold Featured Partner Badge + Online Home Delivery Cart + Unlimited Products & Services Catalog'
+                  name: '6 Months Pro Plan',
+                  price: '₹2,500',
+                  amountNum: 2500,
+                  desc: '6 Months Google Search + Smart Suggestions + Unlimited Catalog & Photos'
+                };
+              }
+              if (plan === 'Enterprise') {
+                return {
+                  name: '12 + 1 Month Free Plan',
+                  price: '₹5,000',
+                  amountNum: 5000,
+                  desc: '12 Months + 1 Month FREE (13 Months) • #1 Google SEO, Suggestions & Spotlight'
                 };
               }
               if (plan === 'Basic') {
@@ -10058,6 +10069,7 @@ return (
                       amountInRupees={planInfo.amountNum}
                       name="Majh Boisar"
                       description={`${planInfo.name} Upgrade`}
+                      notes={checkoutPlan ? { plan: checkoutPlan } : {}}
                       prefill={{
                         name: loggedInUser?.name || '',
                         email: loggedInUser?.email || '',
