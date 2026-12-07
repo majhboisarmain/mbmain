@@ -941,23 +941,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
     };
     fetchBusinesses(false);
 
+    let lastFetchTs = Date.now();
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') fetchBusinesses(true);
-    };
-    const onFocus = () => fetchBusinesses(true);
-    const interval = setInterval(() => {
-      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetchTs > 5 * 60 * 1000) {
+        lastFetchTs = Date.now();
         fetchBusinesses(true);
       }
-    }, 30000);
+    };
 
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('focus', onFocus);
     return () => {
       active = false;
-      clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('focus', onFocus);
     };
   }, []);
 

@@ -346,7 +346,7 @@ export default function AdminPanelPage() {
   const [propPlan4999Price, setPropPlan4999Price] = useState('₹4,999');
 
   const [loading, setLoading] = useState(true);
-  const [activeAdminTab, setActiveAdminTab] = useState<'overview' | 'queue' | 'payouts' | 'home_restaurants' | 'hotel_management' | 'resort_management' | 'listings' | 'users' | 'leads' | 'reviews' | 'ad_orders' | 'ad_pricing' | 'categories' | 'logs' | 'deletion_requests' | 'jobs_management' | 'property_management' | 'spam_reports' | 'system_storage' | 'claims'>('queue');
+  const [activeAdminTab, setActiveAdminTab] = useState<'overview' | 'queue' | 'payouts' | 'home_restaurants' | 'hotel_management' | 'resort_management' | 'listings' | 'users' | 'leads' | 'reviews' | 'ad_orders' | 'ad_pricing' | 'categories' | 'logs' | 'deletion_requests' | 'jobs_management' | 'property_management' | 'spam_reports' | 'system_storage' | 'claims' | 'plans_tracker'>('queue');
   const [adminClaimsList, setAdminClaimsList] = useState<any[]>([]);
   const [systemStats, setSystemStats] = useState<any>(null);
   const [loadingStats, setLoadingStats] = useState<boolean>(false);
@@ -4400,7 +4400,8 @@ export default function AdminPanelPage() {
                 { val: 'property_management', label: 'Property', fullLabel: `Real Estate (${adminPropertyList.length})`, icon: <Building className="w-3.5 h-3.5 text-emerald-600" /> },
                 { val: 'system_storage', label: 'System', fullLabel: 'Storage & SMS', icon: <HardDrive className="w-3.5 h-3.5 text-teal-600" /> },
                 { val: 'categories', label: 'Categories', fullLabel: `Categories (${customAdminCategories.length})`, icon: <Layers className="w-3.5 h-3.5 text-teal-600" /> },
-                { val: 'ad_pricing', label: 'Pricing', fullLabel: 'Ad Pricing', icon: <Coins className="w-3.5 h-3.5 text-teal-600" /> }
+                { val: 'ad_pricing', label: 'Pricing', fullLabel: 'Ad Pricing', icon: <Coins className="w-3.5 h-3.5 text-teal-600" /> },
+                { val: 'plans_tracker', label: 'Plans', fullLabel: 'Plans & Expiry Tracker', icon: <Clock className="w-3.5 h-3.5 text-amber-600" /> }
               ].map((tab) => (
                 <button
                   key={tab.val}
@@ -8512,6 +8513,121 @@ export default function AdminPanelPage() {
                 )}
               </div>
             )}
+
+                        {/* Tab Content: Subscription Plans & Expiry Tracker */}
+            {activeAdminTab === 'plans_tracker' && (() => {
+              const durationDaysMap: Record<string, { days: number; label: string; amount: string }> = {
+                Starter: { days: 30, label: '1 Month Plan', amount: '₹499' },
+                Basic: { days: 30, label: 'Basic Plan', amount: '₹499' },
+                Pro: { days: 180, label: '6 Months Plan', amount: '₹2,500' },
+                Gold: { days: 180, label: '6 Months Plan', amount: '₹2,500' },
+                Enterprise: { days: 395, label: '12 + 1 Month Free', amount: '₹5,000' },
+                Premium: { days: 395, label: '12 + 1 Month Free', amount: '₹5,000' },
+                Silver: { days: 30, label: '1 Month Plan', amount: '₹499' },
+              };
+
+              const paidBusinesses = businesses
+                .filter((b: any) => b.subscription && b.subscription !== 'Free' && b.subscription !== 'Admin Created')
+                .map((b: any) => {
+                  const meta = durationDaysMap[b.subscription] || { days: 30, label: b.subscription, amount: 'Paid' };
+                  const startMs = b.createdAt ? new Date(b.createdAt).getTime() : Date.now();
+                  const expiryMs = startMs + meta.days * 24 * 60 * 60 * 1000;
+                  const daysLeft = Math.ceil((expiryMs - Date.now()) / (24 * 60 * 60 * 1000));
+                  return { ...b, meta, startMs, expiryMs, daysLeft };
+                })
+                .sort((a: any, b: any) => a.daysLeft - b.daysLeft);
+
+              const expiringSoonCount = paidBusinesses.filter((b: any) => b.daysLeft >= 0 && b.daysLeft <= 7).length;
+              const expiredCount = paidBusinesses.filter((b: any) => b.daysLeft < 0).length;
+
+              return (
+                <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl space-y-4 shadow-xs text-left">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                      <h3 className="text-sm font-black text-slate-900">Business Plan &amp; Expiry Tracker</h3>
+                      <p className="text-[11px] text-slate-500">
+                        Track active paid subscriptions, expiry dates, and send 1-click WhatsApp renewal reminders.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-bold">
+                      <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full">Paid: {paidBusinesses.length}</span>
+                      <span className="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">Expiring ≤7d: {expiringSoonCount}</span>
+                      <span className="bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full">Expired: {expiredCount}</span>
+                    </div>
+                  </div>
+
+                  {paidBusinesses.length === 0 ? (
+                    <p className="text-xs text-slate-500 py-6 text-center">No active paid business subscriptions yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {paidBusinesses.map((b: any) => {
+                        const phoneClean = (b.whatsapp || b.phone || '').replace(/\D/g, '').slice(-10);
+                        const expiryStr = new Date(b.expiryMs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                        const startStr = new Date(b.startMs).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                        const reminderMsg = b.daysLeft < 0
+                          ? `Hi ${b.name}, your MajhBoisar ${b.meta.label} (${b.meta.amount}) expired on ${expiryStr}. Please renew now to keep your Google Search & Top Suggestions active!`
+                          : `Hi ${b.name}, reminder: your MajhBoisar ${b.meta.label} (${b.meta.amount}) will expire in ${b.daysLeft} days (on ${expiryStr}). Renew early to stay featured on Google & Suggestions!`;
+
+                        return (
+                          <div key={b.id} className="border border-slate-200 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-black text-slate-900">{b.name}</span>
+                                <span className="text-[10px] font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full">
+                                  {b.meta.label} ({b.meta.amount})
+                                </span>
+                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                                  b.daysLeft < 0
+                                    ? 'bg-rose-100 text-rose-700'
+                                    : b.daysLeft <= 7
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : 'bg-emerald-100 text-emerald-700'
+                                }`}>
+                                  {b.daysLeft < 0 ? `Expired (${Math.abs(b.daysLeft)}d ago)` : `${b.daysLeft} days left`}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500">
+                                {b.category} • +91 {phoneClean || 'N/A'} • Start: {startStr} → Expiry: <strong className="text-slate-800">{expiryStr}</strong>
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              {phoneClean && (
+                                <a
+                                  href={`https://wa.me/91${phoneClean}?text=${encodeURIComponent(reminderMsg)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 bg-[#25D366] hover:bg-[#1fb857] text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-colors"
+                                >
+                                  Send Reminder
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await fetch(`/api/businesses/${b.id}`, {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ subscription: 'Free', premium: false, featured: false })
+                                  });
+                                  if (res.ok) {
+                                    setBusinesses((prev: any[]) => prev.map((x: any) => x.id === b.id ? { ...x, subscription: 'Free', premium: false, featured: false } : x));
+                                    logEvent(`Downgraded expired plan for ${b.name} to Free.`);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl cursor-pointer transition-colors"
+                              >
+                                Set Free
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Tab Content: Ad pricing settings */}
             {activeAdminTab === 'ad_pricing' && (
