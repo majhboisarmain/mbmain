@@ -478,6 +478,33 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             </div>
           </AppProvider>
         </LanguageProvider>
+        <Script id="chunk-css-recovery" strategy="beforeInteractive">
+          {`(function(){
+            function tryReload(){
+              try{
+                var last=Number(sessionStorage.getItem('mb_asset_reload')||'0');
+                if(Date.now()-last>15000){
+                  sessionStorage.setItem('mb_asset_reload',String(Date.now()));
+                  window.location.reload();
+                }
+              }catch(e){}
+            }
+            window.addEventListener('error',function(e){
+              var t=e&&e.target;
+              if(!t)return;
+              var url=t.href||t.src||'';
+              if((t.tagName==='LINK'||t.tagName==='SCRIPT')&&url.indexOf('/_next/static/')!==-1){
+                tryReload();
+              }
+            },true);
+            window.addEventListener('unhandledrejection',function(e){
+              var msg=String((e&&e.reason&&(e.reason.message||e.reason))||'');
+              if(msg.indexOf('ChunkLoadError')!==-1||msg.indexOf('Loading chunk')!==-1||msg.indexOf('Loading CSS chunk')!==-1){
+                tryReload();
+              }
+            });
+          })();`}
+        </Script>
         <Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="lazyOnload" id="cashfree-checkout-global" />
       </body>
     </html>
