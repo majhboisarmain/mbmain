@@ -484,8 +484,9 @@ export async function POST(request: NextRequest) {
 
     const cleanDesc = (description || '').replace(/\[Created by Admin\]\s*/gi, '').trim() || `${name} in Boisar`;
 
-    const isAdminCaller = isAdminRequest(request);
     const verifiedUserPhone = getVerifiedUserPhone(request);
+    const adminPhoneEnv = (process.env.ADMIN_PHONE || '9307294733').replace(/\D/g, '').slice(-10);
+    const isAdminCaller = isAdminRequest(request) || (Boolean(verifiedUserPhone) && verifiedUserPhone === adminPhoneEnv);
 
     let finalCategory = category || 'Other';
     if (!isAdminCaller) {
@@ -514,7 +515,7 @@ export async function POST(request: NextRequest) {
     const cleanPhone = (phone || whatsapp || '9307294733').toString().trim();
     const cleanWhatsapp = (whatsapp || phone || '9307294733').toString().trim();
     const cleanAddress = (address || location || 'Boisar, Maharashtra').toString().trim();
-    const cleanOwnerPhone = (verifiedUserPhone || body.ownerPhone || body.phone || body.whatsapp || '').toString().replace(/\D/g, '').slice(-10);
+    const cleanOwnerPhone = (isAdminCaller ? (body.ownerPhone || body.phone || body.whatsapp || verifiedUserPhone || '') : (verifiedUserPhone || body.ownerPhone || body.phone || body.whatsapp || '')).toString().replace(/\D/g, '').slice(-10);
 
     // Enforce strict 1-Business per Mobile Number rule (except verified Admin session)
     if (!isAdminCaller) {

@@ -69,7 +69,7 @@ export default function BusinessRegistrationWizard({
   isAdminMode = false,
   initialCategory = ''
 }: BusinessRegistrationWizardProps) {
-  const { loggedInUser, login, showToast, checkBusinessStatus, setHasRegisteredBusiness } = useApp();
+  const { isAdmin, loggedInUser, login, showToast, checkBusinessStatus, setHasRegisteredBusiness } = useApp();
 
   // Wizard Step: 1 of 4, 2 of 4, 3 of 4, 4 of 4
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -128,12 +128,13 @@ export default function BusinessRegistrationWizard({
   const [errorMessage, setErrorMessage] = useState('');
 
   const registeredPhone = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
-  const isCallingNumberLocked = !isAdminMode && registeredPhone.length === 10;
+  const isEffectiveAdmin = isAdminMode || isAdmin;
+  const isCallingNumberLocked = !isEffectiveAdmin && registeredPhone.length === 10;
 
   // Prefill contact details from logged-in user (skipped in Admin Mode so Admin can enter any owner's number)
   const hasPrefilledRef = useRef(false);
   useEffect(() => {
-    if (isAdminMode) return;
+    if (isEffectiveAdmin) return;
     if (registeredPhone.length === 10) {
       setPhone(registeredPhone);
       if (!userEditedWhatsapp && !whatsapp) {
@@ -152,7 +153,7 @@ export default function BusinessRegistrationWizard({
         setEmail(loggedInUser.email);
       }
     }
-  }, [isAdminMode, loggedInUser, registeredPhone, userEditedContactPerson, userEditedWhatsapp, userEditedEmail, whatsapp]);
+  }, [isEffectiveAdmin, loggedInUser, registeredPhone, userEditedContactPerson, userEditedWhatsapp, userEditedEmail, whatsapp]);
 
   // Validation
   const validateStep1 = () => {
@@ -439,8 +440,8 @@ export default function BusinessRegistrationWizard({
         catalog: products.length > 0 ? products : undefined,
         ownerPhone: finalCallingPhone,
         contactPerson: contactPerson.trim(),
-        verified: isAdminMode ? true : undefined,
-        createdBy: isAdminMode ? 'Admin' : undefined
+        verified: isEffectiveAdmin ? true : undefined,
+        createdBy: isEffectiveAdmin ? 'Admin' : undefined
       };
 
       const planPrices: Record<string, number> = {
@@ -449,7 +450,7 @@ export default function BusinessRegistrationWizard({
         Enterprise: 5000,
       };
 
-      if (selectedPlan !== 'Free' && !isAdminMode) {
+      if (selectedPlan !== 'Free' && !isEffectiveAdmin) {
         const amountRupees = planPrices[selectedPlan] || 499;
         await new Promise<void>((resolve, reject) => {
           initiateCashfreeCheckout({
@@ -482,7 +483,7 @@ export default function BusinessRegistrationWizard({
 
       const created = await res.json();
 
-      if (!isAdminMode) {
+      if (!isEffectiveAdmin) {
         // Ensure user session & business status is immediately synced for normal owners
         const cleanPhone = finalCallingPhone;
         login(contactPerson.trim() || bizName.trim(), cleanPhone, email.trim() || undefined);
