@@ -2756,11 +2756,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               </Link>
             </div>
 
-            {/* MajhBoisar Shopping Landscape Thumbnail Banner */}
-            <div className="px-1">
+            {/* MajhBoisar Shopping + Desktop Side-by-Side MajhBoisarAD Banner */}
+            <div className="px-1 grid grid-cols-1 md:grid-cols-12 md:gap-5 items-stretch">
               <Link
                 href="/shopping"
-                className="group block w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+                className="group block w-full md:col-span-8 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
               >
                 <img
                   src="/majhboisar-shopping-banner.jpg"
@@ -2768,6 +2768,19 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-contain sm:object-cover bg-white group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                />
+              </Link>
+
+              <Link
+                href="/advertise"
+                className="hidden md:block md:col-span-4 group w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <img
+                  src="/grow-your-business-locally.png"
+                  alt="MajhBoisarAD - Grow Your Business Locally"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                 />
               </Link>
             </div>
