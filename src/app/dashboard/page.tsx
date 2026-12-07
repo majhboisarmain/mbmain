@@ -10061,7 +10061,15 @@ return (
                       onSuccess={async (res) => {
                         setCheckoutModalOpen(false);
                         showToast(`Payment of ₹${planInfo.amountNum} verified via Cashfree! 🎉`, 'success');
-                        if (checkoutPlan) {
+                        const isPropPlan = checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'BuilderVIP_4999' || checkoutPlan === 'OwnerPass' || checkoutPlan === 'ProAgent' || checkoutPlan === 'BuilderPass';
+                        if (isPropPlan) {
+                          const normalizedPlanId = (checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'OwnerPass')
+                            ? 'StarterPass_1499'
+                            : (checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'ProAgent')
+                              ? 'ProAgent_2999'
+                              : 'BuilderVIP_4999';
+                          handleActivatePropertyPlan(normalizedPlanId as any);
+                        } else if (checkoutPlan) {
                           await handleUpgradeSubscription(checkoutPlan as any);
                         }
                       }}
@@ -10154,6 +10162,7 @@ return (
             >
               Go Back
             </button>
+            {(isAdminAuth || currentRole === 'Admin' || couponApplied) && (
             <button
               type="button"
               onClick={async () => {
@@ -10251,8 +10260,9 @@ return (
               }}
               className="flex-1 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all hover:scale-[1.01] cursor-pointer text-center"
             >
-              {(isAdminAuth || currentRole === 'Admin') ? '⚡ Confirm & Activate (Admin Bypass)' : 'Pay & Activate'}
+              {(isAdminAuth || currentRole === 'Admin') ? '⚡ Confirm & Activate (Admin Bypass)' : '🎉 Activate Free Trial'}
             </button>
+            )}
           </div>
 
         </div>
