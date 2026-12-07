@@ -576,133 +576,83 @@ export default function SearchClient() {
                   <div
                     key={business.id}
                     onClick={() => router.push(`/business/${bizSlugOrId}`)}
-                    className={`bg-white border rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all duration-200 relative group cursor-pointer flex flex-col text-left ${
+                    className={`bg-white border rounded-2xl p-3 sm:p-4 shadow-2xs hover:shadow-md transition-all duration-200 relative group cursor-pointer flex flex-col gap-3 text-left ${
                       isFeaturedBiz
                         ? 'border-amber-300 ring-1 ring-amber-400/30 shadow-amber-500/5'
                         : 'border-slate-200/90 hover:border-teal-500/40'
                     }`}
                   >
-                    {/* Top Section: Clean Photo Grid (Direct Side-by-Side Photos) */}
-                    <div 
-                      className="relative w-full overflow-hidden rounded-t-2xl bg-slate-100"
-                    >
-                      <div className="grid grid-cols-3 gap-1.5 w-full h-38 sm:h-44 p-1.5 bg-slate-50">
-                        {[0, 1, 2].map((pIdx) => {
-                          const hasRealPhoto = pIdx < allPhotos.length;
-                          const imgUrl = hasRealPhoto ? allPhotos[pIdx] : coverImage;
-                          return (
-                            <Link
-                              key={pIdx}
-                              href={`/business/${bizSlugOrId}`}
-                              prefetch={true}
-                              className="w-full h-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs relative bg-slate-900 cursor-pointer group/photo flex items-center justify-center block"
-                            >
-                              <img
-                                src={imgUrl}
-                                alt={hasRealPhoto ? `${business.name} photo ${pIdx + 1}` : ''}
-                                aria-hidden={!hasRealPhoto}
-                                loading="lazy"
-                                decoding="async"
-                                onError={(e) => { (e.target as HTMLImageElement).src = '/majh-boisar-mb-logo.png'; }}
-                                className={
-                                  hasRealPhoto
-                                    ? 'w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300'
-                                    : 'w-full h-full object-cover blur-md opacity-45 scale-110 pointer-events-none'
-                                }
-                              />
-                              {pIdx === 2 && business.views != null && business.views > 0 && (
-                                <div className="absolute bottom-1.5 right-1.5 bg-slate-950/85 text-white text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md border border-white/20 flex items-center gap-1 pointer-events-none backdrop-blur-xs z-10">
-                                  <span>👁️ {business.views.toLocaleString()} visits</span>
-                                </div>
-                              )}
-                            </Link>
-                          );
-                        })}
-                      </div>
-
-                      {/* Top Badges Overlay */}
-                      <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {isFeaturedBiz && (
-                            <span className="bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-[9px] sm:text-[9.5px] px-2 py-0.5 rounded-md shadow-md flex items-center gap-1 backdrop-blur-xs tracking-wider uppercase border border-amber-300/60">
-                              <Sparkles className="w-2.5 h-2.5 fill-slate-950 text-slate-950" />
-                              <span>Featured</span>
-                            </span>
-                          )}
-                          {hasHomeDelivery && (
-                            <span className="bg-emerald-600 text-white text-[9.5px] sm:text-[10px] font-black px-2 py-0.5 rounded-lg shadow-md flex items-center gap-1 backdrop-blur-xs">
-                              <Truck className="w-3 h-3 text-white" />
-                              <span>Home Delivery</span>
-                            </span>
-                          )}
-                          {business.verified && (
-                            <span className="bg-teal-700 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md shadow-xs backdrop-blur-xs flex items-center gap-0.5">
-                              <ShieldCheck className="w-2.5 h-2.5" />
-                              <span>Verified</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Optional Distance Indicator only (Visits moved to image) */}
-                      {business.distanceKm != null && (
-                        <div className="flex items-center justify-end text-[10px] font-bold text-slate-500 pt-1 pb-0.5 px-2 bg-white/90 border-t border-slate-100">
-                          <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[8.5px] font-black px-1.5 py-0.5 rounded">
-                            📍 {business.distanceKm} km away
+                    {/* Top Row: Thumbnail Left + Business Details Right */}
+                    <div className="flex flex-row gap-3 sm:gap-4 items-start">
+                      <Link
+                        href={`/business/${bizSlugOrId}`}
+                        prefetch={true}
+                        onClick={(e) => e.stopPropagation()}
+                        className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-none overflow-hidden border border-slate-200/90 bg-slate-50 shadow-2xs block group/photo"
+                      >
+                        <img
+                          src={coverImage}
+                          alt={business.name}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => { (e.target as HTMLImageElement).src = '/majh-boisar-mb-logo.png'; }}
+                          className="w-full h-full object-cover group-hover/photo:scale-105 transition-transform duration-300"
+                        />
+                        {isFeaturedBiz && (
+                          <span className="absolute top-1.5 left-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-[8px] px-1.5 py-0.5 rounded shadow flex items-center gap-0.5 uppercase tracking-wider">
+                            <Sparkles className="w-2.5 h-2.5 fill-slate-950 text-slate-950" />
+                            <span>Featured</span>
                           </span>
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </Link>
 
-                    {/* Middle Section: Business Information Details */}
-                    <div className="p-3.5 space-y-2 flex-1">
-                      {/* Business Name Header */}
-                      <div>
-                        <h3 className="font-black text-sm sm:text-base text-slate-900 leading-snug hover:text-teal-700 transition-colors line-clamp-2">
-                          <Link href={`/business/${bizSlugOrId}`} prefetch={true} onClick={(e) => e.stopPropagation()}>
-                            {business.name}
-                          </Link>
-                        </h3>
-                      </div>
-
-                      {/* Category & Review Ratings Row (Category first, Review next to it) */}
-                      <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                        <span className="bg-teal-50 border border-teal-200/80 text-teal-800 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-md shrink-0">
-                          {business.category}
-                        </span>
-                        <span className="text-[10.5px] font-bold text-slate-500 flex items-center gap-1 shrink-0">
-                          <Star className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
-                          <span className="text-slate-800 font-black">{business.rating ? business.rating.toFixed(1) : '4.5'}</span>
-                          <span className="text-slate-400">({business.reviewCount} {business.reviewCount === 1 ? 'Rating' : 'Ratings'})</span>
-                        </span>
-                      </div>
-
-                      {/* Location Address Block */}
-                      <p className="text-[11px] sm:text-xs text-slate-600 font-medium flex items-start gap-1.5 line-clamp-2">
-                        <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-                        <span>{displayAddress}</span>
-                      </p>
-
-                      {/* Services & Delivery Tag Pills */}
-                      {(business.services?.length || hasHomeDelivery) ? (
-                        <div className="flex flex-wrap gap-1.5 pt-0.5">
-                          {business.services?.slice(0, 2).map((srv) => (
-                            <span key={srv.id} className="bg-slate-100 border border-slate-200 text-slate-700 text-[9px] font-bold px-2 py-0.5 rounded-md">
-                              {srv.name}
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-start gap-1.5">
+                          {business.verified && (
+                            <span title="Verified on Majh Boisar" className="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-teal-700 text-white shrink-0 mt-0.5">
+                              <ShieldCheck className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             </span>
-                          ))}
+                          )}
+                          <h3 className="font-black text-[15px] sm:text-lg text-slate-900 leading-snug group-hover:text-teal-700 transition-colors line-clamp-2">
+                            <Link href={`/business/${bizSlugOrId}`} prefetch={true} onClick={(e) => e.stopPropagation()}>
+                              {business.name}
+                            </Link>
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                          <span className="bg-[#09843c] text-white text-[10.5px] sm:text-xs font-black px-1.5 py-0.5 rounded inline-flex items-center gap-0.5 shrink-0">
+                            <span>{business.rating ? business.rating.toFixed(1) : '4.5'}</span>
+                            <Star className="w-2.5 h-2.5 fill-white text-white" />
+                          </span>
+                          <span className="text-[11px] sm:text-xs font-semibold text-slate-500 shrink-0">
+                            {business.reviewCount} {business.reviewCount === 1 ? 'rating' : 'ratings'}
+                          </span>
+                          <span className="bg-teal-50 border border-teal-200/80 text-teal-800 text-[9.5px] sm:text-[10.5px] font-bold px-2 py-0.5 rounded shrink-0">
+                            {business.category}
+                          </span>
                           {hasHomeDelivery && (
-                            <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded-md flex items-center gap-1">
-                              <span>⚡ Delivery in Boisar</span>
+                            <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-black px-1.5 py-0.5 rounded inline-flex items-center gap-1 shrink-0">
+                              <Truck className="w-2.5 h-2.5" />
+                              <span>Delivery</span>
+                            </span>
+                          )}
+                          {business.distanceKm != null && (
+                            <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9.5px] font-black px-1.5 py-0.5 rounded shrink-0">
+                              {business.distanceKm} km away
                             </span>
                           )}
                         </div>
-                      ) : null}
+
+                        <p className="text-[11.5px] sm:text-xs text-slate-600 font-medium flex items-start gap-1 line-clamp-2">
+                          <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                          <span>{displayAddress}</span>
+                        </p>
+                      </div>
                     </div>
 
-                    {/* Bottom Section: Action Buttons Full-Width Strip */}
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 p-2.5 pt-0 border-t border-slate-100 w-full mt-auto">
-                      {/* Phone button */}
+                    {/* Bottom Row: Side-by-Side 3 Action Buttons */}
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-2.5 border-t border-slate-100">
                       <a
                         href={isLoggedIn ? `tel:${business.phone}` : '#'}
                         onClick={(e) => {
@@ -712,13 +662,12 @@ export default function SearchClient() {
                             setLoginModalOpen(true);
                           }
                         }}
-                        className="bg-[#09843c] hover:bg-[#07682f] text-white font-black text-[10px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:scale-[1.02] cursor-pointer"
+                        className="bg-[#09843c] hover:bg-[#07682f] text-white font-black text-[11px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1 transition-all shadow-2xs cursor-pointer"
                       >
-                        <Phone className="w-3 h-3 text-white shrink-0" />
+                        <Phone className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
                         <span className="truncate">{isLoggedIn ? business.phone : 'Call'}</span>
                       </a>
 
-                      {/* WhatsApp button */}
                       <a
                         href={isLoggedIn ? `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(`Hi ${business.name}, I found your business on Majh Boisar. I would like to inquire about your services/delivery.`)}` : '#'}
                         target={isLoggedIn ? "_blank" : undefined}
@@ -729,15 +678,14 @@ export default function SearchClient() {
                             setLoginModalOpen(true);
                           }
                         }}
-                        className="bg-white border border-[#09843c] text-[#09843c] font-black text-[10px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all hover:bg-emerald-50 cursor-pointer shadow-2xs"
+                        className="bg-emerald-50/70 hover:bg-emerald-100 border border-[#09843c]/40 text-[#09843c] font-black text-[11px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs"
                       >
-                        <svg className="w-3 h-3 fill-[#09843c] shrink-0" viewBox="0 0 24 24">
+                        <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#09843c] shrink-0" viewBox="0 0 24 24">
                           <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.48 2.016 14.005 1.002 11.995 1.002 6.559 1.002 2.135 5.372 2.131 10.801c-.001 1.76.46 3.479 1.336 5.003L2.5 21.53l5.837-1.526-.69.41z" />
                         </svg>
                         <span className="truncate">WhatsApp</span>
                       </a>
 
-                      {/* Order / Enquiry button */}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -752,16 +700,16 @@ export default function SearchClient() {
                           setEnquiryBusiness(business);
                           setEnquiryModalOpen(true);
                         }}
-                        className={`${hasHomeDelivery ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#0076db] hover:bg-[#0062b8]'} text-white font-black text-[10px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-2xs hover:scale-[1.02] cursor-pointer`}
+                        className={`${hasHomeDelivery ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-[#0076db] hover:bg-[#0062b8]'} text-white font-black text-[11px] sm:text-xs px-2 py-2 rounded-xl flex items-center justify-center gap-1 transition-all shadow-2xs cursor-pointer`}
                       >
                         {hasHomeDelivery ? (
                           <>
-                            <ShoppingBag className="w-3 h-3 text-white shrink-0" />
-                            <span className="truncate">Order Online</span>
+                            <ShoppingBag className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
+                            <span className="truncate">Order</span>
                           </>
                         ) : (
                           <>
-                            <Mail className="w-3 h-3 text-white shrink-0" />
+                            <Mail className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white shrink-0" />
                             <span className="truncate">Enquiry</span>
                           </>
                         )}
