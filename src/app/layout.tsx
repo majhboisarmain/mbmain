@@ -87,10 +87,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/hero-bg.png",
+        url: "/imagess/MajhBoisar%20Local%20Directory%20Banner.webp",
         width: 1200,
         height: 630,
-        alt: "Majh Boisar Local City Directory & Business Search",
+        alt: "Majh Boisar — Boisar ka Local Business Directory",
       },
     ],
   },
@@ -98,7 +98,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Majh Boisar (माझं बोईसर / Majha Boisar) — Boisar's #1 City Portal",
     description: "Boisar me sab kuch milega — 1000+ verified shops, hotels, flats, doctors, MIDC jobs & home services on Majh Boisar.",
-    images: ["/hero-bg.png"],
+    images: ["/imagess/MajhBoisar%20Local%20Directory%20Banner.webp"],
   },
   robots: {
     index: true,
