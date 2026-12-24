@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { 
   Building2, 
   Search, 
@@ -50,12 +50,21 @@ import StaycationTabSwitcher from '@/components/StaycationTabSwitcher';
 
 export default function HotelsPage() {
   const router = useRouter();
+  const pathname = usePathname();
   const { loggedInUser, isLoggedIn, setLoginModalOpen, showToast } = useApp();
+
+  const initialTabFromPath = (): 'All' | 'Hourly' | 'DayNight' | 'Couple' | 'Luxury' | 'Budget' | 'Station' | 'MIDC' => {
+    if (pathname?.includes('couple-friendly')) return 'Couple';
+    if (pathname?.includes('hourly-stay')) return 'Hourly';
+    if (pathname?.includes('near-railway-station')) return 'Station';
+    if (pathname?.includes('near-tarapur-midc')) return 'MIDC';
+    return 'All';
+  };
 
   const [hotels, setHotels] = useState<HotelItem[]>([]);
   const [loadingHotels, setLoadingHotels] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'All' | 'Hourly' | 'DayNight' | 'Couple' | 'Luxury' | 'Budget' | 'Station' | 'MIDC'>('All');
+  const [activeTab, setActiveTab] = useState<'All' | 'Hourly' | 'DayNight' | 'Couple' | 'Luxury' | 'Budget' | 'Station' | 'MIDC'>(initialTabFromPath);
   const [sortBy, setSortBy] = useState<'recommended' | 'price_low' | 'price_high' | 'rating' | 'station' | 'midc'>('recommended');
   
   // User's own booking passes
