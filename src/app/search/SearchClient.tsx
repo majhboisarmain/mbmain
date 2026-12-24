@@ -586,7 +586,7 @@ export default function SearchClient() {
                     <div className="flex flex-row gap-3 sm:gap-4 items-start">
                       <Link
                         href={`/business/${bizSlugOrId}`}
-                        prefetch={true}
+                        prefetch={false}
                         onClick={(e) => e.stopPropagation()}
                         className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-none overflow-hidden border border-slate-200/90 bg-slate-50 shadow-2xs block group/photo"
                       >
@@ -614,7 +614,7 @@ export default function SearchClient() {
                             </span>
                           )}
                           <h3 className="font-black text-[15px] sm:text-lg text-slate-900 leading-snug group-hover:text-teal-700 transition-colors line-clamp-2">
-                            <Link href={`/business/${bizSlugOrId}`} prefetch={true} onClick={(e) => e.stopPropagation()}>
+                            <Link href={`/business/${bizSlugOrId}`} prefetch={false} onClick={(e) => e.stopPropagation()}>
                               {business.name}
                             </Link>
                           </h3>

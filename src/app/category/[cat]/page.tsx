@@ -413,7 +413,7 @@ export default async function CategorySEOPage({ params, searchParams }: Props) {
                     <div className="flex flex-row gap-3 sm:gap-4 items-start">
                       <Link
                         href={bizHref}
-                        prefetch={true}
+                        prefetch={false}
                         className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-none overflow-hidden border border-slate-200/90 bg-slate-50 shadow-2xs block group/card"
                       >
                         <img
@@ -431,7 +431,7 @@ export default async function CategorySEOPage({ params, searchParams }: Props) {
                         )}
                       </Link>
 
-                      <Link href={bizHref} prefetch={true} className="flex-1 min-w-0 block space-y-1.5 group/card focus:outline-none">
+                      <Link href={bizHref} prefetch={false} className="flex-1 min-w-0 block space-y-1.5 group/card focus:outline-none">
                         <div className="flex items-start gap-1.5">
                           {business.verified && (
                             <span title="Verified on Majh Boisar" className="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-teal-700 text-white shrink-0 mt-0.5">

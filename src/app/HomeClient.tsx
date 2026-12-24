@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   Search, MapPin, Sparkles, Phone, ArrowRight, MessageSquare,
@@ -20,22 +21,23 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { useLanguage } from '@/context/LanguageContext';
-import AdModal from '@/components/AdModal';
-import PostPropertyModal, { BOISAR_PROPERTY_AREAS } from '@/components/PostPropertyModal';
-import HomeLoanModal from '@/components/HomeLoanModal';
-import LocalMarketplaceModal from '@/components/LocalHub/LocalMarketplaceModal';
-import LocalOffersModal from '@/components/LocalHub/LocalOffersModal';
-import TempoHelplineModal from '@/components/LocalHub/TempoHelplineModal';
-import SportsTurfModal from '@/components/LocalHub/SportsTurfModal';
-import HomeTechniciansModal from '@/components/LocalHub/HomeTechniciansModal';
-import TravelsModal from '@/components/LocalHub/TravelsModal';
-import BusTimetableModal from '@/components/LocalHub/BusTimetableModal';
-import BookExchangeModal from '@/components/LocalHub/BookExchangeModal';
-import CommunityEventsModal from '@/components/LocalHub/CommunityEventsModal';
-import HotelBookingModal from '@/components/LocalHub/HotelBookingModal';
-import ResortVillaModal from '@/components/LocalHub/ResortVillaModal';
-import ReportModal from '@/components/ReportModal';
-import ExitAppModal from '@/components/ExitAppModal';
+const AdModal = dynamic(() => import('@/components/AdModal'), { ssr: false });
+const PostPropertyModal = dynamic(() => import('@/components/PostPropertyModal'), { ssr: false });
+import { BOISAR_PROPERTY_AREAS } from '@/components/PostPropertyModal';
+const HomeLoanModal = dynamic(() => import('@/components/HomeLoanModal'), { ssr: false });
+const LocalMarketplaceModal = dynamic(() => import('@/components/LocalHub/LocalMarketplaceModal'), { ssr: false });
+const LocalOffersModal = dynamic(() => import('@/components/LocalHub/LocalOffersModal'), { ssr: false });
+const TempoHelplineModal = dynamic(() => import('@/components/LocalHub/TempoHelplineModal'), { ssr: false });
+const SportsTurfModal = dynamic(() => import('@/components/LocalHub/SportsTurfModal'), { ssr: false });
+const HomeTechniciansModal = dynamic(() => import('@/components/LocalHub/HomeTechniciansModal'), { ssr: false });
+const TravelsModal = dynamic(() => import('@/components/LocalHub/TravelsModal'), { ssr: false });
+const BusTimetableModal = dynamic(() => import('@/components/LocalHub/BusTimetableModal'), { ssr: false });
+const BookExchangeModal = dynamic(() => import('@/components/LocalHub/BookExchangeModal'), { ssr: false });
+const CommunityEventsModal = dynamic(() => import('@/components/LocalHub/CommunityEventsModal'), { ssr: false });
+const HotelBookingModal = dynamic(() => import('@/components/LocalHub/HotelBookingModal'), { ssr: false });
+const ResortVillaModal = dynamic(() => import('@/components/LocalHub/ResortVillaModal'), { ssr: false });
+const ReportModal = dynamic(() => import('@/components/ReportModal'), { ssr: false });
+const ExitAppModal = dynamic(() => import('@/components/ExitAppModal'), { ssr: false });
 import MMTCategoryIcon from '@/components/MMTCategoryIcon';
 import { CATEGORY_CATALOG, getCategorySearchSuggestions } from '@/lib/categoryMapping';
 import { BOISAR_ICONIC_PLACES, IconicPlace } from '@/lib/placesData';
@@ -2685,7 +2687,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   <Link
                     key={cat.name}
                     href={`/category/${getCategorySlug(cat.name)}`}
-                    prefetch={true}
+                    prefetch={false}
                     className="group flex flex-col items-center justify-start text-center cursor-pointer active:scale-95 transition-transform"
                   >
                     {/* Clean 3D Isometric Icon (MMT Style) */}
