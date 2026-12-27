@@ -323,6 +323,171 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
 
   const [showShopEditor, setShowShopEditor] = useState(false);
 
+  const generateInvoicePdfFile = (inv: InvoiceRecord): File => {
+    const cleanAscii = (s: string) =>
+      String(s || '')
+        .replace(/₹/g, 'Rs.')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+    const ops: string[] = [];
+    const text = (x: number, y: number, str: string, size = 10, bold = false, r = 0.06, g = 0.09, b = 0.16) => {
+      ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${r} ${g} ${b} rg ${x} ${y} Td (${cleanAscii(str)}) Tj ET`);
+    };
+    const rectFill = (x: number, y: number, w: number, h: number, r: number, g: number, b: number) => {
+      ops.push(`${r} ${g} ${b} rg ${x} ${y} ${w} ${h} re f`);
+    };
+    const rectStroke = (x: number, y: number, w: number, h: number, lw = 1) => {
+      ops.push(`${lw} w 0.137 0.224 0.302 RG ${x} ${y} ${w} ${h} re S`);
+    };
+    const line = (x1: number, y1: number, x2: number, y2: number, lw = 0.8) => {
+      ops.push(`${lw} w 0.137 0.224 0.302 RG ${x1} ${y1} m ${x2} ${y2} l S`);
+    };
+
+    const left = 40;
+    const width = 515;
+    let y = 785;
+
+    // Outer top border starts at y=795
+    const topY = 795;
+
+    // Shop header
+    text(left + 12, y - 16, inv.business_name, 15, true, 0.137, 0.224, 0.302);
+    if (inv.business_address) text(left + 12, y - 32, `Address: ${inv.business_address.slice(0, 58)}`, 9, false);
+    if (inv.business_phone) text(left + 12, y - 45, `Phone: ${inv.business_phone}`, 9, false);
+    if (inv.business_gstin) text(left + 12, y - 58, `GSTIN: ${inv.business_gstin}`, 9, true);
+
+    rectFill(left + width - 105, y - 20, 93, 18, 0.137, 0.224, 0.302);
+    text(left + width - 96, y - 14, inv.gst_rate > 0 ? 'TAX INVOICE' : 'RETAIL BILL', 8.5, true, 1, 1, 1);
+    text(left + width - 135, y - 36, `Invoice: ${inv.invoice_number}`, 9.5, true);
+    text(left + width - 135, y - 50, `Date: ${new Date(inv.created_at).toLocaleDateString('en-IN')}`, 9, false);
+
+    y -= 72;
+    rectFill(left, y - 8, width, 8, 0.81, 0.86, 0.89);
+    line(left, y, left + width, y, 1);
+    line(left, y - 8, left + width, y - 8, 1);
+    y -= 16;
+
+    // Bill To
+    text(left + 12, y - 10, 'Bill To:', 9, true, 0.137, 0.224, 0.302);
+    text(left + 12, y - 24, inv.customer_name, 11, true);
+    if (inv.customer_phone) text(left + 12, y - 38, `Phone: +91 ${inv.customer_phone}`, 9, false);
+
+    text(left + width - 135, y - 10, 'Payment:', 9, true, 0.137, 0.224, 0.302);
+    text(left + width - 135, y - 24, `Mode: ${inv.payment_mode}`, 9.5, true);
+    text(left + width - 135, y - 38, `Status: ${inv.payment_status}`, 9.5, true);
+
+    y -= 48;
+    rectFill(left, y - 8, width, 8, 0.81, 0.86, 0.89);
+    line(left, y, left + width, y, 1);
+    line(left, y - 8, left + width, y - 8, 1);
+    y -= 10;
+
+    // Table Header
+    rectFill(left, y - 22, width, 22, 0.137, 0.224, 0.302);
+    text(left + 10, y - 15, '#', 9, true, 1, 1, 1);
+    text(left + 40, y - 15, 'Description', 9, true, 1, 1, 1);
+    text(left + 325, y - 15, 'QTY', 9, true, 1, 1, 1);
+    text(left + 375, y - 15, 'Rate', 9, true, 1, 1, 1);
+    text(left + 445, y - 15, 'Amount', 9, true, 1, 1, 1);
+    y -= 22;
+
+    const parsedItems: BillItem[] = Array.isArray(inv.items) ? inv.items : [];
+    parsedItems.slice(0, 18).forEach((it, idx) => {
+      const rowH = 20;
+      text(left + 10, y - 14, String(idx + 1), 9, false);
+      text(left + 40, y - 14, String(it.name || '').slice(0, 48), 9, true);
+      text(left + 325, y - 14, String(it.qty), 9, false);
+      text(left + 375, y - 14, `Rs.${it.rate}`, 9, false);
+      text(left + 445, y - 14, `Rs.${(it.qty * it.rate).toFixed(0)}`, 9, true);
+      line(left, y - rowH, left + width, y - rowH, 0.5);
+      y -= rowH;
+    });
+
+    // Totals
+    y -= 6;
+    text(left + 12, y - 14, 'Note: Goods once sold will not be taken back.', 8.5, false);
+    text(left + 340, y - 14, `Sub Total: Rs.${inv.subtotal}`, 9.5, true);
+    if (inv.discount > 0) {
+      y -= 16;
+      text(left + 340, y - 14, `Discount: -Rs.${inv.discount}`, 9.5, true);
+    }
+    if (inv.gst_rate > 0) {
+      y -= 16;
+      text(left + 340, y - 14, `GST (${inv.gst_rate}%): Rs.${inv.gst_amount}`, 9.5, true);
+    }
+    y -= 22;
+    rectFill(left + 320, y - 22, width - 320, 22, 0.137, 0.224, 0.302);
+    text(left + 332, y - 15, `Total Amount: Rs.${inv.total_amount}`, 10.5, true, 1, 1, 1);
+
+    y -= 44;
+    line(left, y, left + width, y, 0.8);
+    text(left + 12, y - 16, 'Thank you for your business!', 9, false);
+    rectFill(left + width - 130, y - 20, 130, 20, 0.137, 0.224, 0.302);
+    text(left + width - 120, y - 13, 'Shop Seal & Signature', 8.5, true, 1, 1, 1);
+
+    const bottomY = y - 20;
+    rectStroke(left, bottomY, width, topY - bottomY, 1.5);
+    text(left + width - 125, bottomY - 14, 'Powered by MajhBoisar.in', 8.5, true, 0.137, 0.224, 0.302);
+
+    const stream = ops.join('\n');
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    const offsets: number[] = [0];
+    for (const obj of objects) {
+      offsets.push(pdf.length);
+      pdf += obj;
+    }
+    const xrefStart = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i <= objects.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+    const blob = new Blob([pdf], { type: 'application/pdf' });
+    return new File([blob], `Invoice-${inv.invoice_number}.pdf`, { type: 'application/pdf' });
+  };
+
+  const handleSharePdfWhatsApp = async (inv: InvoiceRecord) => {
+    try {
+      const pdfFile = generateInvoicePdfFile(inv);
+      if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          files: [pdfFile],
+          title: `Invoice ${inv.invoice_number} - ${inv.business_name}`,
+          text: `Invoice ${inv.invoice_number} from ${inv.business_name} (Total: ₹${inv.total_amount})`,
+        });
+        return;
+      }
+      // Desktop fallback: download PDF + open WhatsApp chat
+      const url = URL.createObjectURL(pdfFile);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = pdfFile.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      window.open(buildWhatsAppLink(inv), '_blank');
+      showToast?.('📄 PDF downloaded! Attach it in the WhatsApp chat that opened.', 'info');
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        window.open(buildWhatsAppLink(inv), '_blank');
+      }
+    }
+  };
+
   const handlePrintInvoice = (inv: InvoiceRecord) => {
     const itemsRows = (Array.isArray(inv.items) ? inv.items : [])
       .map(
@@ -1004,44 +1169,22 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
             }
           `}</style>
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-slate-200 print:border-none print:shadow-none">
-            {/* Clean Modal Action Header — Equal-Sized Buttons */}
-            <div className="p-3.5 bg-slate-900 text-white space-y-2.5 print:hidden">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Receipt className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span className="text-xs sm:text-sm font-black truncate">
-                    Invoice {previewInvoice.invoice_number}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setPreviewInvoice(null)}
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
-                  aria-label="Close"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+            {/* Clean Modal Top Bar (Title & Close only) */}
+            <div className="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 print:hidden">
+              <div className="flex items-center gap-2 min-w-0">
+                <Receipt className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="text-xs sm:text-sm font-black truncate">
+                  Invoice {previewInvoice.invoice_number}
+                </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handlePrintInvoice(previewInvoice)}
-                  className="w-full h-10 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-all"
-                >
-                  <Printer className="w-4 h-4 shrink-0" />
-                  <span>Print / Save PDF</span>
-                </button>
-                <a
-                  href={buildWhatsAppLink(previewInvoice)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full h-10 bg-[#09843c] hover:bg-[#076b30] text-white font-black text-xs px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-all"
-                >
-                  <MessageSquare className="w-4 h-4 shrink-0" />
-                  <span>Send WhatsApp</span>
-                </a>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewInvoice(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {/* Compact Vyapar-Style Boxed Invoice Body */}
@@ -1207,6 +1350,26 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
               <div className="text-right text-[10px] text-slate-400 font-semibold mt-1.5">
                 Powered by <span className="text-[#23394d] font-black">MajhBoisar.in</span>
               </div>
+            </div>
+
+            {/* Bottom Action Buttons (Print / Save PDF & Direct PDF Share to WhatsApp) */}
+            <div className="p-3.5 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2.5 print:hidden">
+              <button
+                type="button"
+                onClick={() => handlePrintInvoice(previewInvoice)}
+                className="w-full h-10 bg-slate-900 hover:bg-black text-white font-black text-xs px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-all"
+              >
+                <Printer className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Print / Save PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSharePdfWhatsApp(previewInvoice)}
+                className="w-full h-10 bg-[#09843c] hover:bg-[#076b30] text-white font-black text-xs px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-xs transition-all"
+              >
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                <span>Send PDF WhatsApp</span>
+              </button>
             </div>
           </div>
         </div>

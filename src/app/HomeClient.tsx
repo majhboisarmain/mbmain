@@ -2734,9 +2734,6 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               <div
                 className="relative block w-full md:col-span-8 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs select-none"
               >
-                <span className="absolute top-3 left-3 z-10 bg-slate-900/90 text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md border border-white/15">
-                  Coming Soon
-                </span>
                 <img
                   src="/majhboisar-shopping-banner.jpg"
                   alt="MajhBoisar Shopping - Coming Soon"

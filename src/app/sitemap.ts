@@ -109,6 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/hotels/hourly-stay`,          lastModified: now, changeFrequency: 'daily',   priority: 0.92 },
     { url: `${baseUrl}/hotels/near-railway-station`, lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
     { url: `${baseUrl}/hotels/near-tarapur-midc`,    lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
+    { url: `${baseUrl}/billing-software`,            lastModified: now, changeFrequency: 'weekly',  priority: 0.92 },
     { url: `${baseUrl}/hire-vehicle`,      lastModified: now, changeFrequency: 'daily',   priority: 0.95 },
     { url: `${baseUrl}/services`,          lastModified: now, changeFrequency: 'daily',   priority: 0.92 },
     { url: `${baseUrl}/jobs`,              lastModified: now, changeFrequency: 'daily',   priority: 0.92 },

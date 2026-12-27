@@ -18,7 +18,7 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/:path*',
+        source: '/((?!\\.well-known).*)',
         has: [
           {
             type: 'host',
