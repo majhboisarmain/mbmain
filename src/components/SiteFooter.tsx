@@ -76,7 +76,7 @@ export default function SiteFooter() {
 
           <div className="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-4 text-[10.5px] sm:text-xs text-white/80">
             <p className="font-semibold">
-              Born from Innovation in India • <a href="https://buildlabs.in" target="_blank" rel="noopener noreferrer" className="text-white hover:text-amber-300 underline underline-offset-2 transition-colors font-black">buildlabs.in</a>
+              Born from Innovation in India • <a href="https://buildlabsdigital.com" target="_blank" rel="noopener noreferrer" className="text-white hover:text-amber-300 underline underline-offset-2 transition-colors font-black">buildlabsdigital.com</a>
             </p>
             <span className="hidden sm:inline text-white/35">•</span>
             <p className="text-[10px] sm:text-[11px] text-white/70 font-medium">

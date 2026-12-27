@@ -55,24 +55,36 @@ export default function RazorpayCheckoutButton({
         },
         onFailure: (err) => {
           setLoading(false);
-          onError?.(err);
+          if (onError) {
+            onError(err);
+          } else {
+            alert(err?.message || 'Payment gateway could not be opened. Please check your internet or try again.');
+          }
         },
         onDismiss: () => {
           setLoading(false);
         },
       });
-    } catch (err) {
+    } catch (err: any) {
       setLoading(false);
-      onError?.(err);
+      if (onError) {
+        onError(err);
+      } else {
+        alert(err?.message || 'Payment failed to initialize. Please try again.');
+      }
     }
   };
+
+  const hasCustomBg = /\bbg-/.test(className);
 
   return (
     <button
       type="button"
       onClick={handlePay}
       disabled={loading || disabled}
-      className={`inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all cursor-pointer disabled:opacity-60 ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-bold rounded-xl transition-all cursor-pointer disabled:opacity-60 ${
+        hasCustomBg ? '' : 'w-full bg-[#0d7b74] hover:bg-[#09645e] text-white py-3 px-4 text-xs sm:text-sm shadow-sm'
+      } ${className}`}
     >
       {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
       <span>{loading ? 'Processing...' : buttonText || label || `Pay ₹${amountInRupees}`}</span>

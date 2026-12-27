@@ -550,8 +550,9 @@ function FoodPageContent() {
 
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-xl shrink-0">🍽️</span>
-                <h1 className="text-base sm:text-xl font-black text-white leading-tight tracking-tight truncate">
-                  Dining &amp; Food Delivery in Boisar
+                <h1 className="text-[15px] sm:text-xl font-black text-white leading-tight tracking-tight truncate">
+                  <span className="sm:hidden">Dining &amp; Food</span>
+                  <span className="hidden sm:inline">Dining &amp; Food Delivery in Boisar</span>
                 </h1>
               </div>
             </div>
@@ -606,7 +607,7 @@ function FoodPageContent() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search dishes, pizza, thali, biryani, cafe..."
+                placeholder="Search pizza, thali, biryani..."
                 className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none min-w-0"
               />
               {searchQuery && (

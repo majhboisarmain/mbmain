@@ -358,8 +358,8 @@ function DashboardContent() {
 
   // Specialist & Property dashboard states
   const [specialProfile, setSpecialProfile] = useState<any>(null);
-  const [dashboardMode, setDashboardMode] = useState<'shop' | 'specialist' | 'property' | 'hotel' | 'restaurant'>(
-    modeParam === 'restaurant' ? 'restaurant' : modeParam === 'property' ? 'property' : ((hotelIdParam || hotelNameParam || tabParam === 'hotel_bookings') ? 'hotel' : 'shop')
+  const [dashboardMode, setDashboardMode] = useState<'shop' | 'specialist' | 'property' | 'hotel' | 'restaurant' | 'billing'>(
+    modeParam === 'billing' ? 'billing' : modeParam === 'restaurant' ? 'restaurant' : modeParam === 'property' ? 'property' : ((hotelIdParam || hotelNameParam || tabParam === 'hotel_bookings') ? 'hotel' : 'shop')
   );
   // Property Editing States
   const defaultUserProps: any[] = [];
@@ -381,7 +381,7 @@ function DashboardContent() {
         return p1 === clean10 || p2 === clean10 || p3 === clean10;
       });
       if (matchesFoodDir) return true;
-    } catch {}
+    } catch { }
     return false;
   }, [isAdminAuth, isAdmin, userPhoneDigits]);
 
@@ -2938,1642 +2938,1705 @@ _Powered by Majh Boisar (majhboisar.com)_`
     }
   }, [loggedInUser]);
 
-// Step 3: Timings, Category, cover
-const [newBizCategory, setNewBizCategory] = useState('Doctors');
-const [newBizCustomCategory, setNewBizCustomCategory] = useState('');
-const [newBizWebsite, setNewBizWebsite] = useState('');
-const [newBizGoogleMaps, setNewBizGoogleMaps] = useState('');
-const [newBizWazeLink, setNewBizWazeLink] = useState('');
-const [newBizGst, setNewBizGst] = useState('');
-const [newBizWorkingHours, setNewBizWorkingHours] = useState('9:00 AM - 9:00 PM');
-const [newBizImage, setNewBizImage] = useState('');
-const [newBizDescription, setNewBizDescription] = useState('');
+  // Step 3: Timings, Category, cover
+  const [newBizCategory, setNewBizCategory] = useState('Doctors');
+  const [newBizCustomCategory, setNewBizCustomCategory] = useState('');
+  const [newBizWebsite, setNewBizWebsite] = useState('');
+  const [newBizGoogleMaps, setNewBizGoogleMaps] = useState('');
+  const [newBizWazeLink, setNewBizWazeLink] = useState('');
+  const [newBizGst, setNewBizGst] = useState('');
+  const [newBizWorkingHours, setNewBizWorkingHours] = useState('9:00 AM - 9:00 PM');
+  const [newBizImage, setNewBizImage] = useState('');
+  const [newBizDescription, setNewBizDescription] = useState('');
 
-// Gallery photos state
-const [newBizGalleryInput, setNewBizGalleryInput] = useState('');
-const [newBizGalleryPhotos, setNewBizGalleryPhotos] = useState<string[]>([]);
+  // Gallery photos state
+  const [newBizGalleryInput, setNewBizGalleryInput] = useState('');
+  const [newBizGalleryPhotos, setNewBizGalleryPhotos] = useState<string[]>([]);
 
-// Step 4: Products & Services & Home Delivery
-const [newBizHasHomeDelivery, setNewBizHasHomeDelivery] = useState(false);
-const [newBizProducts, setNewBizProducts] = useState<{ name: string; price: string; desc?: string; image?: string }[]>([]);
-const [newBizServices, setNewBizServices] = useState<{ name: string; price: string; duration?: string; desc?: string; image?: string }[]>([]);
-const [newBizProdInput, setNewBizProdInput] = useState({ name: '', price: '', desc: '', image: '' });
-const [newBizSvcInput, setNewBizSvcInput] = useState({ name: '', price: '', duration: '', desc: '' });
+  // Step 4: Products & Services & Home Delivery
+  const [newBizHasHomeDelivery, setNewBizHasHomeDelivery] = useState(false);
+  const [newBizProducts, setNewBizProducts] = useState<{ name: string; price: string; desc?: string; image?: string }[]>([]);
+  const [newBizServices, setNewBizServices] = useState<{ name: string; price: string; duration?: string; desc?: string; image?: string }[]>([]);
+  const [newBizProdInput, setNewBizProdInput] = useState({ name: '', price: '', desc: '', image: '' });
+  const [newBizSvcInput, setNewBizSvcInput] = useState({ name: '', price: '', duration: '', desc: '' });
 
-// Auto-Detect GPS Location state & handler
-const [isDetectingLocation, setIsDetectingLocation] = useState(false);
-const [newBizLat, setNewBizLat] = useState<number | null>(null);
-const [newBizLng, setNewBizLng] = useState<number | null>(null);
+  // Auto-Detect GPS Location state & handler
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+  const [newBizLat, setNewBizLat] = useState<number | null>(null);
+  const [newBizLng, setNewBizLng] = useState<number | null>(null);
 
-// Image Cropper Modal State
-const [cropperOpen, setCropperOpen] = useState(false);
-const [cropperSrc, setCropperSrc] = useState('');
-const [cropperTarget, setCropperTarget] = useState<'newBiz' | 'editBiz'>('newBiz');
-const [cropZoom, setCropZoom] = useState(1);
-const [cropRotate, setCropRotate] = useState(0);
-const [cropAspect, setCropAspect] = useState<'16:9' | '4:3' | '1:1'>('16:9');
+  // Image Cropper Modal State
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [cropperSrc, setCropperSrc] = useState('');
+  const [cropperTarget, setCropperTarget] = useState<'newBiz' | 'editBiz'>('newBiz');
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropRotate, setCropRotate] = useState(0);
+  const [cropAspect, setCropAspect] = useState<'16:9' | '4:3' | '1:1'>('16:9');
 
-const openCropperFor = (base64: string, target: 'newBiz' | 'editBiz') => {
-  setCropperSrc(base64);
-  setCropperTarget(target);
-  setCropZoom(1);
-  setCropRotate(0);
-  setCropAspect('16:9');
-  setCropperOpen(true);
-};
-
-const handleApplyCrop = () => {
-  if (!cropperSrc) return;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.src = cropperSrc;
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const targetW = 800;
-    const targetH = cropAspect === '16:9' ? 450 : cropAspect === '4:3' ? 600 : 800;
-    canvas.width = targetW;
-    canvas.height = targetH;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, targetW, targetH);
-
-    ctx.save();
-    ctx.translate(targetW / 2, targetH / 2);
-    ctx.rotate((cropRotate * Math.PI) / 180);
-    ctx.scale(cropZoom, cropZoom);
-
-    const aspectImg = img.width / img.height;
-    let drawW = targetW;
-    let drawH = targetW / aspectImg;
-    if (drawH < targetH) {
-      drawH = targetH;
-      drawW = targetH * aspectImg;
-    }
-
-    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
-    ctx.restore();
-
-    const croppedBase64 = canvas.toDataURL('image/jpeg', 0.92);
-    if (cropperTarget === 'newBiz') {
-      setNewBizImage(croppedBase64);
-      showToast('Cover photo cropped & updated! ✂️', 'success');
-    } else {
-      setEditImage(croppedBase64);
-      showToast('Cover photo cropped & updated! ✂️', 'success');
-    }
-    setCropperOpen(false);
+  const openCropperFor = (base64: string, target: 'newBiz' | 'editBiz') => {
+    setCropperSrc(base64);
+    setCropperTarget(target);
+    setCropZoom(1);
+    setCropRotate(0);
+    setCropAspect('16:9');
+    setCropperOpen(true);
   };
-};
 
-const handleAutoDetectLocation = () => {
-  if (typeof window === 'undefined' || !navigator.geolocation) {
-    alert("Geolocation GPS is not supported on your device/browser.");
-    return;
-  }
-  setIsDetectingLocation(true);
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const { latitude, longitude } = pos.coords;
-      setNewBizLat(latitude);
-      setNewBizLng(longitude);
-      const gmapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
-      setNewBizGoogleMaps(gmapsUrl);
-      setIsDetectingLocation(false);
-      showToast('📍 Google Maps direction link captured successfully!', 'success');
-    },
-    (err) => {
-      setIsDetectingLocation(false);
-      alert("GPS Location request denied or unavailable. Please paste your Google Maps link manually.");
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-};
+  const handleApplyCrop = () => {
+    if (!cropperSrc) return;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = cropperSrc;
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-// Working hours schedule state (day → { open, close, closed })
-const defaultSchedule = () => ({
-  Mon: { open: '09:00', close: '21:00', closed: false },
-  Tue: { open: '09:00', close: '21:00', closed: false },
-  Wed: { open: '09:00', close: '21:00', closed: false },
-  Thu: { open: '09:00', close: '21:00', closed: false },
-  Fri: { open: '09:00', close: '21:00', closed: false },
-  Sat: { open: '09:00', close: '21:00', closed: false },
-  Sun: { open: '09:00', close: '21:00', closed: true },
-});
-const [newBizSchedule, setNewBizSchedule] = useState<Record<string, { open: string; close: string; closed: boolean }>>(defaultSchedule());
+      const targetW = 800;
+      const targetH = cropAspect === '16:9' ? 450 : cropAspect === '4:3' ? 600 : 800;
+      canvas.width = targetW;
+      canvas.height = targetH;
 
-const formatScheduleToString = (schedule: typeof newBizSchedule) => {
-  const days = Object.entries(schedule);
-  const openDays = days.filter(([, v]) => !v.closed);
-  const closedDays = days.filter(([, v]) => v.closed).map(([d]) => d);
-  if (openDays.length === 0) return 'Closed';
-  // Group consecutive days with same timing
-  let parts: string[] = [];
-  openDays.forEach(([day, v]) => {
-    const timeStr = `${v.open.replace(':', '.')} - ${v.close.replace(':', '.')}`;
-    parts.push(`${day}: ${timeStr}`);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetW, targetH);
+
+      ctx.save();
+      ctx.translate(targetW / 2, targetH / 2);
+      ctx.rotate((cropRotate * Math.PI) / 180);
+      ctx.scale(cropZoom, cropZoom);
+
+      const aspectImg = img.width / img.height;
+      let drawW = targetW;
+      let drawH = targetW / aspectImg;
+      if (drawH < targetH) {
+        drawH = targetH;
+        drawW = targetH * aspectImg;
+      }
+
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      const croppedBase64 = canvas.toDataURL('image/jpeg', 0.92);
+      if (cropperTarget === 'newBiz') {
+        setNewBizImage(croppedBase64);
+        showToast('Cover photo cropped & updated! ✂️', 'success');
+      } else {
+        setEditImage(croppedBase64);
+        showToast('Cover photo cropped & updated! ✂️', 'success');
+      }
+      setCropperOpen(false);
+    };
+  };
+
+  const handleAutoDetectLocation = () => {
+    if (typeof window === 'undefined' || !navigator.geolocation) {
+      alert("Geolocation GPS is not supported on your device/browser.");
+      return;
+    }
+    setIsDetectingLocation(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setNewBizLat(latitude);
+        setNewBizLng(longitude);
+        const gmapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        setNewBizGoogleMaps(gmapsUrl);
+        setIsDetectingLocation(false);
+        showToast('📍 Google Maps direction link captured successfully!', 'success');
+      },
+      (err) => {
+        setIsDetectingLocation(false);
+        alert("GPS Location request denied or unavailable. Please paste your Google Maps link manually.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  // Working hours schedule state (day → { open, close, closed })
+  const defaultSchedule = () => ({
+    Mon: { open: '09:00', close: '21:00', closed: false },
+    Tue: { open: '09:00', close: '21:00', closed: false },
+    Wed: { open: '09:00', close: '21:00', closed: false },
+    Thu: { open: '09:00', close: '21:00', closed: false },
+    Fri: { open: '09:00', close: '21:00', closed: false },
+    Sat: { open: '09:00', close: '21:00', closed: false },
+    Sun: { open: '09:00', close: '21:00', closed: true },
   });
-  const base = parts.join(', ');
-  return closedDays.length > 0 ? `${base} | Closed: ${closedDays.join(', ')}` : base;
-};
+  const [newBizSchedule, setNewBizSchedule] = useState<Record<string, { open: string; close: string; closed: boolean }>>(defaultSchedule());
 
-const [creatingBiz, setCreatingBiz] = useState(false);
-const [createBizError, setCreateBizError] = useState('');
+  const formatScheduleToString = (schedule: typeof newBizSchedule) => {
+    const days = Object.entries(schedule);
+    const openDays = days.filter(([, v]) => !v.closed);
+    const closedDays = days.filter(([, v]) => v.closed).map(([d]) => d);
+    if (openDays.length === 0) return 'Closed';
+    // Group consecutive days with same timing
+    let parts: string[] = [];
+    openDays.forEach(([day, v]) => {
+      const timeStr = `${v.open.replace(':', '.')} - ${v.close.replace(':', '.')}`;
+      parts.push(`${day}: ${timeStr}`);
+    });
+    const base = parts.join(', ');
+    return closedDays.length > 0 ? `${base} | Closed: ${closedDays.join(', ')}` : base;
+  };
 
-const categoriesList = [
-  'Home Loan', 'Personal Loan', 'Business Loan', 'Gold Loan', 'Vehicle Loan', 'Education Loan', 'Loans & Finance', 'Loan Consultants',
-  'Health Insurance', 'Life Insurance', 'Vehicle Insurance', 'Home Insurance', 'Travel Insurance', 'Shop & Commercial Insurance', 'Insurance Agents',
-  'Wholesalers & Bulk Distributors', 'Retailers & Local Shops', 'Snacks & Farsan Shops', 'Doctors', 'CA, GST & Business Consultancy', 'Plumbers', 'Electricians', 'Coaching Classes', 'Grocery Shops',
-  'Mobile Repair', 'Hardware & Paints', 'PG/Hostels', 'Hospitals', 'Dentists',
-  'Contractors', 'Real Estate', 'Packers & Movers', 'Courier Service', 'Beauty Spa',
-  'Hotels', 'Loans', 'Event Organisers', 'Pet Shops', 'Restaurants', 'Gym', 'Turfs & Game Zone',
-  'Bike Service', 'AC Service', 'Wedding Planning', 'Diagnostic Labs', 'Medical Stores',
-  'Auto Spares', 'Car Rentals', 'Dry Cleaners', 'Tailors', 'Jewelry Shops',
-  'Sweet Marts', 'Cyber Cafe & Xerox', 'Feed & Seed', 'Solar Energy', 'Battery Dealers',
-  'Water Purifier', 'Gas Agency', 'Tent Decorators', 'Photo Studios', 'Stationers & Books',
-  'Opticians', 'Furniture Dealers', 'Garment Showrooms', 'Electronic Goods',
-  'Footwear Stores', 'Supermarkets', 'Steel Fabricators', 'Borewell Drillers',
-  'Veterinary Clinics', 'Driving Schools', 'Gift Shops', 'Other'
-];
+  const [creatingBiz, setCreatingBiz] = useState(false);
+  const [createBizError, setCreateBizError] = useState('');
 
-const allAvailableCategories = React.useMemo(() => {
-  const catalogCats = (CATEGORY_CATALOG || []).map(c => c.category);
-  const combined = Array.from(new Set([...categoriesList, ...catalogCats])).filter(Boolean);
-  const protectedHomepageServices = [
-    'Home Loan',
-    'Personal Loan',
-    'Business Loan',
-    'Gold Loan',
-    'Vehicle Loan',
-    'Education Loan',
-    'Health Insurance',
-    'Life Insurance',
-    'Vehicle Insurance',
-    'Home Insurance',
-    'Travel Insurance',
-    'Shop & Commercial Insurance'
+  const categoriesList = [
+    'Home Loan', 'Personal Loan', 'Business Loan', 'Gold Loan', 'Vehicle Loan', 'Education Loan', 'Loans & Finance', 'Loan Consultants',
+    'Health Insurance', 'Life Insurance', 'Vehicle Insurance', 'Home Insurance', 'Travel Insurance', 'Shop & Commercial Insurance', 'Insurance Agents',
+    'Wholesalers & Bulk Distributors', 'Retailers & Local Shops', 'Snacks & Farsan Shops', 'Doctors', 'CA, GST & Business Consultancy', 'Plumbers', 'Electricians', 'Coaching Classes', 'Grocery Shops',
+    'Mobile Repair', 'Hardware & Paints', 'PG/Hostels', 'Hospitals', 'Dentists',
+    'Contractors', 'Real Estate', 'Packers & Movers', 'Courier Service', 'Beauty Spa',
+    'Hotels', 'Loans', 'Event Organisers', 'Pet Shops', 'Restaurants', 'Gym', 'Turfs & Game Zone',
+    'Bike Service', 'AC Service', 'Wedding Planning', 'Diagnostic Labs', 'Medical Stores',
+    'Auto Spares', 'Car Rentals', 'Dry Cleaners', 'Tailors', 'Jewelry Shops',
+    'Sweet Marts', 'Cyber Cafe & Xerox', 'Feed & Seed', 'Solar Energy', 'Battery Dealers',
+    'Water Purifier', 'Gas Agency', 'Tent Decorators', 'Photo Studios', 'Stationers & Books',
+    'Opticians', 'Furniture Dealers', 'Garment Showrooms', 'Electronic Goods',
+    'Footwear Stores', 'Supermarkets', 'Steel Fabricators', 'Borewell Drillers',
+    'Veterinary Clinics', 'Driving Schools', 'Gift Shops', 'Other'
   ];
-  // Regular businesses can only choose Loan Consultants / Loans & Finance / Insurance Agents; only Admin can assign Homepage Loan/Insurance cards
-  const allowed = combined.filter(c => !protectedHomepageServices.some(p => p.toLowerCase() === c.toLowerCase()) && c !== 'Other');
-  return [...allowed, 'Other'];
-}, []);
 
-const [wizardCatSearch, setWizardCatSearch] = useState('');
-const [isCatDropdownOpen, setIsCatDropdownOpen] = useState(false);
-const [modalCatSearch, setModalCatSearch] = useState('');
-const [isModalCatDropdownOpen, setIsModalCatDropdownOpen] = useState(false);
-const [settingsCatSearch, setSettingsCatSearch] = useState('');
-const [isSettingsCatDropdownOpen, setIsSettingsCatDropdownOpen] = useState(false);
+  const allAvailableCategories = React.useMemo(() => {
+    const catalogCats = (CATEGORY_CATALOG || []).map(c => c.category);
+    const combined = Array.from(new Set([...categoriesList, ...catalogCats])).filter(Boolean);
+    const protectedHomepageServices = [
+      'Home Loan',
+      'Personal Loan',
+      'Business Loan',
+      'Gold Loan',
+      'Vehicle Loan',
+      'Education Loan',
+      'Health Insurance',
+      'Life Insurance',
+      'Vehicle Insurance',
+      'Home Insurance',
+      'Travel Insurance',
+      'Shop & Commercial Insurance'
+    ];
+    // Regular businesses can only choose Loan Consultants / Loans & Finance / Insurance Agents; only Admin can assign Homepage Loan/Insurance cards
+    const allowed = combined.filter(c => !protectedHomepageServices.some(p => p.toLowerCase() === c.toLowerCase()) && c !== 'Other');
+    return [...allowed, 'Other'];
+  }, []);
 
-const filteredWizardCategories = React.useMemo(() => {
-  const q = wizardCatSearch.toLowerCase().trim();
-  if (!q) return allAvailableCategories;
-  return allAvailableCategories.filter(c => c.toLowerCase().includes(q));
-}, [wizardCatSearch, allAvailableCategories]);
+  const [wizardCatSearch, setWizardCatSearch] = useState('');
+  const [isCatDropdownOpen, setIsCatDropdownOpen] = useState(false);
+  const [modalCatSearch, setModalCatSearch] = useState('');
+  const [isModalCatDropdownOpen, setIsModalCatDropdownOpen] = useState(false);
+  const [settingsCatSearch, setSettingsCatSearch] = useState('');
+  const [isSettingsCatDropdownOpen, setIsSettingsCatDropdownOpen] = useState(false);
 
-const filteredModalCategories = React.useMemo(() => {
-  const q = modalCatSearch.toLowerCase().trim();
-  if (!q) return allAvailableCategories;
-  return allAvailableCategories.filter(c => c.toLowerCase().includes(q));
-}, [modalCatSearch, allAvailableCategories]);
+  const filteredWizardCategories = React.useMemo(() => {
+    const q = wizardCatSearch.toLowerCase().trim();
+    if (!q) return allAvailableCategories;
+    return allAvailableCategories.filter(c => c.toLowerCase().includes(q));
+  }, [wizardCatSearch, allAvailableCategories]);
 
-const locationsList = ['Boisar West', 'Boisar East', 'Tarapur MIDC', 'Ostwal Empire'];
+  const filteredModalCategories = React.useMemo(() => {
+    const q = modalCatSearch.toLowerCase().trim();
+    if (!q) return allAvailableCategories;
+    return allAvailableCategories.filter(c => c.toLowerCase().includes(q));
+  }, [modalCatSearch, allAvailableCategories]);
 
-// Load review replies from localStorage
-useEffect(() => {
-  if (typeof window !== 'undefined') {
-    const savedReplies = localStorage.getItem(`majh_boisar_replies_${selectedId}`);
-    if (savedReplies) {
-      setReviewReplies(JSON.parse(savedReplies));
-    } else {
-      setReviewReplies({});
+  const locationsList = ['Boisar West', 'Boisar East', 'Tarapur MIDC', 'Ostwal Empire'];
+
+  // Load review replies from localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedReplies = localStorage.getItem(`majh_boisar_replies_${selectedId}`);
+      if (savedReplies) {
+        setReviewReplies(JSON.parse(savedReplies));
+      } else {
+        setReviewReplies({});
+      }
     }
-  }
-}, [selectedId]);
+  }, [selectedId]);
 
-// Bind settings form fields when business is loaded
-useEffect(() => {
-  if (business) {
-    setEditName(business.name);
-    setEditCategory(business.category);
-    setEditDescription(business.description);
-    setEditAddress(business.address);
-    setEditLocation(business.location);
-    setEditPhone(business.phone);
-    setEditWhatsapp(business.whatsapp);
-    setEditEmail(business.email || '');
-    setEditWebsite(business.website || '');
-    setEditGoogleMaps((business as any).googleMaps || '');
-    setEditInstagram(business.instagram || '');
-    setEditFacebook(business.facebook || '');
-    setEditYoutube(business.youtube || '');
-    setEditWorkingHours(business.workingHours);
-    setEditImage(business.image || '');
-    setEditGalleryPhotos((business as any).gallery || []);
-    setEditHasHomeDelivery(Boolean((business as any).hasHomeDelivery));
-    setUpdateProfileSuccess(false);
-    setUpdateProfileError('');
-    // Reset edit schedule to defaults when switching business
-    setEditSchedule(defaultEditSchedule());
-  }
-}, [business]);
-
-const handlePostReply = (reviewId: number) => {
-  if (!replyText.trim()) return;
-  const updated = { ...reviewReplies, [reviewId]: replyText };
-  setReviewReplies(updated);
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(`majh_boisar_replies_${selectedId}`, JSON.stringify(updated));
-  }
-  setReplyText('');
-  setActiveReplyId(null);
-  alert('Response published. This reply will now render on your listing page review wall!');
-};
-
-// Cover image defaults to empty unless uploaded by user
-useEffect(() => {
-  // Keep user's chosen image, do not auto-fill default images
-}, [newBizCategory]);
-
-// Helper to strictly verify business ownership:
-// If createdBy has an assigned 10-digit phone number, ONLY that phone number is authorized!
-// If business was assigned to B, then user A cannot open it under any condition.
-const isBusinessOwnedByUser = (b: any, userPhoneDigits: string, savedIds: number[] = []): boolean => {
-  if (!b) return false;
-  if (savedIds && savedIds.includes(b.id)) return true;
-  if (!userPhoneDigits) return false;
-  const user10 = userPhoneDigits.replace(/\D/g, '').slice(-10);
-  if (!user10 || user10.length !== 10) return false;
-
-  const bizCreatedByDigits = (b.createdBy || '').toString().replace(/\D/g, '').slice(-10);
-  const bizPhoneDigits = (b.phone || '').toString().replace(/\D/g, '').slice(-10);
-  const bizWhatsappDigits = (b.whatsapp || '').toString().replace(/\D/g, '').slice(-10);
-
-  return (
-    (bizCreatedByDigits && (bizCreatedByDigits === user10 || bizCreatedByDigits.endsWith(user10) || user10.endsWith(bizCreatedByDigits))) ||
-    (bizPhoneDigits && (bizPhoneDigits === user10 || bizPhoneDigits.endsWith(user10) || user10.endsWith(bizPhoneDigits))) ||
-    (bizWhatsappDigits && (bizWhatsappDigits === user10 || bizWhatsappDigits.endsWith(user10) || user10.endsWith(bizWhatsappDigits)))
-  );
-};
-
-// Fetch list of businesses to select from
-const fetchBusinessesList = async () => {
-  setLoading(true);
-  try {
-    const res = await fetch(`/api/businesses?showAll=true&_t=${Date.now()}`, { cache: 'no-store' });
-    const data = await res.json();
-    if (!Array.isArray(data)) {
-      setLoading(false);
-      return;
+  // Bind settings form fields when business is loaded
+  useEffect(() => {
+    if (business) {
+      setEditName(business.name);
+      setEditCategory(business.category);
+      setEditDescription(business.description);
+      setEditAddress(business.address);
+      setEditLocation(business.location);
+      setEditPhone(business.phone);
+      setEditWhatsapp(business.whatsapp);
+      setEditEmail(business.email || '');
+      setEditWebsite(business.website || '');
+      setEditGoogleMaps((business as any).googleMaps || '');
+      setEditInstagram(business.instagram || '');
+      setEditFacebook(business.facebook || '');
+      setEditYoutube(business.youtube || '');
+      setEditWorkingHours(business.workingHours);
+      setEditImage(business.image || '');
+      setEditGalleryPhotos((business as any).gallery || []);
+      setEditHasHomeDelivery(Boolean((business as any).hasHomeDelivery));
+      setUpdateProfileSuccess(false);
+      setUpdateProfileError('');
+      // Reset edit schedule to defaults when switching business
+      setEditSchedule(defaultEditSchedule());
     }
+  }, [business]);
 
-    // Strict User Rule: ONLY show all platform businesses when Admin Control was explicitly opened from /adminmb!
-    // Direct navigation by admin to /dashboard will show only their own personal registered business.
-    const isAdmin = isAdminAuth;
-
-    if (!isLoggedIn && !isAdmin) {
-      setBusinessesList([]);
-      setSelectedId(0);
-      setBusiness(null);
-      setHasRegisteredBusiness(false);
-      setLoading(false);
-      return;
+  const handlePostReply = (reviewId: number) => {
+    if (!replyText.trim()) return;
+    const updated = { ...reviewReplies, [reviewId]: replyText };
+    setReviewReplies(updated);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`majh_boisar_replies_${selectedId}`, JSON.stringify(updated));
     }
+    setReplyText('');
+    setActiveReplyId(null);
+    alert('Response published. This reply will now render on your listing page review wall!');
+  };
 
-    if (isAdmin) {
-      const nonHotelBiz = data.map((b: any) => ({ id: b.id, name: b.name, category: b.category }));
-      const hotelItems = getAllHotels().map((h, i) => ({
-        id: 99000 + i,
-        name: `🏨 ${h.name}`,
-        category: 'Hotels',
-        hotelRefId: h.id,
-        hotelSlug: h.slug
-      }));
+  // Cover image defaults to empty unless uploaded by user
+  useEffect(() => {
+    // Keep user's chosen image, do not auto-fill default images
+  }, [newBizCategory]);
 
-      const combined = [
-        ...nonHotelBiz,
-        ...hotelItems
-      ];
+  // Helper to strictly verify business ownership:
+  // If createdBy has an assigned 10-digit phone number, ONLY that phone number is authorized!
+  // If business was assigned to B, then user A cannot open it under any condition.
+  const isBusinessOwnedByUser = (b: any, userPhoneDigits: string, savedIds: number[] = []): boolean => {
+    if (!b) return false;
+    if (savedIds && savedIds.includes(b.id)) return true;
+    if (!userPhoneDigits) return false;
+    const user10 = userPhoneDigits.replace(/\D/g, '').slice(-10);
+    if (!user10 || user10.length !== 10) return false;
 
-      setBusinessesList(combined);
+    const bizCreatedByDigits = (b.createdBy || '').toString().replace(/\D/g, '').slice(-10);
+    const bizPhoneDigits = (b.phone || '').toString().replace(/\D/g, '').slice(-10);
+    const bizWhatsappDigits = (b.whatsapp || '').toString().replace(/\D/g, '').slice(-10);
 
-      if (bizIdParam) {
-        const targetId = Number(bizIdParam);
-        const matchBiz = combined.find((b: any) => b.id === targetId);
-        if (matchBiz) {
-          setSelectedId(matchBiz.id);
-          setDashboardMode('shop');
-          return;
-        }
-      }
+    return (
+      (bizCreatedByDigits && (bizCreatedByDigits === user10 || bizCreatedByDigits.endsWith(user10) || user10.endsWith(bizCreatedByDigits))) ||
+      (bizPhoneDigits && (bizPhoneDigits === user10 || bizPhoneDigits.endsWith(user10) || user10.endsWith(bizPhoneDigits))) ||
+      (bizWhatsappDigits && (bizWhatsappDigits === user10 || bizWhatsappDigits.endsWith(user10) || user10.endsWith(bizWhatsappDigits)))
+    );
+  };
 
-      if (hotelIdParam || hotelNameParam) {
-        const matchHotel = combined.find((b: any) =>
-          (b.hotelRefId && (b.hotelRefId === hotelIdParam || b.hotelSlug === hotelIdParam)) ||
-          (hotelNameParam && b.name.toLowerCase().includes(hotelNameParam.toLowerCase()))
-        );
-        if (matchHotel) {
-          setSelectedId(matchHotel.id);
-          setDashboardMode('hotel');
-          setActiveSubTab('hotel_bookings');
-          return;
-        }
-      }
-
-      if (modeParam === 'property') {
-        setDashboardMode('property');
-        return;
-      }
-
-      if (combined.length > 0) {
-        // If admin also registered their own business, prioritize showing their business first!
-        const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
-        let savedBizIds: number[] = [];
-        if (typeof window !== 'undefined' && userPhoneDigits) {
-          try {
-            const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`);
-            if (raw) savedBizIds = JSON.parse(raw);
-          } catch (e) { }
-        }
-
-        const myOwnBiz = combined.find((b: any) => {
-          if (!userPhoneDigits) return false;
-          return isBusinessOwnedByUser(b, userPhoneDigits, savedBizIds);
-        });
-
-        // Default target: user's owned business > first non-hotel business > first item
-        const fallbackTarget = (nonHotelBiz.length > 0 && tabParam !== 'hotel_bookings') ? nonHotelBiz[0] : combined[0];
-        const defaultTarget = myOwnBiz || fallbackTarget;
-        const targetId = (selectedId && combined.some((b: any) => b.id === selectedId)) ? selectedId : defaultTarget.id;
-        setSelectedId(targetId);
-        if (targetId >= 99000) {
-          setDashboardMode('hotel');
-        } else {
-          setDashboardMode('shop');
-        }
-      }
-    } else {
-      if (!isLoggedIn) {
-        setBusinessesList([]);
-        setBusiness(null);
+  // Fetch list of businesses to select from
+  const fetchBusinessesList = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/businesses?showAll=true&_t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!Array.isArray(data)) {
         setLoading(false);
         return;
       }
-      const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
 
-      // Auto-detect ALL hotels owned by this specific registered phone number
-      const allHotels = getAllHotels();
-      const myHotels = allHotels.filter(h => {
-        if (!userPhoneDigits) return false;
-        const assignedOwner = (
-          (typeof window !== 'undefined' ? (localStorage.getItem(`majh_boisar_hotel_owner_${h.id}`) || localStorage.getItem(`majh_boisar_hotel_owner_${h.slug}`)) : '') ||
-          (h as any).createdBy ||
-          (h as any).assignedOwnerPhone ||
-          h.phone ||
-          h.whatsapp ||
-          ''
-        ).toString().replace(/\D/g, '').slice(-10);
+      // Strict User Rule: ONLY show all platform businesses when Admin Control was explicitly opened from /adminmb!
+      // Direct navigation by admin to /dashboard will show only their own personal registered business.
+      const isAdmin = isAdminAuth;
 
-        return assignedOwner && assignedOwner === userPhoneDigits;
-      });
-
-      const myHotelItems = myHotels.map(h => ({
-        id: 99000 + allHotels.findIndex(item => item.id === h.id),
-        name: `🏨 ${h.name}`,
-        category: 'Hotels',
-        hotelRefId: h.id,
-        hotelSlug: h.slug
-      }));
-
-      let savedIds: number[] = [];
-      if (typeof window !== 'undefined' && userPhoneDigits) {
-        try {
-          const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`) || localStorage.getItem('majh_boisar_my_biz_ids');
-          if (raw) savedIds = JSON.parse(raw);
-        } catch (e) { }
-      }
-
-      const myBizList = data.filter((b: any) => isBusinessOwnedByUser(b, userPhoneDigits, savedIds));
-
-      // Keep localStorage synced with owned IDs
-      if (typeof window !== 'undefined' && userPhoneDigits) {
-        try {
-          const key = `majh_boisar_my_biz_ids_${userPhoneDigits}`;
-          const validOwnedIds = Array.from(new Set([...savedIds, ...myBizList.map((b: any) => b.id)]));
-          localStorage.setItem(key, JSON.stringify(validOwnedIds));
-        } catch (e) { }
-      }
-
-      const myTotalOwnedList: { id: number; name: string; category?: string; hotelRefId?: string; hotelSlug?: string }[] = [
-        ...myHotelItems,
-        ...myBizList.map((b: any) => ({ id: b.id, name: b.name, category: b.category }))
-      ];
-
-      if (myTotalOwnedList.length > 0) {
-        setBusinessesList(myTotalOwnedList);
-        setHasRegisteredBusiness(true);
-        if (currentRole === 'User') {
-          setRole('BusinessOwner');
-        }
-
-        let chosenId = myTotalOwnedList[0].id;
-
-        if (hotelIdParam || hotelNameParam) {
-          const matchOwnedHotel = myTotalOwnedList.find(b =>
-            (b.hotelRefId && (b.hotelRefId === hotelIdParam || b.hotelSlug === hotelIdParam)) ||
-            (hotelNameParam && b.name.toLowerCase().includes(hotelNameParam.toLowerCase()))
-          );
-          if (matchOwnedHotel) {
-            chosenId = matchOwnedHotel.id;
-          } else {
-            showToast('🔒 Access Restricted: You can only view your own registered hotel property.', 'error');
-          }
-        } else if (bizIdParam) {
-          const targetId = Number(bizIdParam);
-          const foundParamBiz = myTotalOwnedList.find((b: any) => b.id === targetId);
-          if (foundParamBiz) {
-            chosenId = foundParamBiz.id;
-          } else {
-            showToast('🔒 Access Restricted: You can only view and manage your own registered business listings.', 'error');
-          }
-        } else {
-          const isValidCurrent = selectedId && myTotalOwnedList.some((b: any) => b.id === selectedId);
-          chosenId = isValidCurrent ? selectedId : myTotalOwnedList[0].id;
-        }
-
-        setSelectedId(chosenId);
-      } else {
+      if (!isLoggedIn && !isAdmin) {
         setBusinessesList([]);
         setSelectedId(0);
         setBusiness(null);
         setHasRegisteredBusiness(false);
+        setLoading(false);
+        return;
       }
-    }
-  } catch (e) {
-    console.error(e);
-  } finally {
-    setLoading(false);
-  }
-};
 
-const fetchBusinessData = async () => {
-  if (!selectedId || selectedId === 0) {
-    setBusiness(null);
-    setLoading(false);
-    return;
-  }
+      if (isAdmin) {
+        const nonHotelBiz = data.map((b: any) => ({ id: b.id, name: b.name, category: b.category }));
+        const hotelItems = getAllHotels().map((h, i) => ({
+          id: 99000 + i,
+          name: `🏨 ${h.name}`,
+          category: 'Hotels',
+          hotelRefId: h.id,
+          hotelSlug: h.slug
+        }));
 
-  // Security Gate: If not admin, ensure selectedId belongs strictly to the user's authorized businesses
-  if (!isAdminAuth) {
-    if (!isLoggedIn) {
-      setBusiness(null);
-      setLoading(false);
-      return;
-    }
-    if (businessesList.length === 0 || !businessesList.some(b => b.id === selectedId)) {
-      setBusiness(null);
-      setLoading(false);
-      return;
-    }
-  }
+        const combined = [
+          ...nonHotelBiz,
+          ...hotelItems
+        ];
 
-  // Direct Hotel profile loader (for Admin hotel switcher or verified hotelier)
-  if (selectedId >= 99000 || (hotelIdParam && String(selectedId).startsWith('99')) || businessesList.find(b => b.id === selectedId)?.category === 'Hotels') {
-    const allHotels = getAllHotels();
-    const currentBizItem = businessesList.find(b => b.id === selectedId);
-    const match = allHotels.find((h, i) =>
-      (99000 + i === selectedId) ||
-      (isAdminAuth && hotelIdParam && (h.id === hotelIdParam || h.slug === hotelIdParam)) ||
-      (isAdminAuth && hotelNameParam && h.name.toLowerCase() === hotelNameParam.toLowerCase()) ||
-      (currentBizItem && (currentBizItem.hotelRefId === h.id || currentBizItem.name.replace('🏨 ', '').trim() === h.name.trim()))
-    ) || (isAdminAuth ? allHotels[0] : null);
+        setBusinessesList(combined);
 
-    if (!match) {
-      setBusiness(null);
-      setLoading(false);
-      return;
-    }
-    setBusiness({
-      id: selectedId,
-      name: match.name,
-      category: 'Hotels',
-      description: match.tagline || 'Verified Hotel Partner in Boisar',
-      address: match.address || `${match.location}, Boisar`,
-      phone: match.phone,
-      whatsapp: match.whatsapp || match.phone,
-      website: null,
-      email: null,
-      workingHours: '24 Hours Open',
-      image: (match.gallery && match.gallery.length > 0 && match.gallery[0]) ? match.gallery[0] : ((match as any).image || '/majh-boisar-mb-logo.png'),
-      location: match.location || 'Boisar',
-      views: 650,
-      phoneClicks: 120,
-      whatsappClicks: 85,
-      directionClicks: 45,
-      websiteClicks: 18,
-      subscription: 'Admin Verified',
-      premium: true,
-      verified: true,
-      rating: match.rating || 4.8,
-      reviewCount: match.reviewsCount || 15,
-      products: [],
-      services: [],
-      reviews: (match.reviews || []).map((r, i) => ({ id: i + 1, userName: r.userName, rating: r.rating, comment: r.comment, createdAt: r.date })),
-      leads: []
-    });
+        if (bizIdParam) {
+          const targetId = Number(bizIdParam);
+          const matchBiz = combined.find((b: any) => b.id === targetId);
+          if (matchBiz) {
+            setSelectedId(matchBiz.id);
+            setDashboardMode('shop');
+            return;
+          }
+        }
 
-    // Set hotel desk states
-    setHotelProfileName(match.name);
-    setHotelProfilePhone(match.phone);
-    setHotelProfileWhatsapp(match.whatsapp || match.phone);
-    setHotelProfileAddress(match.address || `${match.location}, Boisar`);
-    setHotelProfileArea(match.location || 'Boisar West');
-    setHotelProfileCategory(match.category || 'Executive Hotel');
-    if (match.gallery && match.gallery.length > 0) {
-      setHotelDashboardGallery(match.gallery);
-    }
-    if (match.rooms && match.rooms.length > 0) {
-      setAcRate3h(String(match.rooms[0].hourly3h || 699));
-      setAcRate6h(String(match.rooms[0].hourly6h || 1099));
-      setAcRate12h(String(match.rooms[0].hourly12h || 1599));
-      setAcRateNight(String(match.rooms[0].nightRate || 1899));
-    }
+        if (hotelIdParam || hotelNameParam) {
+          const matchHotel = combined.find((b: any) =>
+            (b.hotelRefId && (b.hotelRefId === hotelIdParam || b.hotelSlug === hotelIdParam)) ||
+            (hotelNameParam && b.name.toLowerCase().includes(hotelNameParam.toLowerCase()))
+          );
+          if (matchHotel) {
+            setSelectedId(matchHotel.id);
+            setDashboardMode('hotel');
+            setActiveSubTab('hotel_bookings');
+            return;
+          }
+        }
 
-    setActiveSubTab('hotel_bookings');
-    setLoading(false);
-    return;
-  }
-
-  setLoading(true);
-  try {
-    const res = await fetch(`/api/businesses/${selectedId}?manage=true`);
-    if (!res.ok) {
-      if (isAdminAuth) {
-        const allH = getAllHotels();
-        if (allH.length > 0) {
-          setSelectedId(99000);
+        if (modeParam === 'property') {
+          setDashboardMode('property');
           return;
         }
+
+        if (combined.length > 0) {
+          // If admin also registered their own business, prioritize showing their business first!
+          const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
+          let savedBizIds: number[] = [];
+          if (typeof window !== 'undefined' && userPhoneDigits) {
+            try {
+              const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`);
+              if (raw) savedBizIds = JSON.parse(raw);
+            } catch (e) { }
+          }
+
+          const myOwnBiz = combined.find((b: any) => {
+            if (!userPhoneDigits) return false;
+            return isBusinessOwnedByUser(b, userPhoneDigits, savedBizIds);
+          });
+
+          // Default target: user's owned business > first non-hotel business > first item
+          const fallbackTarget = (nonHotelBiz.length > 0 && tabParam !== 'hotel_bookings') ? nonHotelBiz[0] : combined[0];
+          const defaultTarget = myOwnBiz || fallbackTarget;
+          const targetId = (selectedId && combined.some((b: any) => b.id === selectedId)) ? selectedId : defaultTarget.id;
+          setSelectedId(targetId);
+          if (targetId >= 99000) {
+            setDashboardMode('hotel');
+          } else {
+            setDashboardMode('shop');
+          }
+        }
+      } else {
+        if (!isLoggedIn) {
+          setBusinessesList([]);
+          setBusiness(null);
+          setLoading(false);
+          return;
+        }
+        const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
+
+        // Auto-detect ALL hotels owned by this specific registered phone number
+        const allHotels = getAllHotels();
+        const myHotels = allHotels.filter(h => {
+          if (!userPhoneDigits) return false;
+          const assignedOwner = (
+            (typeof window !== 'undefined' ? (localStorage.getItem(`majh_boisar_hotel_owner_${h.id}`) || localStorage.getItem(`majh_boisar_hotel_owner_${h.slug}`)) : '') ||
+            (h as any).createdBy ||
+            (h as any).assignedOwnerPhone ||
+            h.phone ||
+            h.whatsapp ||
+            ''
+          ).toString().replace(/\D/g, '').slice(-10);
+
+          return assignedOwner && assignedOwner === userPhoneDigits;
+        });
+
+        const myHotelItems = myHotels.map(h => ({
+          id: 99000 + allHotels.findIndex(item => item.id === h.id),
+          name: `🏨 ${h.name}`,
+          category: 'Hotels',
+          hotelRefId: h.id,
+          hotelSlug: h.slug
+        }));
+
+        let savedIds: number[] = [];
+        if (typeof window !== 'undefined' && userPhoneDigits) {
+          try {
+            const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`) || localStorage.getItem('majh_boisar_my_biz_ids');
+            if (raw) savedIds = JSON.parse(raw);
+          } catch (e) { }
+        }
+
+        const myBizList = data.filter((b: any) => isBusinessOwnedByUser(b, userPhoneDigits, savedIds));
+
+        // Keep localStorage synced with owned IDs
+        if (typeof window !== 'undefined' && userPhoneDigits) {
+          try {
+            const key = `majh_boisar_my_biz_ids_${userPhoneDigits}`;
+            const validOwnedIds = Array.from(new Set([...savedIds, ...myBizList.map((b: any) => b.id)]));
+            localStorage.setItem(key, JSON.stringify(validOwnedIds));
+          } catch (e) { }
+        }
+
+        const myTotalOwnedList: { id: number; name: string; category?: string; hotelRefId?: string; hotelSlug?: string }[] = [
+          ...myHotelItems,
+          ...myBizList.map((b: any) => ({ id: b.id, name: b.name, category: b.category }))
+        ];
+
+        if (myTotalOwnedList.length > 0) {
+          setBusinessesList(myTotalOwnedList);
+          setHasRegisteredBusiness(true);
+          if (currentRole === 'User') {
+            setRole('BusinessOwner');
+          }
+
+          let chosenId = myTotalOwnedList[0].id;
+
+          if (hotelIdParam || hotelNameParam) {
+            const matchOwnedHotel = myTotalOwnedList.find(b =>
+              (b.hotelRefId && (b.hotelRefId === hotelIdParam || b.hotelSlug === hotelIdParam)) ||
+              (hotelNameParam && b.name.toLowerCase().includes(hotelNameParam.toLowerCase()))
+            );
+            if (matchOwnedHotel) {
+              chosenId = matchOwnedHotel.id;
+            } else {
+              showToast('🔒 Access Restricted: You can only view your own registered hotel property.', 'error');
+            }
+          } else if (bizIdParam) {
+            const targetId = Number(bizIdParam);
+            const foundParamBiz = myTotalOwnedList.find((b: any) => b.id === targetId);
+            if (foundParamBiz) {
+              chosenId = foundParamBiz.id;
+            } else {
+              showToast('🔒 Access Restricted: You can only view and manage your own registered business listings.', 'error');
+            }
+          } else {
+            const isValidCurrent = selectedId && myTotalOwnedList.some((b: any) => b.id === selectedId);
+            chosenId = isValidCurrent ? selectedId : myTotalOwnedList[0].id;
+          }
+
+          setSelectedId(chosenId);
+        } else {
+          setBusinessesList([]);
+          setSelectedId(0);
+          setBusiness(null);
+          setHasRegisteredBusiness(false);
+        }
       }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchBusinessData = async () => {
+    if (!selectedId || selectedId === 0) {
       setBusiness(null);
       setLoading(false);
       return;
     }
-    const data = await res.json();
 
-    // Strict security: If not admin, ensure the fetched business is strictly owned by this logged in user
+    // Security Gate: If not admin, ensure selectedId belongs strictly to the user's authorized businesses
     if (!isAdminAuth) {
-      const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
-      let savedIds: number[] = [];
-      if (typeof window !== 'undefined' && userPhoneDigits) {
-        try {
-          const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`) || localStorage.getItem('majh_boisar_my_biz_ids');
-          if (raw) savedIds = JSON.parse(raw);
-        } catch (e) { }
+      if (!isLoggedIn) {
+        setBusiness(null);
+        setLoading(false);
+        return;
       }
-      if (!isBusinessOwnedByUser(data, userPhoneDigits, savedIds)) {
+      if (businessesList.length === 0 || !businessesList.some(b => b.id === selectedId)) {
         setBusiness(null);
         setLoading(false);
         return;
       }
     }
 
-    // Expiry & Notification logic
-    if (typeof window !== 'undefined') {
-      const storedExpiry = localStorage.getItem(`majh_boisar_expiry_${selectedId}`);
-      if (data.subscription !== 'Free') {
-        let expiryDate: Date;
-        if (!storedExpiry) {
-          // Mock expiration to 25 days from now if not exists
-          const date = new Date();
-          date.setDate(date.getDate() + 25);
-          localStorage.setItem(`majh_boisar_expiry_${selectedId}`, date.toISOString());
-          expiryDate = date;
-        } else {
-          expiryDate = new Date(storedExpiry);
+    // Direct Hotel profile loader (for Admin hotel switcher or verified hotelier)
+    if (selectedId >= 99000 || (hotelIdParam && String(selectedId).startsWith('99')) || businessesList.find(b => b.id === selectedId)?.category === 'Hotels') {
+      const allHotels = getAllHotels();
+      const currentBizItem = businessesList.find(b => b.id === selectedId);
+      const match = allHotels.find((h, i) =>
+        (99000 + i === selectedId) ||
+        (isAdminAuth && hotelIdParam && (h.id === hotelIdParam || h.slug === hotelIdParam)) ||
+        (isAdminAuth && hotelNameParam && h.name.toLowerCase() === hotelNameParam.toLowerCase()) ||
+        (currentBizItem && (currentBizItem.hotelRefId === h.id || currentBizItem.name.replace('🏨 ', '').trim() === h.name.trim()))
+      ) || (isAdminAuth ? allHotels[0] : null);
+
+      if (!match) {
+        setBusiness(null);
+        setLoading(false);
+        return;
+      }
+      setBusiness({
+        id: selectedId,
+        name: match.name,
+        category: 'Hotels',
+        description: match.tagline || 'Verified Hotel Partner in Boisar',
+        address: match.address || `${match.location}, Boisar`,
+        phone: match.phone,
+        whatsapp: match.whatsapp || match.phone,
+        website: null,
+        email: null,
+        workingHours: '24 Hours Open',
+        image: (match.gallery && match.gallery.length > 0 && match.gallery[0]) ? match.gallery[0] : ((match as any).image || '/majh-boisar-mb-logo.png'),
+        location: match.location || 'Boisar',
+        views: 650,
+        phoneClicks: 120,
+        whatsappClicks: 85,
+        directionClicks: 45,
+        websiteClicks: 18,
+        subscription: 'Admin Verified',
+        premium: true,
+        verified: true,
+        rating: match.rating || 4.8,
+        reviewCount: match.reviewsCount || 15,
+        products: [],
+        services: [],
+        reviews: (match.reviews || []).map((r, i) => ({ id: i + 1, userName: r.userName, rating: r.rating, comment: r.comment, createdAt: r.date })),
+        leads: []
+      });
+
+      // Set hotel desk states
+      setHotelProfileName(match.name);
+      setHotelProfilePhone(match.phone);
+      setHotelProfileWhatsapp(match.whatsapp || match.phone);
+      setHotelProfileAddress(match.address || `${match.location}, Boisar`);
+      setHotelProfileArea(match.location || 'Boisar West');
+      setHotelProfileCategory(match.category || 'Executive Hotel');
+      if (match.gallery && match.gallery.length > 0) {
+        setHotelDashboardGallery(match.gallery);
+      }
+      if (match.rooms && match.rooms.length > 0) {
+        setAcRate3h(String(match.rooms[0].hourly3h || 699));
+        setAcRate6h(String(match.rooms[0].hourly6h || 1099));
+        setAcRate12h(String(match.rooms[0].hourly12h || 1599));
+        setAcRateNight(String(match.rooms[0].nightRate || 1899));
+      }
+
+      setActiveSubTab('hotel_bookings');
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/businesses/${selectedId}?manage=true`);
+      if (!res.ok) {
+        if (isAdminAuth) {
+          const allH = getAllHotels();
+          if (allH.length > 0) {
+            setSelectedId(99000);
+            return;
+          }
         }
+        setBusiness(null);
+        setLoading(false);
+        return;
+      }
+      const data = await res.json();
 
-        setSubscriptionExpiresAt(expiryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }));
+      // Strict security: If not admin, ensure the fetched business is strictly owned by this logged in user
+      if (!isAdminAuth) {
+        const userPhoneDigits = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '').slice(-10) : '';
+        let savedIds: number[] = [];
+        if (typeof window !== 'undefined' && userPhoneDigits) {
+          try {
+            const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${userPhoneDigits}`) || localStorage.getItem('majh_boisar_my_biz_ids');
+            if (raw) savedIds = JSON.parse(raw);
+          } catch (e) { }
+        }
+        if (!isBusinessOwnedByUser(data, userPhoneDigits, savedIds)) {
+          setBusiness(null);
+          setLoading(false);
+          return;
+        }
+      }
 
-        const now = new Date();
-        if (now > expiryDate) {
-          // EXPIRED: downgrade in database to Free plan and clear expiry
-          alert(`⚠️ PLAN EXPIRED!\nYour subscription for "${data.name}" has expired.\nTrusted Badge removed and premium features disabled.`);
+      // Expiry & Notification logic
+      if (typeof window !== 'undefined') {
+        const storedExpiry = localStorage.getItem(`majh_boisar_expiry_${selectedId}`);
+        if (data.subscription !== 'Free') {
+          let expiryDate: Date;
+          if (!storedExpiry) {
+            // Mock expiration to 25 days from now if not exists
+            const date = new Date();
+            date.setDate(date.getDate() + 25);
+            localStorage.setItem(`majh_boisar_expiry_${selectedId}`, date.toISOString());
+            expiryDate = date;
+          } else {
+            expiryDate = new Date(storedExpiry);
+          }
+
+          setSubscriptionExpiresAt(expiryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }));
+
+          const now = new Date();
+          if (now > expiryDate) {
+            // EXPIRED: downgrade in database to Free plan and clear expiry
+            alert(`⚠️ PLAN EXPIRED!\nYour subscription for "${data.name}" has expired.\nTrusted Badge removed and premium features disabled.`);
+            localStorage.removeItem(`majh_boisar_expiry_${selectedId}`);
+            setSubscriptionExpiresAt(null);
+            setDaysRemaining(null);
+
+            await fetch(`/api/businesses/${selectedId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ subscription: 'Free', premium: false })
+            });
+
+            // Re-fetch clean Free profile data
+            const freshRes = await fetch(`/api/businesses/${selectedId}?manage=true`);
+            const freshData = await freshRes.json();
+            setBusiness(freshData);
+            return;
+          } else {
+            // Calculate remaining days
+            const diffTime = expiryDate.getTime() - now.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            setDaysRemaining(diffDays);
+          }
+        } else {
+          setSubscriptionExpiresAt(null);
+          setDaysRemaining(null);
+          if (storedExpiry) {
+            localStorage.removeItem(`majh_boisar_expiry_${selectedId}`);
+          }
+        }
+      }
+
+      setBusiness(data);
+    } catch (e) {
+      console.error('Error fetching dashboard business data', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBusinessesList();
+  }, [isLoggedIn, currentRole, isAdminAuth, bizIdParam]);
+
+  useEffect(() => {
+    if (selectedId) {
+      fetchBusinessData();
+    }
+  }, [selectedId, isLoggedIn, isAdminAuth]);
+
+  // Edit profile settings details submission
+  const handleUpdateProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editName.trim() || !editDescription.trim() || !editAddress.trim() || !editPhone.trim() || !editWhatsapp.trim()) {
+      setUpdateProfileError('Please fill in all required shop fields.');
+      return;
+    }
+
+    setUpdatingProfile(true);
+    setUpdateProfileError('');
+    setUpdateProfileSuccess(false);
+    try {
+      // Build workingHours string from schedule
+      const days = Object.entries(editSchedule);
+      const openDays = days.filter(([, v]) => !v.closed);
+      const closedDays = days.filter(([, v]) => v.closed).map(([d]) => d);
+      const scheduleParts = openDays.map(([day, v]) => `${day}: ${v.open} - ${v.close}`);
+      const finalHours = scheduleParts.length > 0
+        ? scheduleParts.join(', ') + (closedDays.length > 0 ? ` | Closed: ${closedDays.join(', ')}` : '')
+        : editWorkingHours;
+
+      const res = await fetch(`/api/businesses/${selectedId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: toTitleCase(editName),
+          category: editCategory,
+          description: editDescription,
+          address: editAddress,
+          location: editLocation,
+          phone: editPhone,
+          whatsapp: editWhatsapp,
+          email: editEmail || null,
+          website: editWebsite || null,
+          googleMaps: editGoogleMaps || null,
+          instagram: editInstagram || null,
+          facebook: editFacebook || null,
+          youtube: editYoutube || null,
+          workingHours: finalHours,
+          image: editImage,
+          gallery: editGalleryPhotos,
+          hasHomeDelivery: editHasHomeDelivery,
+          callerPhone: loggedInUser?.phone
+        })
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || `Failed to save profile changes (Status: ${res.status})`);
+      }
+
+      setUpdateProfileSuccess(true);
+      await fetchBusinessData();
+      alert('Success! Your business profile has been updated.');
+    } catch (err: any) {
+      setUpdateProfileError(err.message || 'Error occurred while saving settings.');
+    } finally {
+      setUpdatingProfile(false);
+    }
+  };
+
+  // Lead status updates
+  const handleUpdateLeadStatus = async (leadId: number, status: 'Won' | 'Lost' | 'Pending' | 'Completed') => {
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        fetchBusinessData();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleSaveLeadNote = async (leadId: number) => {
+    try {
+      const res = await fetch(`/api/leads/${leadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notes: leadNoteText })
+      });
+      if (res.ok) {
+        setEditingLeadId(null);
+        fetchBusinessData();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Add items catalog
+  const handleAddProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prodName.trim() || !prodPrice.trim()) return;
+
+    setAddingProduct(true);
+    try {
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessId: selectedId,
+          name: prodName.trim(),
+          price: parseFloat(prodPrice),
+          description: prodDesc.trim() || undefined,
+          image: prodImage || undefined
+        })
+      });
+      if (res.ok) {
+        const newProduct = await res.json();
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          products: [...(prev.products || []), newProduct]
+        }) : prev);
+        setProdName('');
+        setProdPrice('');
+        setProdDesc('');
+        setProdImage('');
+        showToast('✓ Product added to catalog', 'success');
+        fetchBusinessData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Failed to add product', 'error');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Error adding product', 'error');
+    } finally {
+      setAddingProduct(false);
+    }
+  };
+
+  const handleAddService = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!srvName.trim()) return;
+
+    setAddingService(true);
+    try {
+      const res = await fetch('/api/services', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessId: selectedId,
+          name: srvName.trim(),
+          price: srvPrice ? parseFloat(srvPrice) : undefined,
+          duration: srvDuration.trim() || undefined,
+          description: srvDesc.trim() || undefined
+        })
+      });
+      if (res.ok) {
+        const newService = await res.json();
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          services: [...(prev.services || []), newService]
+        }) : prev);
+        setSrvName('');
+        setSrvPrice('');
+        setSrvDuration('');
+        setSrvDesc('');
+        showToast('✓ Service added to catalog', 'success');
+        fetchBusinessData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Failed to add service', 'error');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Error adding service', 'error');
+    } finally {
+      setAddingService(false);
+    }
+  };
+
+  const handleDeleteProduct = async (prodId: number) => {
+    if (!confirm('Are you sure you want to remove this product?')) return;
+    try {
+      const res = await fetch(`/api/products?id=${prodId}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          products: (prev.products || []).filter((p: any) => p.id !== prodId)
+        }) : prev);
+        showToast('Product removed', 'info');
+        fetchBusinessData();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDeleteService = async (srvId: number) => {
+    if (!confirm('Are you sure you want to remove this service?')) return;
+    try {
+      const res = await fetch(`/api/services?id=${srvId}`, {
+        method: 'DELETE'
+      });
+      if (res.ok) {
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          services: (prev.services || []).filter((s: any) => s.id !== srvId)
+        }) : prev);
+        showToast('Service removed', 'info');
+        fetchBusinessData();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleOpenEditProduct = (prod: Product) => {
+    setEditingProduct(prod);
+    setEditProdName(prod.name || '');
+    setEditProdPrice(prod.price !== undefined && prod.price !== null ? String(prod.price) : '');
+    setEditProdDesc(prod.description || '');
+    setEditProdImage(prod.image || '');
+  };
+
+  const handleUpdateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProduct) return;
+    if (!editProdName.trim() || !editProdPrice.trim()) {
+      showToast('Please provide both product name and price.', 'error');
+      return;
+    }
+
+    setSavingProduct(true);
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingProduct.id,
+          name: editProdName.trim(),
+          price: parseFloat(editProdPrice),
+          description: editProdDesc.trim() || null,
+          image: editProdImage || ''
+        })
+      });
+
+      if (res.ok) {
+        const updated = await res.json();
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          products: (prev.products || []).map((p: any) => p.id === updated.id ? updated : p)
+        }) : prev);
+        showToast('🎉 Product updated successfully!', 'success');
+        setEditingProduct(null);
+        fetchBusinessData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Failed to update product', 'error');
+      }
+    } catch (err) {
+      console.error('Error updating product:', err);
+      showToast('Error updating product', 'error');
+    } finally {
+      setSavingProduct(false);
+    }
+  };
+
+  const handleOpenEditService = (srv: Service) => {
+    setEditingService(srv);
+    setEditSrvName(srv.name || '');
+    setEditSrvPrice(srv.price !== undefined && srv.price !== null ? String(srv.price) : '');
+    setEditSrvDuration(srv.duration || '');
+    setEditSrvDesc(srv.description || '');
+  };
+
+  const handleUpdateService = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingService) return;
+    if (!editSrvName.trim()) {
+      showToast('Please provide service name.', 'error');
+      return;
+    }
+
+    setSavingService(true);
+    try {
+      const res = await fetch('/api/services', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingService.id,
+          name: editSrvName.trim(),
+          price: editSrvPrice ? parseFloat(editSrvPrice) : null,
+          duration: editSrvDuration.trim() || null,
+          description: editSrvDesc.trim() || null
+        })
+      });
+
+      if (res.ok) {
+        const updated = await res.json();
+        setBusiness((prev: any) => prev ? ({
+          ...prev,
+          services: (prev.services || []).map((s: any) => s.id === updated.id ? updated : s)
+        }) : prev);
+        showToast('🎉 Service updated successfully!', 'success');
+        setEditingService(null);
+        fetchBusinessData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.error || 'Failed to update service', 'error');
+      }
+    } catch (err) {
+      console.error('Error updating service:', err);
+      showToast('Error updating service', 'error');
+    } finally {
+      setSavingService(false);
+    }
+  };
+
+  const handleUpgradeSubscription = async (tier: 'Free' | 'Basic' | 'Starter' | 'Pro' | 'Enterprise') => {
+    try {
+      const isPaid = tier !== 'Free';
+
+      const res = await fetch(`/api/businesses/${selectedId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subscription: tier,
+          premium: isPaid,
+          verified: true
+        })
+      });
+      if (res.ok) {
+        const expiryDate = new Date();
+        expiryDate.setDate(expiryDate.getDate() + 30);
+        const formattedExpiry = expiryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        if (tier !== 'Free') {
+          // Set expiry 30 days from now
+          localStorage.setItem(`majh_boisar_expiry_${selectedId}`, expiryDate.toISOString());
+          setSubscriptionExpiresAt(formattedExpiry);
+          setDaysRemaining(30);
+
+          // Record Invoice in Billing History
+          const priceMap: Record<string, string> = {
+            Starter: '₹149',
+            Pro: '₹349',
+            Basic: '₹99',
+            Enterprise: '₹2,399'
+          };
+          const newInvoice = {
+            id: `INV-${Date.now().toString().slice(-6)}`,
+            businessName: business?.name || 'My Business',
+            plan: `${tier} Plan`,
+            amount: couponApplied ? '₹0 (Free Trial)' : (priceMap[tier] || '₹149'),
+            date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+            expiry: formattedExpiry,
+            status: 'Active',
+            paymentMethod: couponApplied ? '1-Month Free Trial' : 'UPI / Online',
+            utr: upiRefId || `UPI${Math.floor(100000000000 + Math.random() * 900000000000)}`
+          };
+          setBillingHistory(prev => {
+            const updated = [newInvoice, ...prev];
+            if (typeof window !== 'undefined') {
+              const userPhone = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '') : '';
+              const key = userPhone ? `majh_boisar_billing_history_${userPhone}` : 'majh_boisar_billing_history';
+              localStorage.setItem(key, JSON.stringify(updated));
+            }
+            return updated;
+          });
+        } else {
           localStorage.removeItem(`majh_boisar_expiry_${selectedId}`);
           setSubscriptionExpiresAt(null);
           setDaysRemaining(null);
-
-          await fetch(`/api/businesses/${selectedId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ subscription: 'Free', premium: false })
-          });
-
-          // Re-fetch clean Free profile data
-          const freshRes = await fetch(`/api/businesses/${selectedId}?manage=true`);
-          const freshData = await freshRes.json();
-          setBusiness(freshData);
-          return;
-        } else {
-          // Calculate remaining days
-          const diffTime = expiryDate.getTime() - now.getTime();
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          setDaysRemaining(diffDays);
         }
-      } else {
-        setSubscriptionExpiresAt(null);
-        setDaysRemaining(null);
-        if (storedExpiry) {
-          localStorage.removeItem(`majh_boisar_expiry_${selectedId}`);
-        }
+        showToast(`🎉 Subscription Activated! Upgraded to ${tier} Plan. All premium features unlocked!`, 'success', 5000);
+        fetchBusinessData();
       }
-    }
-
-    setBusiness(data);
-  } catch (e) {
-    console.error('Error fetching dashboard business data', e);
-  } finally {
-    setLoading(false);
-  }
-};
-
-useEffect(() => {
-  fetchBusinessesList();
-}, [isLoggedIn, currentRole, isAdminAuth, bizIdParam]);
-
-useEffect(() => {
-  if (selectedId) {
-    fetchBusinessData();
-  }
-}, [selectedId, isLoggedIn, isAdminAuth]);
-
-// Edit profile settings details submission
-const handleUpdateProfileSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!editName.trim() || !editDescription.trim() || !editAddress.trim() || !editPhone.trim() || !editWhatsapp.trim()) {
-    setUpdateProfileError('Please fill in all required shop fields.');
-    return;
-  }
-
-  setUpdatingProfile(true);
-  setUpdateProfileError('');
-  setUpdateProfileSuccess(false);
-  try {
-    // Build workingHours string from schedule
-    const days = Object.entries(editSchedule);
-    const openDays = days.filter(([, v]) => !v.closed);
-    const closedDays = days.filter(([, v]) => v.closed).map(([d]) => d);
-    const scheduleParts = openDays.map(([day, v]) => `${day}: ${v.open} - ${v.close}`);
-    const finalHours = scheduleParts.length > 0
-      ? scheduleParts.join(', ') + (closedDays.length > 0 ? ` | Closed: ${closedDays.join(', ')}` : '')
-      : editWorkingHours;
-
-    const res = await fetch(`/api/businesses/${selectedId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: toTitleCase(editName),
-        category: editCategory,
-        description: editDescription,
-        address: editAddress,
-        location: editLocation,
-        phone: editPhone,
-        whatsapp: editWhatsapp,
-        email: editEmail || null,
-        website: editWebsite || null,
-        googleMaps: editGoogleMaps || null,
-        instagram: editInstagram || null,
-        facebook: editFacebook || null,
-        youtube: editYoutube || null,
-        workingHours: finalHours,
-        image: editImage,
-        gallery: editGalleryPhotos,
-        hasHomeDelivery: editHasHomeDelivery,
-        callerPhone: loggedInUser?.phone
-      })
-    });
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => null);
-      throw new Error(errData?.error || `Failed to save profile changes (Status: ${res.status})`);
-    }
-
-    setUpdateProfileSuccess(true);
-    await fetchBusinessData();
-    alert('Success! Your business profile has been updated.');
-  } catch (err: any) {
-    setUpdateProfileError(err.message || 'Error occurred while saving settings.');
-  } finally {
-    setUpdatingProfile(false);
-  }
-};
-
-// Lead status updates
-const handleUpdateLeadStatus = async (leadId: number, status: 'Won' | 'Lost' | 'Pending' | 'Completed') => {
-  try {
-    const res = await fetch(`/api/leads/${leadId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
-      fetchBusinessData();
-    }
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-const handleSaveLeadNote = async (leadId: number) => {
-  try {
-    const res = await fetch(`/api/leads/${leadId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes: leadNoteText })
-    });
-    if (res.ok) {
-      setEditingLeadId(null);
-      fetchBusinessData();
-    }
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-// Add items catalog
-const handleAddProduct = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!prodName.trim() || !prodPrice.trim()) return;
-
-  setAddingProduct(true);
-  try {
-    const res = await fetch('/api/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        businessId: selectedId,
-        name: prodName.trim(),
-        price: parseFloat(prodPrice),
-        description: prodDesc.trim() || undefined,
-        image: prodImage || undefined
-      })
-    });
-    if (res.ok) {
-      const newProduct = await res.json();
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        products: [...(prev.products || []), newProduct]
-      }) : prev);
-      setProdName('');
-      setProdPrice('');
-      setProdDesc('');
-      setProdImage('');
-      showToast('✓ Product added to catalog', 'success');
-      fetchBusinessData();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      showToast(data.error || 'Failed to add product', 'error');
-    }
-  } catch (err) {
-    console.error(err);
-    showToast('Error adding product', 'error');
-  } finally {
-    setAddingProduct(false);
-  }
-};
-
-const handleAddService = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!srvName.trim()) return;
-
-  setAddingService(true);
-  try {
-    const res = await fetch('/api/services', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        businessId: selectedId,
-        name: srvName.trim(),
-        price: srvPrice ? parseFloat(srvPrice) : undefined,
-        duration: srvDuration.trim() || undefined,
-        description: srvDesc.trim() || undefined
-      })
-    });
-    if (res.ok) {
-      const newService = await res.json();
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        services: [...(prev.services || []), newService]
-      }) : prev);
-      setSrvName('');
-      setSrvPrice('');
-      setSrvDuration('');
-      setSrvDesc('');
-      showToast('✓ Service added to catalog', 'success');
-      fetchBusinessData();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      showToast(data.error || 'Failed to add service', 'error');
-    }
-  } catch (err) {
-    console.error(err);
-    showToast('Error adding service', 'error');
-  } finally {
-    setAddingService(false);
-  }
-};
-
-const handleDeleteProduct = async (prodId: number) => {
-  if (!confirm('Are you sure you want to remove this product?')) return;
-  try {
-    const res = await fetch(`/api/products?id=${prodId}`, {
-      method: 'DELETE'
-    });
-    if (res.ok) {
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        products: (prev.products || []).filter((p: any) => p.id !== prodId)
-      }) : prev);
-      showToast('Product removed', 'info');
-      fetchBusinessData();
-    }
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-const handleDeleteService = async (srvId: number) => {
-  if (!confirm('Are you sure you want to remove this service?')) return;
-  try {
-    const res = await fetch(`/api/services?id=${srvId}`, {
-      method: 'DELETE'
-    });
-    if (res.ok) {
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        services: (prev.services || []).filter((s: any) => s.id !== srvId)
-      }) : prev);
-      showToast('Service removed', 'info');
-      fetchBusinessData();
-    }
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-const handleOpenEditProduct = (prod: Product) => {
-  setEditingProduct(prod);
-  setEditProdName(prod.name || '');
-  setEditProdPrice(prod.price !== undefined && prod.price !== null ? String(prod.price) : '');
-  setEditProdDesc(prod.description || '');
-  setEditProdImage(prod.image || '');
-};
-
-const handleUpdateProduct = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!editingProduct) return;
-  if (!editProdName.trim() || !editProdPrice.trim()) {
-    showToast('Please provide both product name and price.', 'error');
-    return;
-  }
-
-  setSavingProduct(true);
-  try {
-    const res = await fetch('/api/products', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: editingProduct.id,
-        name: editProdName.trim(),
-        price: parseFloat(editProdPrice),
-        description: editProdDesc.trim() || null,
-        image: editProdImage || ''
-      })
-    });
-
-    if (res.ok) {
-      const updated = await res.json();
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        products: (prev.products || []).map((p: any) => p.id === updated.id ? updated : p)
-      }) : prev);
-      showToast('🎉 Product updated successfully!', 'success');
-      setEditingProduct(null);
-      fetchBusinessData();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      showToast(data.error || 'Failed to update product', 'error');
-    }
-  } catch (err) {
-    console.error('Error updating product:', err);
-    showToast('Error updating product', 'error');
-  } finally {
-    setSavingProduct(false);
-  }
-};
-
-const handleOpenEditService = (srv: Service) => {
-  setEditingService(srv);
-  setEditSrvName(srv.name || '');
-  setEditSrvPrice(srv.price !== undefined && srv.price !== null ? String(srv.price) : '');
-  setEditSrvDuration(srv.duration || '');
-  setEditSrvDesc(srv.description || '');
-};
-
-const handleUpdateService = async (e: React.FormEvent) => {
-  e.preventDefault();
-  if (!editingService) return;
-  if (!editSrvName.trim()) {
-    showToast('Please provide service name.', 'error');
-    return;
-  }
-
-  setSavingService(true);
-  try {
-    const res = await fetch('/api/services', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: editingService.id,
-        name: editSrvName.trim(),
-        price: editSrvPrice ? parseFloat(editSrvPrice) : null,
-        duration: editSrvDuration.trim() || null,
-        description: editSrvDesc.trim() || null
-      })
-    });
-
-    if (res.ok) {
-      const updated = await res.json();
-      setBusiness((prev: any) => prev ? ({
-        ...prev,
-        services: (prev.services || []).map((s: any) => s.id === updated.id ? updated : s)
-      }) : prev);
-      showToast('🎉 Service updated successfully!', 'success');
-      setEditingService(null);
-      fetchBusinessData();
-    } else {
-      const data = await res.json().catch(() => ({}));
-      showToast(data.error || 'Failed to update service', 'error');
-    }
-  } catch (err) {
-    console.error('Error updating service:', err);
-    showToast('Error updating service', 'error');
-  } finally {
-    setSavingService(false);
-  }
-};
-
-const handleUpgradeSubscription = async (tier: 'Free' | 'Basic' | 'Starter' | 'Pro' | 'Enterprise') => {
-  try {
-    const isPaid = tier !== 'Free';
-
-    const res = await fetch(`/api/businesses/${selectedId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        subscription: tier,
-        premium: isPaid,
-        verified: true
-      })
-    });
-    if (res.ok) {
-      const expiryDate = new Date();
-      expiryDate.setDate(expiryDate.getDate() + 30);
-      const formattedExpiry = expiryDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-      if (tier !== 'Free') {
-        // Set expiry 30 days from now
-        localStorage.setItem(`majh_boisar_expiry_${selectedId}`, expiryDate.toISOString());
-        setSubscriptionExpiresAt(formattedExpiry);
-        setDaysRemaining(30);
-
-        // Record Invoice in Billing History
-        const priceMap: Record<string, string> = {
-          Starter: '₹149',
-          Pro: '₹349',
-          Basic: '₹99',
-          Enterprise: '₹2,399'
-        };
-        const newInvoice = {
-          id: `INV-${Date.now().toString().slice(-6)}`,
-          businessName: business?.name || 'My Business',
-          plan: `${tier} Plan`,
-          amount: couponApplied ? '₹0 (Free Trial)' : (priceMap[tier] || '₹149'),
-          date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
-          expiry: formattedExpiry,
-          status: 'Active',
-          paymentMethod: couponApplied ? '1-Month Free Trial' : 'UPI / Online',
-          utr: upiRefId || `UPI${Math.floor(100000000000 + Math.random() * 900000000000)}`
-        };
-        setBillingHistory(prev => {
-          const updated = [newInvoice, ...prev];
-          if (typeof window !== 'undefined') {
-            const userPhone = loggedInUser?.phone ? loggedInUser.phone.replace(/\D/g, '') : '';
-            const key = userPhone ? `majh_boisar_billing_history_${userPhone}` : 'majh_boisar_billing_history';
-            localStorage.setItem(key, JSON.stringify(updated));
-          }
-          return updated;
-        });
-      } else {
-        localStorage.removeItem(`majh_boisar_expiry_${selectedId}`);
-        setSubscriptionExpiresAt(null);
-        setDaysRemaining(null);
-      }
-      showToast(`🎉 Subscription Activated! Upgraded to ${tier} Plan. All premium features unlocked!`, 'success', 5000);
-      fetchBusinessData();
-    }
-  } catch (e) {
-    console.error(e);
-  }
-};
-
-const handleActivatePropertyPlan = (normalizedPlanId: 'StarterPass_1499' | 'ProAgent_2999' | 'BuilderVIP_4999') => {
-  const planDetailsMap: Record<string, any> = {
-    'StarterPass_1499': {
-      name: '₹1,499 Package (2 Properties)',
-      priceNum: 1499,
-      propLimit: 2,
-      featuredCount: 0
-    },
-    'ProAgent_2999': {
-      name: '₹2,999 Package (3 Properties)',
-      priceNum: 2999,
-      propLimit: 3,
-      featuredCount: 0
-    },
-    'BuilderVIP_4999': {
-      name: '₹4,999 Package (5 Properties + 2 Featured)',
-      priceNum: 4999,
-      propLimit: 5,
-      featuredCount: 2
-    }
-  };
-
-  const meta = planDetailsMap[normalizedPlanId] || planDetailsMap['StarterPass_1499'];
-  const phone = loggedInUser?.phone || '9820123456';
-  const ownerName = loggedInUser?.name || 'Property Owner';
-  const startDate = new Date().toISOString();
-  const is1499 = normalizedPlanId === 'StarterPass_1499';
-  const validityDays = is1499 ? 30 : 50;
-  const bonusDays = is1499 ? 0 : 20;
-  const expiryDate = new Date(Date.now() + validityDays * 24 * 60 * 60 * 1000).toISOString();
-
-  const newSub = {
-    id: `prop_sub_${Date.now()}`,
-    phone,
-    ownerName,
-    planId: normalizedPlanId,
-    planName: meta.name,
-    priceNum: meta.priceNum,
-    propLimit: meta.propLimit,
-    featuredCount: meta.featuredCount,
-    startDate,
-    validityDays,
-    bonusDays,
-    expiryDate,
-    status: 'Active',
-    hasDirectCall: true,
-    hasGoogleMap: true,
-    createdAt: startDate
-  };
-
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(`majh_boisar_property_plan_${phone}`, normalizedPlanId);
-    try {
-      const existingSubsRaw = localStorage.getItem('majh_boisar_property_subscriptions');
-      let subsList: any[] = existingSubsRaw ? JSON.parse(existingSubsRaw) : [];
-      if (!Array.isArray(subsList)) subsList = [];
-      subsList = subsList.filter((s: any) => s.phone !== phone);
-      subsList.unshift(newSub);
-      localStorage.setItem('majh_boisar_property_subscriptions', JSON.stringify(subsList));
-      window.dispatchEvent(new Event('storage'));
-      window.dispatchEvent(new Event('majh_boisar_property_subscriptions_updated'));
     } catch (e) {
-      console.error('Error saving property subscription:', e);
+      console.error(e);
     }
-  }
-  showToast(`⚡ [Admin 1-Click] ${meta.name} activated successfully!`, 'success', 5000);
-  setTimeout(() => {
-    window.location.reload();
-  }, 800);
-};
+  };
 
-// Wizard Step Validators
-const validateStep1 = () => {
-  if (!newBizName.trim()) {
-    setCreateBizError('Please enter the Business Name.');
-    return false;
-  }
-  if (newBizCategory === 'Other' && !newBizCustomCategory.trim()) {
-    setCreateBizError('Please specify your custom category name (e.g. Cake Shop, Xerox, Electrician).');
-    return false;
-  }
-  if (!newBizPlotNo.trim() && !newBizBldgName.trim() && !newBizStreet.trim()) {
-    setCreateBizError('Please provide address details (Plot No / Building / Street).');
-    return false;
-  }
-  setCreateBizError('');
-  return true;
-};
-
-const validateStep2 = () => {
-  if (!newBizContactPerson.trim()) {
-    setCreateBizError('Please enter a Contact Person.');
-    return false;
-  }
-  if (newBizPhone.trim().length !== 10 || isNaN(Number(newBizPhone))) {
-    setCreateBizError('Please enter a valid 10-digit Phone Number.');
-    return false;
-  }
-  if (newBizWhatsapp.trim().length !== 10 || isNaN(Number(newBizWhatsapp))) {
-    setCreateBizError('Please enter a valid 10-digit WhatsApp Number.');
-    return false;
-  }
-  setCreateBizError('');
-  return true;
-};
-
-// Final submit handler for business creation
-const handleCreateBusinessFinal = async (chosenTier?: 'Free' | 'Starter' | 'Pro' | 'Enterprise') => {
-  const tierToSet = chosenTier || newBizSubscription || 'Free';
-  const isPaidPlan = tierToSet !== 'Free';
-  if (newBizCategory === 'Other' && !newBizCustomCategory.trim()) {
-    setCreateBizError('Please specify your custom category name.');
-    return;
-  }
-
-  // Construct address block from structured inputs
-  const addressBlock = `${newBizPlotNo ? newBizPlotNo + ', ' : ''}${newBizBldgName ? newBizBldgName + ', ' : ''}${newBizStreet ? newBizStreet + ', ' : ''}${newBizLandmark ? 'Near ' + newBizLandmark + ', ' : ''}${newBizLocation}, ${newBizCity} - ${newBizPincode}`;
-
-  // Build workingHours from schedule
-  const finalWorkingHours = formatScheduleToString(newBizSchedule) || newBizWorkingHours;
-
-  // Use cover image first; fallback to first gallery photo if no dedicated cover set
-  const finalImage = newBizImage || newBizGalleryPhotos[0] || '';
-
-  setCreatingBiz(true);
-  setCreateBizError('');
-  try {
-    const res = await fetch('/api/businesses', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: toTitleCase(newBizName),
-        category: newBizCategory === 'Other' ? toTitleCase(newBizCustomCategory.trim()) : newBizCategory,
-        description: newBizDescription.trim() || `${toTitleCase(newBizName)} - Local Business in Boisar`,
-        address: addressBlock,
-        location: newBizLocation,
-        phone: loggedInUser?.phone
-          ? loggedInUser.phone.replace(/\D/g, '').slice(-10)
-          : newBizPhone,
-        whatsapp: newBizWhatsapp,
-        email: newBizEmail || undefined,
-        website: newBizWebsite || undefined,
-        wazeLink: newBizWazeLink || undefined,
-        gst: newBizGst || undefined,
-        workingHours: finalWorkingHours,
-        image: finalImage,
-        gallery: newBizGalleryPhotos.length > 0 ? newBizGalleryPhotos : undefined,
-        latitude: newBizLat || undefined,
-        longitude: newBizLng || undefined,
-        hasHomeDelivery: newBizHasHomeDelivery,
-        subscription: tierToSet,
-        premium: isPaidPlan,
-        verified: true,
-        isIndexable: true,
-        // Save the login phone of the user so we can reliably find their businesses later
-        ownerPhone: (loggedInUser?.phone || newBizPhone || newBizWhatsapp || '').replace(/\D/g, '').slice(-10) || undefined
-      })
-    });
-
-    if (!res.ok) {
-      let errMessage = 'Failed to create business listing. Please try again.';
-      try {
-        const errObj = await res.json();
-        errMessage = errObj.message || errObj.error || errMessage;
-      } catch {
-        try {
-          const text = await res.text();
-          if (text.includes('Request Entity') || text.includes('Too Large') || res.status === 413) {
-            errMessage = 'Uploaded photos are too large. Please select smaller photos or remove extra images.';
-          } else if (text) {
-            errMessage = text;
-          }
-        } catch {
-          // fallback
-        }
+  const handleActivatePropertyPlan = (normalizedPlanId: 'StarterPass_1499' | 'ProAgent_2999' | 'BuilderVIP_4999') => {
+    const planDetailsMap: Record<string, any> = {
+      'StarterPass_1499': {
+        name: '₹1,499 Package (2 Properties)',
+        priceNum: 1499,
+        propLimit: 2,
+        featuredCount: 0
+      },
+      'ProAgent_2999': {
+        name: '₹2,999 Package (3 Properties)',
+        priceNum: 2999,
+        propLimit: 3,
+        featuredCount: 0
+      },
+      'BuilderVIP_4999': {
+        name: '₹4,999 Package (5 Properties + 2 Featured)',
+        priceNum: 4999,
+        propLimit: 5,
+        featuredCount: 2
       }
-      throw new Error(errMessage);
-    }
-
-    const createdObj = await res.json();
-
-    // Save any added services
-    if (newBizServices.length > 0) {
-      for (const s of newBizServices) {
-        try {
-          await fetch('/api/services', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              businessId: createdObj.id,
-              name: s.name,
-              price: s.price ? parseFloat(s.price) : undefined,
-              duration: s.duration || undefined,
-              description: s.desc || undefined
-            })
-          });
-        } catch (e) {
-          console.error('Failed to create service:', e);
-        }
-      }
-    }
-
-    // Save any added products
-    if (newBizProducts.length > 0) {
-      for (const p of newBizProducts) {
-        try {
-          await fetch('/api/products', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              businessId: createdObj.id,
-              name: p.name,
-              price: p.price ? parseFloat(p.price) : 0,
-              description: p.desc || undefined,
-              image: (p as any).image || undefined
-            })
-          });
-        } catch (e) {
-          console.error('Failed to create product:', e);
-        }
-      }
-    }
-
-    showToast(`🎉 Success! "${createdObj.name}" has been registered with catalog & added to Boisar Directory!`, 'success', 5000);
-
-    // If user was not logged in, log them in automatically with the phone & name provided
-    if (!isLoggedIn) {
-      login(newBizContactPerson || newBizName, newBizPhone, newBizEmail || undefined);
-    }
-
-    if (typeof window !== 'undefined') {
-      try {
-        window.history.replaceState({}, '', '/dashboard');
-      } catch (e) { }
-    }
-
-    // Save ID to localStorage for instant lookup across browser reloads
-    if (typeof window !== 'undefined') {
-      try {
-        const userP = (loggedInUser?.phone || newBizPhone || '').replace(/\D/g, '').slice(-10);
-        const key = userP ? `majh_boisar_my_biz_ids_${userP}` : 'majh_boisar_my_biz_ids';
-        const raw = localStorage.getItem(key);
-        const existing = raw ? JSON.parse(raw) : [];
-        if (!existing.includes(createdObj.id)) {
-          localStorage.setItem(key, JSON.stringify([...existing, createdObj.id]));
-        }
-      } catch (e) { }
-    }
-
-    // Mark user as having a registered business & select it immediately
-    const safeCreatedObj = {
-      ...createdObj,
-      leads: Array.isArray(createdObj.leads) ? createdObj.leads : [],
-      reviews: Array.isArray(createdObj.reviews) ? createdObj.reviews : [],
-      products: Array.isArray(createdObj.products) ? createdObj.products : [],
-      services: Array.isArray(createdObj.services) ? createdObj.services : [],
-      faqs: Array.isArray(createdObj.faqs) ? createdObj.faqs : []
     };
-    setBusinessesList(prev => {
-      const item = { id: createdObj.id, name: createdObj.name, category: createdObj.category };
-      return [item, ...prev.filter(b => b.id !== createdObj.id)];
-    });
-    setSelectedId(createdObj.id);
-    setBusiness(safeCreatedObj);
-    setHasRegisteredBusiness(true);
-    setRole('BusinessOwner');
-    setDashboardMode('shop');
-    fetchBusinessesList();
 
-    // Reset Modal Form states & close
-    setNewBizName('');
-    setNewBizPlotNo('');
-    setNewBizBldgName('');
-    setNewBizStreet('');
-    setNewBizLandmark('');
-    setNewBizContactPerson('');
-    setNewBizPhone('');
-    setNewBizWhatsapp('');
-    setNewBizEmail('');
-    setNewBizWebsite('');
-    setNewBizWazeLink('');
-    setNewBizGst('');
-    setNewBizWorkingHours('9:00 AM - 9:00 PM');
-    setNewBizDescription('');
-    setNewBizCustomCategory('');
-    setNewBizGalleryPhotos([]);
-    setNewBizGalleryInput('');
-    setNewBizProducts([]);
-    setNewBizServices([]);
-    setNewBizProdInput({ name: '', price: '', desc: '', image: '' });
-    setNewBizSvcInput({ name: '', price: '', duration: '', desc: '' });
-    setNewBizSchedule(defaultSchedule());
-    setWizardStep(1);
-    hasPrefilledContactRef.current = false;
-    setNewBizModalOpen(false);
+    const meta = planDetailsMap[normalizedPlanId] || planDetailsMap['StarterPass_1499'];
+    const phone = loggedInUser?.phone || '9820123456';
+    const ownerName = loggedInUser?.name || 'Property Owner';
+    const startDate = new Date().toISOString();
+    const is1499 = normalizedPlanId === 'StarterPass_1499';
+    const validityDays = is1499 ? 30 : 50;
+    const bonusDays = is1499 ? 0 : 20;
+    const expiryDate = new Date(Date.now() + validityDays * 24 * 60 * 60 * 1000).toISOString();
 
-    // Fetch the user's businesses and switch to their new listing
-    await fetchBusinessesList();
-    setSelectedId(createdObj.id);
-  } catch (err: any) {
-    setCreateBizError(err.message || 'Error occurred while creating business listing.');
-  } finally {
-    setCreatingBiz(false);
-  }
-};
+    const newSub = {
+      id: `prop_sub_${Date.now()}`,
+      phone,
+      ownerName,
+      planId: normalizedPlanId,
+      planName: meta.name,
+      priceNum: meta.priceNum,
+      propLimit: meta.propLimit,
+      featuredCount: meta.featuredCount,
+      startDate,
+      validityDays,
+      bonusDays,
+      expiryDate,
+      status: 'Active',
+      hasDirectCall: true,
+      hasGoogleMap: true,
+      createdAt: startDate
+    };
 
-const isDetectedHotel = Boolean(
-  (selectedId >= 99000 && selectedId <= 99999) ||
-  hotelIdParam ||
-  hotelNameParam ||
-  (business && (
-    (business.category || '').toLowerCase() === 'hotels' ||
-    (business.category || '').toLowerCase() === 'hotel' ||
-    (business.category || '').toLowerCase() === 'resorts' ||
-    (business.category || '').toLowerCase() === 'resort' ||
-    (business.name && (business.name.toLowerCase().includes('hotel') || business.name.toLowerCase().includes('resort')))
-  ))
-);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`majh_boisar_property_plan_${phone}`, normalizedPlanId);
+      try {
+        const existingSubsRaw = localStorage.getItem('majh_boisar_property_subscriptions');
+        let subsList: any[] = existingSubsRaw ? JSON.parse(existingSubsRaw) : [];
+        if (!Array.isArray(subsList)) subsList = [];
+        subsList = subsList.filter((s: any) => s.phone !== phone);
+        subsList.unshift(newSub);
+        localStorage.setItem('majh_boisar_property_subscriptions', JSON.stringify(subsList));
+        window.dispatchEvent(new Event('storage'));
+        window.dispatchEvent(new Event('majh_boisar_property_subscriptions_updated'));
+      } catch (e) {
+        console.error('Error saving property subscription:', e);
+      }
+    }
+    showToast(`⚡ [Admin 1-Click] ${meta.name} activated successfully!`, 'success', 5000);
+    setTimeout(() => {
+      window.location.reload();
+    }, 800);
+  };
 
-// Business registration wizard is strictly accessible after login:
-// Triggered when user explicitly requests registration (registerParam=true or modeParam=register)
-const isRegisterIntent = registerParam || modeParam === 'register';
-const isAnyAdmin = isAdminAuth;
-const shouldShowRegistrationWizard = (isLoggedIn || isAnyAdmin) && isRegisterIntent;
+  // Wizard Step Validators
+  const validateStep1 = () => {
+    if (!newBizName.trim()) {
+      setCreateBizError('Please enter the Business Name.');
+      return false;
+    }
+    if (newBizCategory === 'Other' && !newBizCustomCategory.trim()) {
+      setCreateBizError('Please specify your custom category name (e.g. Cake Shop, Xerox, Electrician).');
+      return false;
+    }
+    if (!newBizPlotNo.trim() && !newBizBldgName.trim() && !newBizStreet.trim()) {
+      setCreateBizError('Please provide address details (Plot No / Building / Street).');
+      return false;
+    }
+    setCreateBizError('');
+    return true;
+  };
 
-// 1. Mandatory Owner Login Gate (Styled like Login Modal)
-// Shows login screen if user is not logged in
-if (!isLoggedIn && !isAnyAdmin) {
+  const validateStep2 = () => {
+    if (!newBizContactPerson.trim()) {
+      setCreateBizError('Please enter a Contact Person.');
+      return false;
+    }
+    if (newBizPhone.trim().length !== 10 || isNaN(Number(newBizPhone))) {
+      setCreateBizError('Please enter a valid 10-digit Phone Number.');
+      return false;
+    }
+    if (newBizWhatsapp.trim().length !== 10 || isNaN(Number(newBizWhatsapp))) {
+      setCreateBizError('Please enter a valid 10-digit WhatsApp Number.');
+      return false;
+    }
+    setCreateBizError('');
+    return true;
+  };
 
-  return (
-    <div className="min-h-[75vh] bg-[#f8fafc] py-10 sm:py-14 px-4 flex items-center justify-center text-slate-800">
-      <div className="max-w-[420px] w-full bg-white border border-slate-200/80 rounded-3xl shadow-2xl overflow-hidden text-center animate-in fade-in duration-200">
+  // Final submit handler for business creation
+  const handleCreateBusinessFinal = async (chosenTier?: 'Free' | 'Starter' | 'Pro' | 'Enterprise') => {
+    const tierToSet = chosenTier || newBizSubscription || 'Free';
+    const isPaidPlan = tierToSet !== 'Free';
+    if (newBizCategory === 'Other' && !newBizCustomCategory.trim()) {
+      setCreateBizError('Please specify your custom category name.');
+      return;
+    }
 
-        {/* Purple Gradient Hero Banner (Matches Login Modal & District Theme) */}
-        <div className="relative py-7 sm:py-8 bg-gradient-to-br from-[#7B2CBF] via-[#6C47FF] to-[#8A3FFC] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
-          {/* Decorative glowing circles */}
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none" />
-          <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-purple-400/20 rounded-full blur-lg pointer-events-none" />
+    // Construct address block from structured inputs
+    const addressBlock = `${newBizPlotNo ? newBizPlotNo + ', ' : ''}${newBizBldgName ? newBizBldgName + ', ' : ''}${newBizStreet ? newBizStreet + ', ' : ''}${newBizLandmark ? 'Near ' + newBizLandmark + ', ' : ''}${newBizLocation}, ${newBizCity} - ${newBizPincode}`;
 
-          {/* OG Majh Boisar Logo in crisp white pill */}
-          <div className="bg-white px-5 py-2 rounded-2xl shadow-lg relative z-10 flex items-center justify-center border border-white/60">
-            <img
-              src="/majh-boisar-full-logo.png"
-              alt="Majh Boisar"
-              className="h-10 sm:h-12 w-auto object-contain"
-            />
-          </div>
+    // Build workingHours from schedule
+    const finalWorkingHours = formatScheduleToString(newBizSchedule) || newBizWorkingHours;
 
-          <p className="text-xs sm:text-[13px] font-semibold text-white/95 mt-3 relative z-10 max-w-xs leading-snug">
-            {isRegisterIntent
-              ? "Grow Your Business & Reach 50,000+ Boisar Customers"
-              : "Boisar's #1 Local City Directory & Partner Portal"}
-          </p>
-        </div>
+    // Use cover image first; fallback to first gallery photo if no dedicated cover set
+    const finalImage = newBizImage || newBizGalleryPhotos[0] || '';
 
-        {/* White Card Body */}
-        <div className="p-6 sm:p-7 space-y-4">
-          <div className="space-y-1">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-              {isRegisterIntent ? 'List Your Business Free' : 'Partner & Owner Login'}
-            </h2>
-            <p className="text-xs text-slate-500 font-medium">
+    setCreatingBiz(true);
+    setCreateBizError('');
+    try {
+      const res = await fetch('/api/businesses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: toTitleCase(newBizName),
+          category: newBizCategory === 'Other' ? toTitleCase(newBizCustomCategory.trim()) : newBizCategory,
+          description: newBizDescription.trim() || `${toTitleCase(newBizName)} - Local Business in Boisar`,
+          address: addressBlock,
+          location: newBizLocation,
+          phone: loggedInUser?.phone
+            ? loggedInUser.phone.replace(/\D/g, '').slice(-10)
+            : newBizPhone,
+          whatsapp: newBizWhatsapp,
+          email: newBizEmail || undefined,
+          website: newBizWebsite || undefined,
+          wazeLink: newBizWazeLink || undefined,
+          gst: newBizGst || undefined,
+          workingHours: finalWorkingHours,
+          image: finalImage,
+          gallery: newBizGalleryPhotos.length > 0 ? newBizGalleryPhotos : undefined,
+          latitude: newBizLat || undefined,
+          longitude: newBizLng || undefined,
+          hasHomeDelivery: newBizHasHomeDelivery,
+          subscription: tierToSet,
+          premium: isPaidPlan,
+          verified: true,
+          isIndexable: true,
+          // Save the login phone of the user so we can reliably find their businesses later
+          ownerPhone: (loggedInUser?.phone || newBizPhone || newBizWhatsapp || '').replace(/\D/g, '').slice(-10) || undefined
+        })
+      });
+
+      if (!res.ok) {
+        let errMessage = 'Failed to create business listing. Please try again.';
+        try {
+          const errObj = await res.json();
+          errMessage = errObj.message || errObj.error || errMessage;
+        } catch {
+          try {
+            const text = await res.text();
+            if (text.includes('Request Entity') || text.includes('Too Large') || res.status === 413) {
+              errMessage = 'Uploaded photos are too large. Please select smaller photos or remove extra images.';
+            } else if (text) {
+              errMessage = text;
+            }
+          } catch {
+            // fallback
+          }
+        }
+        throw new Error(errMessage);
+      }
+
+      const createdObj = await res.json();
+
+      // Save any added services
+      if (newBizServices.length > 0) {
+        for (const s of newBizServices) {
+          try {
+            await fetch('/api/services', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                businessId: createdObj.id,
+                name: s.name,
+                price: s.price ? parseFloat(s.price) : undefined,
+                duration: s.duration || undefined,
+                description: s.desc || undefined
+              })
+            });
+          } catch (e) {
+            console.error('Failed to create service:', e);
+          }
+        }
+      }
+
+      // Save any added products
+      if (newBizProducts.length > 0) {
+        for (const p of newBizProducts) {
+          try {
+            await fetch('/api/products', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                businessId: createdObj.id,
+                name: p.name,
+                price: p.price ? parseFloat(p.price) : 0,
+                description: p.desc || undefined,
+                image: (p as any).image || undefined
+              })
+            });
+          } catch (e) {
+            console.error('Failed to create product:', e);
+          }
+        }
+      }
+
+      showToast(`🎉 Success! "${createdObj.name}" has been registered with catalog & added to Boisar Directory!`, 'success', 5000);
+
+      // If user was not logged in, log them in automatically with the phone & name provided
+      if (!isLoggedIn) {
+        login(newBizContactPerson || newBizName, newBizPhone, newBizEmail || undefined);
+      }
+
+      if (typeof window !== 'undefined') {
+        try {
+          window.history.replaceState({}, '', '/dashboard');
+        } catch (e) { }
+      }
+
+      // Save ID to localStorage for instant lookup across browser reloads
+      if (typeof window !== 'undefined') {
+        try {
+          const userP = (loggedInUser?.phone || newBizPhone || '').replace(/\D/g, '').slice(-10);
+          const key = userP ? `majh_boisar_my_biz_ids_${userP}` : 'majh_boisar_my_biz_ids';
+          const raw = localStorage.getItem(key);
+          const existing = raw ? JSON.parse(raw) : [];
+          if (!existing.includes(createdObj.id)) {
+            localStorage.setItem(key, JSON.stringify([...existing, createdObj.id]));
+          }
+        } catch (e) { }
+      }
+
+      // Mark user as having a registered business & select it immediately
+      const safeCreatedObj = {
+        ...createdObj,
+        leads: Array.isArray(createdObj.leads) ? createdObj.leads : [],
+        reviews: Array.isArray(createdObj.reviews) ? createdObj.reviews : [],
+        products: Array.isArray(createdObj.products) ? createdObj.products : [],
+        services: Array.isArray(createdObj.services) ? createdObj.services : [],
+        faqs: Array.isArray(createdObj.faqs) ? createdObj.faqs : []
+      };
+      setBusinessesList(prev => {
+        const item = { id: createdObj.id, name: createdObj.name, category: createdObj.category };
+        return [item, ...prev.filter(b => b.id !== createdObj.id)];
+      });
+      setSelectedId(createdObj.id);
+      setBusiness(safeCreatedObj);
+      setHasRegisteredBusiness(true);
+      setRole('BusinessOwner');
+      setDashboardMode('shop');
+      fetchBusinessesList();
+
+      // Reset Modal Form states & close
+      setNewBizName('');
+      setNewBizPlotNo('');
+      setNewBizBldgName('');
+      setNewBizStreet('');
+      setNewBizLandmark('');
+      setNewBizContactPerson('');
+      setNewBizPhone('');
+      setNewBizWhatsapp('');
+      setNewBizEmail('');
+      setNewBizWebsite('');
+      setNewBizWazeLink('');
+      setNewBizGst('');
+      setNewBizWorkingHours('9:00 AM - 9:00 PM');
+      setNewBizDescription('');
+      setNewBizCustomCategory('');
+      setNewBizGalleryPhotos([]);
+      setNewBizGalleryInput('');
+      setNewBizProducts([]);
+      setNewBizServices([]);
+      setNewBizProdInput({ name: '', price: '', desc: '', image: '' });
+      setNewBizSvcInput({ name: '', price: '', duration: '', desc: '' });
+      setNewBizSchedule(defaultSchedule());
+      setWizardStep(1);
+      hasPrefilledContactRef.current = false;
+      setNewBizModalOpen(false);
+
+      // Fetch the user's businesses and switch to their new listing
+      await fetchBusinessesList();
+      setSelectedId(createdObj.id);
+    } catch (err: any) {
+      setCreateBizError(err.message || 'Error occurred while creating business listing.');
+    } finally {
+      setCreatingBiz(false);
+    }
+  };
+
+  const isDetectedHotel = Boolean(
+    (selectedId >= 99000 && selectedId <= 99999) ||
+    hotelIdParam ||
+    hotelNameParam ||
+    (business && (
+      (business.category || '').toLowerCase() === 'hotels' ||
+      (business.category || '').toLowerCase() === 'hotel' ||
+      (business.category || '').toLowerCase() === 'resorts' ||
+      (business.category || '').toLowerCase() === 'resort' ||
+      (business.name && (business.name.toLowerCase().includes('hotel') || business.name.toLowerCase().includes('resort')))
+    ))
+  );
+
+  // Business registration wizard is strictly accessible after login:
+  // Triggered when user explicitly requests registration (registerParam=true or modeParam=register)
+  const isRegisterIntent = registerParam || modeParam === 'register';
+  const isAnyAdmin = isAdminAuth;
+  const shouldShowRegistrationWizard = (isLoggedIn || isAnyAdmin) && isRegisterIntent;
+
+  // 1. Mandatory Owner Login Gate (Styled like Login Modal)
+  // Shows login screen if user is not logged in
+  if (!isLoggedIn && !isAnyAdmin) {
+
+    return (
+      <div className="min-h-[75vh] bg-[#f8fafc] py-10 sm:py-14 px-4 flex items-center justify-center text-slate-800">
+        <div className="max-w-[420px] w-full bg-white border border-slate-200/80 rounded-3xl shadow-2xl overflow-hidden text-center animate-in fade-in duration-200">
+
+          {/* Purple Gradient Hero Banner (Matches Login Modal & District Theme) */}
+          <div className="relative py-7 sm:py-8 bg-gradient-to-br from-[#7B2CBF] via-[#6C47FF] to-[#8A3FFC] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+            {/* Decorative glowing circles */}
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none" />
+            <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-purple-400/20 rounded-full blur-lg pointer-events-none" />
+
+            {/* OG Majh Boisar Logo in crisp white pill */}
+            <div className="bg-white px-5 py-2 rounded-2xl shadow-lg relative z-10 flex items-center justify-center border border-white/60">
+              <img
+                src="/majh-boisar-full-logo.png"
+                alt="Majh Boisar"
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+            </div>
+
+            <p className="text-xs sm:text-[13px] font-semibold text-white/95 mt-3 relative z-10 max-w-xs leading-snug">
               {isRegisterIntent
-                ? 'Sign in with your mobile number to get started instantly.'
-                : 'Sign in to view and manage your verified listings.'}
+                ? "Grow Your Business & Reach 50,000+ Boisar Customers"
+                : "Boisar's #1 Local City Directory & Partner Portal"}
             </p>
           </div>
 
-          {/* District Purple Gradient Primary Button */}
-          <div className="space-y-3 pt-1">
-            <button
-              type="button"
-              onClick={() => setLoginModalOpen(true)}
-              className="w-full bg-gradient-to-r from-[#6C47FF] via-[#7B2CBF] to-[#8A3FFC] hover:opacity-95 active:scale-[0.98] text-white font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Phone className="w-4 h-4" />
-              <span>Continue with Mobile OTP</span>
-            </button>
-
-            <div className="flex items-center justify-center gap-3 pt-0.5 text-[11px] text-slate-400 font-semibold">
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                100% Free Listing
-              </span>
-              <span>•</span>
-              <span>Instant Verified Leads</span>
+          {/* White Card Body */}
+          <div className="p-6 sm:p-7 space-y-4">
+            <div className="space-y-1">
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                {isRegisterIntent ? 'List Your Business Free' : 'Partner & Owner Login'}
+              </h2>
+              <p className="text-xs text-slate-500 font-medium">
+                {isRegisterIntent
+                  ? 'Sign in with your mobile number to get started instantly.'
+                  : 'Sign in to view and manage your verified listings.'}
+              </p>
             </div>
 
-            <div className="pt-2 border-t border-slate-100">
-              <Link
-                href="/hotels"
-                className="text-xs text-purple-600 hover:text-purple-800 transition-colors font-bold inline-flex items-center gap-1"
+            {/* District Purple Gradient Primary Button */}
+            <div className="space-y-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="w-full bg-gradient-to-r from-[#6C47FF] via-[#7B2CBF] to-[#8A3FFC] hover:opacity-95 active:scale-[0.98] text-white font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Hotel owner? Register here</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+                <Phone className="w-4 h-4" />
+                <span>Continue with Mobile OTP</span>
+              </button>
+
+              <div className="flex items-center justify-center gap-3 pt-0.5 text-[11px] text-slate-400 font-semibold">
+                <span className="flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  100% Free Listing
+                </span>
+                <span>•</span>
+                <span>Instant Verified Leads</span>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100">
+                <Link
+                  href="/hotels"
+                  className="text-xs text-purple-600 hover:text-purple-800 transition-colors font-bold inline-flex items-center gap-1"
+                >
+                  <span>Hotel owner? Register here</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
+
           </div>
 
         </div>
-
       </div>
-    </div>
-  );
-}
+    );
+  }
 
-// 2. Business Registration Wizard:
-//    Triggered after login when visiting registration or when user has NO registered business yet.
-if (shouldShowRegistrationWizard || (isLoggedIn && !isAnyAdmin && businessesList.length === 0 && !specialProfile)) {
-  return (
-    <div className="min-h-screen bg-slate-50/70 py-5 sm:py-8 text-slate-800 font-sans">
-      <BusinessRegistrationWizard
-        isAdminMode={isAnyAdmin}
-        onSuccess={(created) => {
-          if (created && created.id) {
-            setBusinessesList((prev) => [created, ...prev]);
-            setSelectedId(created.id);
-            setHasRegisteredBusiness(true);
-            router.push('/dashboard');
-          }
-        }}
-        onCancel={() => {
-          router.push('/');
-        }}
-      />
-    </div>
-  );
-}
+  // 2. Business Registration Wizard:
+  //    Triggered after login when visiting registration or when user has NO registered business yet.
+  if (shouldShowRegistrationWizard || (isLoggedIn && !isAnyAdmin && businessesList.length === 0 && !specialProfile)) {
+    return (
+      <div className="min-h-screen bg-slate-50/70 py-5 sm:py-8 text-slate-800 font-sans">
+        <BusinessRegistrationWizard
+          isAdminMode={isAnyAdmin}
+          onSuccess={(created) => {
+            if (created && created.id) {
+              setBusinessesList((prev) => [created, ...prev]);
+              setSelectedId(created.id);
+              setHasRegisteredBusiness(true);
+              router.push('/dashboard');
+            }
+          }}
+          onCancel={() => {
+            router.push('/');
+          }}
+        />
+      </div>
+    );
+  }
 
-// Pre-configured mock data for analytics graphs
-const viewsChartData = [
-  { name: 'Mon', views: Math.floor((business?.views || 100) * 0.1), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.1) },
-  { name: 'Tue', views: Math.floor((business?.views || 100) * 0.13), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.12) },
-  { name: 'Wed', views: Math.floor((business?.views || 100) * 0.15), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.14) },
-  { name: 'Thu', views: Math.floor((business?.views || 100) * 0.14), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.13) },
-  { name: 'Fri', views: Math.floor((business?.views || 100) * 0.18), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.2) },
-  { name: 'Sat', views: Math.floor((business?.views || 100) * 0.22), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.25) },
-  { name: 'Sun', views: Math.floor((business?.views || 100) * 0.08), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.06) },
-];
+  // Pre-configured mock data for analytics graphs
+  const viewsChartData = [
+    { name: 'Mon', views: Math.floor((business?.views || 100) * 0.1), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.1) },
+    { name: 'Tue', views: Math.floor((business?.views || 100) * 0.13), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.12) },
+    { name: 'Wed', views: Math.floor((business?.views || 100) * 0.15), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.14) },
+    { name: 'Thu', views: Math.floor((business?.views || 100) * 0.14), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.13) },
+    { name: 'Fri', views: Math.floor((business?.views || 100) * 0.18), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.2) },
+    { name: 'Sat', views: Math.floor((business?.views || 100) * 0.22), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.25) },
+    { name: 'Sun', views: Math.floor((business?.views || 100) * 0.08), clicks: Math.floor(((business?.phoneClicks || 10) + (business?.whatsappClicks || 10)) * 0.06) },
+  ];
 
-const wonLeads = (business?.leads || []).filter(l => l.status === 'Won').length || 0;
-const pendingLeads = (business?.leads || []).filter(l => l.status === 'Pending').length || 0;
-const lostLeads = (business?.leads || []).filter(l => l.status === 'Lost').length || 0;
-const completedLeads = (business?.leads || []).filter(l => l.status === 'Completed').length || 0;
+  const wonLeads = (business?.leads || []).filter(l => l.status === 'Won').length || 0;
+  const pendingLeads = (business?.leads || []).filter(l => l.status === 'Pending').length || 0;
+  const lostLeads = (business?.leads || []).filter(l => l.status === 'Lost').length || 0;
+  const completedLeads = (business?.leads || []).filter(l => l.status === 'Completed').length || 0;
 
-const leadFunnelData = [
-  { name: 'Total leads', value: (business?.leads || []).length || 0 },
-  { name: 'Pending', value: pendingLeads },
-  { name: 'Won', value: wonLeads + completedLeads },
-  { name: 'Lost', value: lostLeads }
-];
+  const leadFunnelData = [
+    { name: 'Total leads', value: (business?.leads || []).length || 0 },
+    { name: 'Pending', value: pendingLeads },
+    { name: 'Won', value: wonLeads + completedLeads },
+    { name: 'Lost', value: lostLeads }
+  ];
 
-// Ratings star count distribution calculation
-const star5 = (business?.reviews || []).filter(r => r.rating === 5).length || 0;
-const star4 = (business?.reviews || []).filter(r => r.rating === 4).length || 0;
-const star3 = (business?.reviews || []).filter(r => r.rating === 3).length || 0;
-const star2 = (business?.reviews || []).filter(r => r.rating === 2).length || 0;
-const star1 = (business?.reviews || []).filter(r => r.rating === 1).length || 0;
-const totalReviewsCount = (business?.reviews || []).length || 1;
+  // Ratings star count distribution calculation
+  const star5 = (business?.reviews || []).filter(r => r.rating === 5).length || 0;
+  const star4 = (business?.reviews || []).filter(r => r.rating === 4).length || 0;
+  const star3 = (business?.reviews || []).filter(r => r.rating === 3).length || 0;
+  const star2 = (business?.reviews || []).filter(r => r.rating === 2).length || 0;
+  const star1 = (business?.reviews || []).filter(r => r.rating === 1).length || 0;
+  const totalReviewsCount = (business?.reviews || []).length || 1;
 
-const isHotelDeskMode = Boolean(
-  dashboardMode === 'hotel' || (
-    dashboardMode !== 'property' && dashboardMode !== 'shop' && (
-      (selectedId >= 99000 && selectedId <= 99999) ||
-      hotelIdParam ||
-      hotelNameParam ||
-      activeSubTab === 'hotel_bookings'
+  const isHotelDeskMode = Boolean(
+    dashboardMode === 'hotel' || (
+      dashboardMode !== 'property' && dashboardMode !== 'shop' && (
+        (selectedId >= 99000 && selectedId <= 99999) ||
+        hotelIdParam ||
+        hotelNameParam ||
+        activeSubTab === 'hotel_bookings'
+      )
     )
-  )
-);
+  );
 
-const showBusinessLoading = (hasRegisteredBusiness || currentRole === 'Admin' || currentRole === 'BusinessOwner') && dashboardMode === 'shop' && businessesList.length === 0 && loading && !isHotelDeskMode;
+  const showBusinessLoading = (hasRegisteredBusiness || currentRole === 'Admin' || currentRole === 'BusinessOwner') && dashboardMode === 'shop' && businessesList.length === 0 && loading && !isHotelDeskMode;
 
-// Authentication / Mobile OTP requirement bypassed as requested:
-// Allows Admin to view and test dashboard freely without entering mobile OTP.
+  // Authentication / Mobile OTP requirement bypassed as requested:
+  // Allows Admin to view and test dashboard freely without entering mobile OTP.
 
-return (
-  <div className="bg-slate-55 min-h-screen py-10 text-slate-800">
-    {/* Fallback scroll lock when modal is open */}
-    {(newBizModalOpen || checkoutModalOpen || specialistCheckoutOpen) && (
-      <style>{`body { overflow: hidden !important; }`}</style>
-    )}
+  return (
+    <div className="bg-slate-50 min-h-screen pt-3 pb-8 sm:pt-4 sm:pb-10 text-slate-800">
+      {/* Fallback scroll lock when modal is open */}
+      {(newBizModalOpen || checkoutModalOpen || specialistCheckoutOpen) && (
+        <style>{`body { overflow: hidden !important; }`}</style>
+      )}
 
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      {showBusinessLoading ? (
-        /* Loading State — fetching businesses from API */
-        <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-3">
-          <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-bold">Loading your business dashboard...</p>
-        </div>
-      ) : (
-        <>
-          {/* Admin Mode Notice & Return Button */}
-          {isAdminAuth && (
-            <div className="mb-3 p-3 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md border border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        {showBusinessLoading ? (
+          /* Loading State — fetching businesses from API */
+          <div className="flex flex-col items-center justify-center py-20 text-slate-500 space-y-3">
+            <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs font-bold">Loading your business dashboard...</p>
+          </div>
+        ) : (
+          <>
+            {/* Admin Mode Notice & Return Button */}
+            {isAdminAuth && (
+              <div className="mb-3 p-3 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-md border border-slate-800">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-black tracking-wide text-white flex items-center gap-2">
+                      <span>Admin Control Mode Active</span>
+                      <span className="bg-teal-500/30 text-teal-300 text-[9px] px-2 py-0.5 rounded-full font-bold">
+                        All {businessesList.length} Businesses Visible
+                      </span>
+                    </p>
+                    <p className="text-[10.5px] text-slate-400">Opened from Admin Control Panel (/adminmb)</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-black tracking-wide text-white flex items-center gap-2">
-                    <span>Admin Control Mode Active</span>
-                    <span className="bg-teal-500/30 text-teal-300 text-[9px] px-2 py-0.5 rounded-full font-bold">
-                      All {businessesList.length} Businesses Visible
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof window !== 'undefined') {
+                        sessionStorage.removeItem('majh_admin_dashboard_delegated');
+                      }
+                      setIsAdminAuth(false);
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs border border-slate-700 transition-all cursor-pointer"
+                  >
+                    Exit Admin Mode (Show Only My Business)
+                  </button>
+                  <Link
+                    href="/adminmb"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors shrink-0"
+                  >
+                    <span>← Back to Admin Panel</span>
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Admin Account Helper Banner when in standard owner mode */}
+            {Boolean(isLoggedIn && isPlatformAdminPhone(loggedInUser?.phone) && !isAdminAuth) && (
+              <div className="mb-3 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">
+                    🛡️
+                  </div>
+                  <div>
+                    <p className="text-xs font-black text-amber-950">Showing Your Personal Business Only</p>
+                    <p className="text-[10.5px] text-amber-800">Platform-wide businesses are hidden in owner mode.</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (typeof window !== 'undefined') {
+                        sessionStorage.setItem('majh_admin_dashboard_delegated', 'granted');
+                      }
+                      setIsAdminAuth(true);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                  >
+                    ⚡ Unlock Admin Control (View All Businesses)
+                  </button>
+                  <Link
+                    href="/adminmb"
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-all"
+                  >
+                    Admin Panel ➔
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {/* Unified Royal Blue Portal Header Bar (Matches Billing Software UI) */}
+            <div className="relative overflow-hidden bg-[#1546d6] text-white rounded-2xl p-3.5 sm:p-4 shadow-md mb-3 space-y-3 text-left">
+              <div className="pointer-events-none select-none absolute inset-0 overflow-hidden">
+                <div className="absolute -bottom-24 -left-16 w-[130%] h-44 rounded-[100%] bg-[#2f63eb]/85" />
+                <div className="absolute -bottom-28 -right-12 w-[110%] h-40 rounded-[100%] bg-[#4778f5]/60" />
+              </div>
+
+              {/* Row 1: Dashboard Title + Active Shop Selector + Add */}
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0">
+                    <Building className="w-4 h-4" />
+                  </div>
+                  <span className="text-sm sm:text-base font-black text-white tracking-tight">Dashboard</span>
+                  {isAdminAuth && (
+                    <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 border border-white/30 text-white px-2 py-0.5 rounded-lg flex items-center gap-1">
+                      <span>👑</span>
+                      <span>Admin ({businessesList.filter(b => b.id < 99000).length})</span>
                     </span>
-                  </p>
-                  <p className="text-[10.5px] text-slate-400">Opened from Admin Control Panel (/adminmb)</p>
+                  )}
                 </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== 'undefined') {
-                      sessionStorage.removeItem('majh_admin_dashboard_delegated');
-                    }
-                    setIsAdminAuth(false);
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs border border-slate-700 transition-all cursor-pointer"
-                >
-                  Exit Admin Mode (Show Only My Business)
-                </button>
-                <Link
-                  href="/adminmb"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors shrink-0"
-                >
-                  <span>← Back to Admin Panel</span>
-                </Link>
-              </div>
-            </div>
-          )}
 
-          {/* Admin Account Helper Banner when in standard owner mode */}
-          {Boolean(isLoggedIn && isPlatformAdminPhone(loggedInUser?.phone) && !isAdminAuth) && (
-            <div className="mb-3 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/90 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-2xs">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center font-bold text-xs shrink-0">
-                  🛡️
-                </div>
-                <div>
-                  <p className="text-xs font-black text-amber-950">Showing Your Personal Business Only</p>
-                  <p className="text-[10.5px] text-amber-800">Platform-wide businesses are hidden in owner mode.</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== 'undefined') {
-                      sessionStorage.setItem('majh_admin_dashboard_delegated', 'granted');
-                    }
-                    setIsAdminAuth(true);
-                  }}
-                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
-                >
-                  ⚡ Unlock Admin Control (View All Businesses)
-                </button>
-                <Link
-                  href="/adminmb"
-                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-all"
-                >
-                  Admin Panel ➔
-                </Link>
-              </div>
-            </div>
-          )}
+                {dashboardMode === 'shop' && (
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={selectedId || (businessesList.find(b => b.id < 99000)?.id || '')}
+                      onChange={(e) => {
+                        const nextId = parseInt(e.target.value);
+                        setSelectedId(nextId);
+                      }}
+                      className="bg-white/15 hover:bg-white/20 border border-white/25 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer max-w-[160px] sm:max-w-[210px] truncate [&>option]:text-slate-900"
+                    >
+                      {businessesList.filter(b => b.id < 99000).map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
 
-          {/* Unified 3-Way Portal Header Bar (Always accessible to Admin & multi-entity owners) */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-2xs mb-3 space-y-2 text-left">
-            {/* Row 1: Dashboard Switcher + Add Business */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center font-black text-xs shrink-0">
-                  <Building className="w-3.5 h-3.5 text-teal-650" />
-                </div>
-                <span className="text-xs font-black text-slate-900 shrink-0">Dashboard</span>
-                {isAdminAuth && (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-purple-50 border border-purple-200 text-purple-800 px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-2xs">
-                    <span>👑</span>
-                    <span>Admin View (All {businessesList.filter(b => b.id < 99000).length})</span>
-                  </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (businessesList.length >= 1 && currentRole !== 'Admin') {
+                          alert('⚠️ Ek mobile number se sirf ek hi business list ho sakta hai. Aapka business already registered hai.');
+                          return;
+                        }
+                        setWizardStep(1);
+                        setCreateBizError('');
+                        setNewBizModalOpen(true);
+                      }}
+                      className="bg-white text-[#1546d6] hover:bg-blue-50 text-xs font-black px-3 py-1.5 rounded-xl shadow-xs cursor-pointer inline-flex items-center gap-1 transition-all shrink-0 active:scale-95"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add</span>
+                    </button>
+                  </div>
                 )}
 
-                {/* 3-Way Portal Switcher Segmented Control */}
-                <div className="bg-slate-100 p-0.5 rounded-xl flex items-center gap-1 border border-slate-200">
+                {dashboardMode === 'hotel' && isAdminAuth && (
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={selectedId}
+                      onChange={(e) => {
+                        const nextId = parseInt(e.target.value);
+                        setSelectedId(nextId);
+                      }}
+                      className="bg-white/15 border border-white/25 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer max-w-[180px] sm:max-w-[220px] truncate [&>option]:text-slate-900"
+                    >
+                      {getAllHotels().map((h, idx) => (
+                        <option key={h.id} value={99000 + idx}>
+                          🏨 {h.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              {/* Row 2: Royal Blue Segmented Pill Switcher */}
+              <div className="relative z-10 bg-black/15 p-1 rounded-xl flex items-center gap-1 border border-white/20 flex-wrap">
+                {(isAdminAuth || businessesList.some(b => b.id < 99000 && b.category !== 'Hotels') || (userPropertyList.length === 0 && !hasOwnedRestaurant)) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -4584,1064 +4647,1017 @@ return (
                         setSelectedId(firstBiz.id);
                       }
                     }}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'shop' ? 'bg-slate-900 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
+                    className={`flex-1 min-w-[100px] h-10 px-3 rounded-lg text-xs font-black transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-95 ${dashboardMode === 'shop' ? 'bg-white text-[#1546d6] shadow-sm' : 'text-white/90 hover:bg-white/10'
                       }`}
                   >
                     <span>🛍️</span>
                     <span>Businesses {businessesList.filter(b => b.id < 99000).length > 0 ? `(${businessesList.filter(b => b.id < 99000).length})` : ''}</span>
                   </button>
+                )}
 
+                {(isAdminAuth || userPropertyList.length > 0 || modeParam === 'property') && (
                   <button
                     type="button"
                     onClick={() => {
                       setDashboardMode('property');
                       if (activeSubTab === 'hotel_bookings') setActiveSubTab('property_leads');
                     }}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'property' ? 'bg-slate-900 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
+                    className={`flex-1 min-w-[100px] h-10 px-3 rounded-lg text-xs font-black transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-95 ${dashboardMode === 'property' ? 'bg-white text-[#1546d6] shadow-sm' : 'text-white/90 hover:bg-white/10'
                       }`}
                   >
                     <span>🏢</span>
                     <span>Properties ({userPropertyList.length})</span>
                   </button>
+                )}
 
-                  {(isAdminAuth || businessesList.some(b => b.id >= 99000 || b.category === 'Hotels')) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDashboardMode('hotel');
-                        setActiveSubTab('hotel_bookings');
-                        const firstHotel = businessesList.find(b => b.id >= 99000);
-                        if (firstHotel && selectedId < 99000) {
-                          setSelectedId(firstHotel.id);
-                        } else if (selectedId < 99000) {
-                          setSelectedId(99000);
-                        }
-                      }}
-                      className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'hotel' ? 'bg-slate-900 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                    >
-                      <span>🏨</span>
-                      <span>Hotels &amp; Stays</span>
-                    </button>
-                  )}
-
-                  {hasOwnedRestaurant && (
-                    <button
-                      type="button"
-                      onClick={() => setDashboardMode('restaurant')}
-                      className={`px-3 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${dashboardMode === 'restaurant' ? 'bg-orange-600 text-white shadow-2xs font-black' : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                    >
-                      <span>🍽️</span>
-                      <span>Restaurants</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Right: Active Entity Select & Register Button */}
-              {dashboardMode === 'shop' && (
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <span className="text-[11px] font-bold text-slate-400">Active:</span>
-                  <select
-                    value={selectedId || (businessesList.find(b => b.id < 99000)?.id || '')}
-                    onChange={(e) => {
-                      const nextId = parseInt(e.target.value);
-                      setSelectedId(nextId);
-                    }}
-                    className="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold px-2 py-1 rounded-lg focus:outline-none focus:border-teal-500 cursor-pointer shadow-2xs max-w-[150px] sm:max-w-[200px] truncate"
+                {(isAdminAuth || businessesList.some(b => b.id < 99000) || hasOwnedRestaurant) && (
+                  <Link
+                    href="/dashboard/billing"
+                    className="flex-1 min-w-[90px] h-10 px-3 rounded-lg text-xs font-black transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 whitespace-nowrap text-white/90 hover:bg-white/10 active:scale-95"
                   >
-                    {businessesList.filter(b => b.id < 99000).map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
+                    <Receipt className="w-4 h-4 shrink-0" />
+                    <span>Billing</span>
+                  </Link>
+                )}
 
+                {(isAdminAuth || businessesList.some(b => b.id >= 99000 || b.category === 'Hotels')) && (
                   <button
                     type="button"
                     onClick={() => {
-                      if (businessesList.length >= 1 && currentRole !== 'Admin') {
-                        alert('⚠️ Ek mobile number se sirf ek hi business list ho sakta hai. Aapka business already registered hai.');
-                        return;
+                      setDashboardMode('hotel');
+                      setActiveSubTab('hotel_bookings');
+                      const firstHotel = businessesList.find(b => b.id >= 99000);
+                      if (firstHotel && selectedId < 99000) {
+                        setSelectedId(firstHotel.id);
+                      } else if (selectedId < 99000) {
+                        setSelectedId(99000);
                       }
-                      setWizardStep(1);
-                      setCreateBizError('');
-                      setNewBizModalOpen(true);
                     }}
-                    className="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow-2xs cursor-pointer flex items-center gap-1 transition-all shrink-0"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add</span>
-                  </button>
-                </div>
-              )}
-
-              {dashboardMode === 'hotel' && isAdminAuth && (
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <span className="text-[11px] font-bold text-slate-400">Active Hotel:</span>
-                  <select
-                    value={selectedId}
-                    onChange={(e) => {
-                      const nextId = parseInt(e.target.value);
-                      setSelectedId(nextId);
-                    }}
-                    className="bg-slate-50 border border-slate-200 text-slate-800 text-[11px] font-bold px-2 py-1 rounded-lg focus:outline-none focus:border-teal-500 cursor-pointer shadow-2xs max-w-[150px] sm:max-w-[200px] truncate"
-                  >
-                    {getAllHotels().map((h, idx) => (
-                      <option key={h.id} value={99000 + idx}>
-                        🏨 {h.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {!isHotelDeskMode && dashboardMode === 'restaurant' ? (
-            <RestaurantOwnerDashboard userPhone={loggedInUser?.phone || ''} isAdmin={isAdminAuth || isAdmin} />
-          ) : !isHotelDeskMode && dashboardMode === 'property' ? (
-            /* REAL ESTATE PROPERTY DASHBOARD */
-            <div className="space-y-6 animate-fade-in text-left">
-              {/* Clean & Simple Property Dashboard Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 text-left pb-1">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-                      Property Dashboard
-                    </h1>
-                  </div>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">
-                    Manage your listings, update prices, and view buyer leads.
-                  </p>
-                </div>
-
-                <Link
-                  href="/?postProperty=true"
-                  className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Post Property Free</span>
-                </Link>
-              </div>
-
-              {/* Subtabs Bar (Clean & Professional) */}
-              <div className="flex gap-1 border-b border-slate-200 pb-px overflow-x-auto no-scrollbar -mx-1 px-1">
-                {[
-                  { val: 'listings', label: 'My Listings', icon: <Building className="w-3.5 h-3.5" /> },
-                  { val: 'leads', label: 'Buyer Enquiries', icon: <Mail className="w-3.5 h-3.5" /> },
-                  { val: 'subscription', label: 'Subscription Plans', icon: <Coins className="w-3.5 h-3.5" /> }
-                ].map((tab) => (
-                  <button
-                    key={tab.val}
-                    onClick={() => setPropertySubTab(tab.val as any)}
-                    className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${propertySubTab === tab.val
-                      ? 'border-slate-900 text-slate-900 bg-slate-100 rounded-t-xl font-black'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                    className={`flex-1 min-w-[100px] h-10 px-3 rounded-lg text-xs font-black transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-95 ${dashboardMode === 'hotel' ? 'bg-white text-[#1546d6] shadow-sm' : 'text-white/90 hover:bg-white/10'
                       }`}
                   >
-                    {tab.icon}
-                    <span>{tab.label}</span>
+                    <span>🏨</span>
+                    <span>Hotels</span>
                   </button>
-                ))}
-              </div>
+                )}
 
-              {/* TAB 1: LISTINGS & PROPERTY SETTINGS */}
-              {propertySubTab === 'listings' && (
-                <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-white border border-slate-200 p-3.5 rounded-xl shadow-2xs">
-                    <div>
-                      <h3 className="text-xs sm:text-sm font-black text-slate-800">
-                        {isAdminAuth ? `All Properties in Boisar (${userPropertyList.length}) [Admin Master View]` : `My Property Listings (${userPropertyList.length})`}
-                      </h3>
-                      <p className="text-[11px] text-slate-500 font-medium">
-                        {isAdminAuth ? 'As Super Admin, you can view, edit, mark sold/rented, or delete any property listing.' : 'Click "Edit" to update price, title, location or photos.'}
-                      </p>
+                {hasOwnedRestaurant && (
+                  <button
+                    type="button"
+                    onClick={() => setDashboardMode('restaurant')}
+                    className={`flex-1 min-w-[100px] h-10 px-3 rounded-lg text-xs font-black transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-1.5 active:scale-95 ${dashboardMode === 'restaurant' ? 'bg-white text-[#1546d6] shadow-sm' : 'text-white/90 hover:bg-white/10'
+                      }`}
+                  >
+                    <span>🍽️</span>
+                    <span>Restaurants</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {!isHotelDeskMode && dashboardMode === 'restaurant' ? (
+              <RestaurantOwnerDashboard userPhone={loggedInUser?.phone || ''} isAdmin={isAdminAuth || isAdmin} />
+            ) : !isHotelDeskMode && dashboardMode === 'property' ? (
+              /* REAL ESTATE PROPERTY DASHBOARD */
+              <div className="space-y-6 animate-fade-in text-left">
+                {/* Clean & Simple Property Dashboard Header */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 text-left pb-1">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                        Property Dashboard
+                      </h1>
                     </div>
-                    <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full shrink-0">
-                      {isAdminAuth ? 'Admin Master View' : 'Active Listings'}
-                    </span>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                      Manage your listings, update prices, and view buyer leads.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    {userPropertyList.map((prop) => (
-                      <div key={prop.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3 hover:border-teal-300 transition-colors">
-                        <div className="flex justify-between items-start gap-2">
-                          <div>
-                            <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded">
-                              {prop.location}
-                            </span>
-                            <h4 className="text-xs sm:text-sm font-bold text-slate-800 mt-1 leading-snug">{prop.title}</h4>
+                  <Link
+                    href="/?postProperty=true"
+                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Post Property Free</span>
+                  </Link>
+                </div>
+
+                {/* Subtabs Bar (Clean & Professional) */}
+                <div className="flex gap-1 border-b border-slate-200 pb-px overflow-x-auto no-scrollbar -mx-1 px-1">
+                  {[
+                    { val: 'listings', label: 'My Listings', icon: <Building className="w-3.5 h-3.5" /> },
+                    { val: 'leads', label: 'Buyer Enquiries', icon: <Mail className="w-3.5 h-3.5" /> },
+                    { val: 'subscription', label: 'Subscription Plans', icon: <Coins className="w-3.5 h-3.5" /> }
+                  ].map((tab) => (
+                    <button
+                      key={tab.val}
+                      onClick={() => setPropertySubTab(tab.val as any)}
+                      className={`px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${propertySubTab === tab.val
+                        ? 'border-slate-900 text-slate-900 bg-slate-100 rounded-t-xl font-black'
+                        : 'border-transparent text-slate-500 hover:text-slate-800'
+                        }`}
+                    >
+                      {tab.icon}
+                      <span>{tab.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* TAB 1: LISTINGS & PROPERTY SETTINGS */}
+                {propertySubTab === 'listings' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-white border border-slate-200 p-3.5 rounded-xl shadow-2xs">
+                      <div>
+                        <h3 className="text-xs sm:text-sm font-black text-slate-800">
+                          {isAdminAuth ? `All Properties in Boisar (${userPropertyList.length}) [Admin Master View]` : `My Property Listings (${userPropertyList.length})`}
+                        </h3>
+                        <p className="text-[11px] text-slate-500 font-medium">
+                          {isAdminAuth ? 'As Super Admin, you can view, edit, mark sold/rented, or delete any property listing.' : 'Click "Edit" to update price, title, location or photos.'}
+                        </p>
+                      </div>
+                      <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full shrink-0">
+                        {isAdminAuth ? 'Admin Master View' : 'Active Listings'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {userPropertyList.map((prop) => (
+                        <div key={prop.id} className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-3 hover:border-teal-300 transition-colors">
+                          <div className="flex justify-between items-start gap-2">
+                            <div>
+                              <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded">
+                                {prop.location}
+                              </span>
+                              <h4 className="text-xs sm:text-sm font-bold text-slate-800 mt-1 leading-snug">{prop.title}</h4>
+                            </div>
+                            <span className="text-xs sm:text-sm font-black text-teal-700 shrink-0">{prop.price}</span>
                           </div>
-                          <span className="text-xs sm:text-sm font-black text-teal-700 shrink-0">{prop.price}</span>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 p-2.5 rounded-lg">
-                          <div><span className="text-slate-400 block text-[9px] uppercase font-bold">Carpet Area:</span> {prop.area}</div>
-                          <div><span className="text-slate-400 block text-[9px] uppercase font-bold">Status:</span> {prop.status}</div>
-                          <div className="col-span-2"><span className="text-slate-400 block text-[9px] uppercase font-bold">Contact Info:</span> {prop.postedBy} (+91 {prop.phone})</div>
-                        </div>
+                          <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600 bg-slate-50 p-2.5 rounded-lg">
+                            <div><span className="text-slate-400 block text-[9px] uppercase font-bold">Carpet Area:</span> {prop.area}</div>
+                            <div><span className="text-slate-400 block text-[9px] uppercase font-bold">Status:</span> {prop.status}</div>
+                            <div className="col-span-2"><span className="text-slate-400 block text-[9px] uppercase font-bold">Contact Info:</span> {prop.postedBy} (+91 {prop.phone})</div>
+                          </div>
 
-                        <div className="flex items-center gap-1.5 pt-1 flex-wrap">
-                          <button
-                            onClick={() => handleOpenEditProperty(prop)}
-                            className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer"
-                          >
-                            <Building className="w-3.5 h-3.5" /> Edit
-                          </button>
-                          <button
-                            onClick={() => {
-                              const newStatus = prop.status === 'Ready to Move' ? 'Rented Out / Sold' : 'Ready to Move';
-                              const updated = userPropertyList.map(p => p.id === prop.id ? { ...p, status: newStatus } : p);
-                              setUserPropertyList(updated);
-                              if (typeof window !== 'undefined') localStorage.setItem('majh_boisar_user_properties', JSON.stringify(updated));
-                            }}
-                            className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                          >
-                            {prop.status === 'Ready to Move' ? 'Mark Sold' : 'Mark Available'}
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (confirm(`Are you sure you want to delete "${prop.title}"?`)) {
-                                const updated = userPropertyList.filter(p => p.id !== prop.id);
+                          <div className="flex items-center gap-1.5 pt-1 flex-wrap">
+                            <button
+                              onClick={() => handleOpenEditProperty(prop)}
+                              className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition-all shadow-2xs flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              <Building className="w-3.5 h-3.5" /> Edit
+                            </button>
+                            <button
+                              onClick={() => {
+                                const newStatus = prop.status === 'Ready to Move' ? 'Rented Out / Sold' : 'Ready to Move';
+                                const updated = userPropertyList.map(p => p.id === prop.id ? { ...p, status: newStatus } : p);
                                 setUserPropertyList(updated);
                                 if (typeof window !== 'undefined') localStorage.setItem('majh_boisar_user_properties', JSON.stringify(updated));
-                              }
-                            }}
-                            className="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 border border-rose-200 cursor-pointer ml-auto"
-                            title="Delete Listing"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" /> Delete
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: LEADS & ENQUIRIES */}
-              {propertySubTab === 'leads' && (
-                <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-xl shadow-2xs space-y-4">
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-black text-slate-800">Received Property Buyer Leads</h3>
-                    <p className="text-[11px] text-slate-500 font-medium">Contact buyers directly who clicked "Send Enquiry" on your listings.</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    {(() => {
-                      const rawEnquiries = JSON.parse(typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_property_enquiries') || '[]' : '[]');
-                      const myPropIds = new Set(userPropertyList.map((p: any) => p.id));
-                      const list = rawEnquiries.filter((enq: any) => {
-                        if (isAdminAuth) return true;
-                        if (!userPhoneDigits && myPropIds.size === 0) return false;
-                        if (myPropIds.has(enq.propertyId)) return true;
-                        if (userPhoneDigits && enq.ownerPhone) {
-                          const enqOwnerDigits = enq.ownerPhone.replace(/\D/g, '');
-                          if (enqOwnerDigits && (enqOwnerDigits.endsWith(userPhoneDigits) || userPhoneDigits.endsWith(enqOwnerDigits))) return true;
-                        }
-                        return false;
-                      });
-
-                      if (list.length === 0) {
-                        return (
-                          <div className="py-10 flex flex-col items-center justify-center text-center bg-slate-50 rounded-xl border border-slate-200">
-                            <Mail className="w-7 h-7 text-slate-300 mb-1.5" />
-                            <p className="text-xs sm:text-sm font-bold text-slate-700">No Property Leads Yet</p>
-                            <p className="text-[11px] text-slate-400 mt-0.5">Inquiries submitted by buyers will appear here automatically.</p>
+                              }}
+                              className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                            >
+                              {prop.status === 'Ready to Move' ? 'Mark Sold' : 'Mark Available'}
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`Are you sure you want to delete "${prop.title}"?`)) {
+                                  const updated = userPropertyList.filter(p => p.id !== prop.id);
+                                  setUserPropertyList(updated);
+                                  if (typeof window !== 'undefined') localStorage.setItem('majh_boisar_user_properties', JSON.stringify(updated));
+                                }
+                              }}
+                              className="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1 border border-rose-200 cursor-pointer ml-auto"
+                              title="Delete Listing"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete
+                            </button>
                           </div>
-                        );
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 2: LEADS & ENQUIRIES */}
+                {propertySubTab === 'leads' && (
+                  <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-xl shadow-2xs space-y-4">
+                    <div>
+                      <h3 className="text-xs sm:text-sm font-black text-slate-800">Received Property Buyer Leads</h3>
+                      <p className="text-[11px] text-slate-500 font-medium">Contact buyers directly who clicked "Send Enquiry" on your listings.</p>
+                    </div>
+
+                    <div className="space-y-3">
+                      {(() => {
+                        const rawEnquiries = JSON.parse(typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_property_enquiries') || '[]' : '[]');
+                        const myPropIds = new Set(userPropertyList.map((p: any) => p.id));
+                        const list = rawEnquiries.filter((enq: any) => {
+                          if (isAdminAuth) return true;
+                          if (!userPhoneDigits && myPropIds.size === 0) return false;
+                          if (myPropIds.has(enq.propertyId)) return true;
+                          if (userPhoneDigits && enq.ownerPhone) {
+                            const enqOwnerDigits = enq.ownerPhone.replace(/\D/g, '');
+                            if (enqOwnerDigits && (enqOwnerDigits.endsWith(userPhoneDigits) || userPhoneDigits.endsWith(enqOwnerDigits))) return true;
+                          }
+                          return false;
+                        });
+
+                        if (list.length === 0) {
+                          return (
+                            <div className="py-10 flex flex-col items-center justify-center text-center bg-slate-50 rounded-xl border border-slate-200">
+                              <Mail className="w-7 h-7 text-slate-300 mb-1.5" />
+                              <p className="text-xs sm:text-sm font-bold text-slate-700">No Property Leads Yet</p>
+                              <p className="text-[11px] text-slate-400 mt-0.5">Inquiries submitted by buyers will appear here automatically.</p>
+                            </div>
+                          );
+                        }
+
+                        return list.map((enq: any) => {
+                          const cleanPhone = (enq.senderPhone || '9820123456').replace(/\D/g, '') || '9820123456';
+                          const cleanName = (enq.senderName && enq.senderName !== 'ff' && enq.senderName.trim().length > 1) ? enq.senderName : 'Interested Buyer';
+
+                          return (
+                            <div key={enq.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 shadow-2xs hover:border-teal-300 transition-colors">
+                              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 border-b border-slate-200 pb-2 mb-2">
+                                <div>
+                                  <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
+                                    {enq.propertyName || 'Property Inquiry'}
+                                  </span>
+                                  <p className="text-xs font-black text-teal-700 mt-0.5">{enq.propertyPrice}</p>
+                                </div>
+                                <span className="text-[10px] text-slate-400 font-bold">{enq.createdAt}</span>
+                              </div>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-medium">
+                                <div>
+                                  <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Name</span>
+                                  <span className="font-extrabold text-slate-800">{cleanName}</span>
+                                </div>
+                                <div>
+                                  <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Phone</span>
+                                  <span className="font-extrabold text-teal-700">+91 {cleanPhone}</span>
+                                </div>
+                                <div className="sm:col-span-2 bg-white border border-slate-200 rounded-lg p-2.5">
+                                  <span className="text-slate-400 block text-[9px] uppercase font-bold mb-0.5">Message</span>
+                                  <p className="text-slate-700 leading-relaxed text-xs">{enq.message}</p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-200">
+                                <button
+                                  onClick={() => window.location.href = `tel:+91${cleanPhone}`}
+                                  className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <Phone className="w-3.5 h-3.5" /> Call Buyer
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    const msg = encodeURIComponent(`Hi ${cleanName}, regarding your inquiry for ${enq.propertyName || 'property'} on Majh Boisar...`);
+                                    window.open(`https://wa.me/91${cleanPhone}?text=${msg}`, '_blank');
+                                  }}
+                                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Message
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 3: SUBSCRIPTION MANAGER */}
+                {propertySubTab === 'subscription' && (
+                  <div className="space-y-4">
+                    {(() => {
+                      const userPhone = loggedInUser?.phone || '';
+                      let activeSubData: any = null;
+                      if (typeof window !== 'undefined' && userPhone) {
+                        try {
+                          const rawList = localStorage.getItem('majh_boisar_property_subscriptions');
+                          if (rawList) {
+                            const subs = JSON.parse(rawList);
+                            if (Array.isArray(subs)) {
+                              const found = subs.find((s: any) => s.phone === userPhone);
+                              if (found) activeSubData = found;
+                            }
+                          }
+                          if (!activeSubData) {
+                            const legacyPlan = localStorage.getItem(`majh_boisar_property_plan_${userPhone}`);
+                            if (legacyPlan && legacyPlan !== 'Free') {
+                              activeSubData = {
+                                planId: legacyPlan,
+                                planName: legacyPlan === 'StarterPass_1499' ? 'Starter Growth Pass (₹1,499)' : legacyPlan === 'ProAgent_2999' ? 'Pro Agent Pass (₹2,999)' : legacyPlan === 'BuilderVIP_4999' ? 'VIP Builder Pass (₹4,999)' : `${legacyPlan} Pass`,
+                                priceNum: legacyPlan === 'StarterPass_1499' ? 1499 : legacyPlan === 'ProAgent_2999' ? 2999 : 4999,
+                                startDate: new Date().toISOString(),
+                                expiryDate: new Date(Date.now() + 50 * 24 * 60 * 60 * 1000).toISOString(),
+                                daysRemaining: 50,
+                                bonusDays: 20
+                              };
+                            }
+                          }
+                        } catch (e) { }
                       }
 
-                      return list.map((enq: any) => {
-                        const cleanPhone = (enq.senderPhone || '9820123456').replace(/\D/g, '') || '9820123456';
-                        const cleanName = (enq.senderName && enq.senderName !== 'ff' && enq.senderName.trim().length > 1) ? enq.senderName : 'Interested Buyer';
+                      const daysLeft = activeSubData?.expiryDate
+                        ? Math.max(0, Math.ceil((new Date(activeSubData.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+                        : 0;
+                      const isSubActive = activeSubData && daysLeft > 0;
 
-                        return (
-                          <div key={enq.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 shadow-2xs hover:border-teal-300 transition-colors">
-                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1.5 border-b border-slate-200 pb-2 mb-2">
-                              <div>
-                                <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                                  {enq.propertyName || 'Property Inquiry'}
+                      return (
+                        <>
+                          <div className="bg-gradient-to-r from-teal-900 via-slate-900 to-emerald-950 border border-teal-500/30 p-5 sm:p-6 rounded-2xl shadow-md text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                <span className="bg-emerald-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                  Special Launch Offer
                                 </span>
-                                <p className="text-xs font-black text-teal-700 mt-0.5">{enq.propertyPrice}</p>
+                                <span className="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-black px-2 py-0.5 rounded-full">
+                                  🎁 1st Month Offer: +20 Days Free on ₹2,999 &amp; ₹4,999 Plans
+                                </span>
                               </div>
-                              <span className="text-[10px] text-slate-400 font-bold">{enq.createdAt}</span>
+                              <h3 className="text-base sm:text-lg font-black text-white">Real Estate Packages & Direct Call Passes</h3>
+                              <p className="text-xs text-slate-300 font-medium max-w-xl mt-1 leading-relaxed">
+                                Paid plan listings get Google Map location enabled & direct buyer calls (buyers can call directly without consuming their 2 free call limits while your plan is active).
+                              </p>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-medium">
-                              <div>
-                                <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Name</span>
-                                <span className="font-extrabold text-slate-800">{cleanName}</span>
+                            {isSubActive && (
+                              <div className="bg-white/10 backdrop-blur-md border border-emerald-400/40 p-3.5 rounded-xl text-left shrink-0 sm:min-w-[200px]">
+                                <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider block">Your Active Plan</span>
+                                <p className="text-sm font-black text-white">{activeSubData.planName}</p>
+                                <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-300 font-bold">
+                                  <span>⏳ {daysLeft} Days Remaining</span>
+                                  {activeSubData?.bonusDays > 0 ? (
+                                    <span className="text-[10px] bg-emerald-500/20 px-1.5 py-0.2 rounded border border-emerald-400/30">+20d Free (1st Mo)</span>
+                                  ) : (
+                                    <span className="text-[10px] bg-slate-700/50 px-1.5 py-0.2 rounded text-slate-300">1 Month Plan</span>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Phone</span>
-                                <span className="font-extrabold text-teal-700">+91 {cleanPhone}</span>
-                              </div>
-                              <div className="sm:col-span-2 bg-white border border-slate-200 rounded-lg p-2.5">
-                                <span className="text-slate-400 block text-[9px] uppercase font-bold mb-0.5">Message</span>
-                                <p className="text-slate-700 leading-relaxed text-xs">{enq.message}</p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-200">
-                              <button
-                                onClick={() => window.location.href = `tel:+91${cleanPhone}`}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <Phone className="w-3.5 h-3.5" /> Call Buyer
-                              </button>
-                              <button
-                                onClick={() => {
-                                  const msg = encodeURIComponent(`Hi ${cleanName}, regarding your inquiry for ${enq.propertyName || 'property'} on Majh Boisar...`);
-                                  window.open(`https://wa.me/91${cleanPhone}?text=${msg}`, '_blank');
-                                }}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Message
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 3: SUBSCRIPTION MANAGER */}
-              {propertySubTab === 'subscription' && (
-                <div className="space-y-4">
-                  {(() => {
-                    const userPhone = loggedInUser?.phone || '';
-                    let activeSubData: any = null;
-                    if (typeof window !== 'undefined' && userPhone) {
-                      try {
-                        const rawList = localStorage.getItem('majh_boisar_property_subscriptions');
-                        if (rawList) {
-                          const subs = JSON.parse(rawList);
-                          if (Array.isArray(subs)) {
-                            const found = subs.find((s: any) => s.phone === userPhone);
-                            if (found) activeSubData = found;
-                          }
-                        }
-                        if (!activeSubData) {
-                          const legacyPlan = localStorage.getItem(`majh_boisar_property_plan_${userPhone}`);
-                          if (legacyPlan && legacyPlan !== 'Free') {
-                            activeSubData = {
-                              planId: legacyPlan,
-                              planName: legacyPlan === 'StarterPass_1499' ? 'Starter Growth Pass (₹1,499)' : legacyPlan === 'ProAgent_2999' ? 'Pro Agent Pass (₹2,999)' : legacyPlan === 'BuilderVIP_4999' ? 'VIP Builder Pass (₹4,999)' : `${legacyPlan} Pass`,
-                              priceNum: legacyPlan === 'StarterPass_1499' ? 1499 : legacyPlan === 'ProAgent_2999' ? 2999 : 4999,
-                              startDate: new Date().toISOString(),
-                              expiryDate: new Date(Date.now() + 50 * 24 * 60 * 60 * 1000).toISOString(),
-                              daysRemaining: 50,
-                              bonusDays: 20
-                            };
-                          }
-                        }
-                      } catch (e) { }
-                    }
-
-                    const daysLeft = activeSubData?.expiryDate
-                      ? Math.max(0, Math.ceil((new Date(activeSubData.expiryDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-                      : 0;
-                    const isSubActive = activeSubData && daysLeft > 0;
-
-                    return (
-                      <>
-                        <div className="bg-gradient-to-r from-teal-900 via-slate-900 to-emerald-950 border border-teal-500/30 p-5 sm:p-6 rounded-2xl shadow-md text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div>
-                            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                              <span className="bg-emerald-500 text-slate-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                                Special Launch Offer
-                              </span>
-                              <span className="bg-amber-400/20 text-amber-300 border border-amber-400/40 text-[10px] font-black px-2 py-0.5 rounded-full">
-                                🎁 1st Month Offer: +20 Days Free on ₹2,999 &amp; ₹4,999 Plans
-                              </span>
-                            </div>
-                            <h3 className="text-base sm:text-lg font-black text-white">Real Estate Packages & Direct Call Passes</h3>
-                            <p className="text-xs text-slate-300 font-medium max-w-xl mt-1 leading-relaxed">
-                              Paid plan listings get Google Map location enabled & direct buyer calls (buyers can call directly without consuming their 2 free call limits while your plan is active).
-                            </p>
+                            )}
                           </div>
 
-                          {isSubActive && (
-                            <div className="bg-white/10 backdrop-blur-md border border-emerald-400/40 p-3.5 rounded-xl text-left shrink-0 sm:min-w-[200px]">
-                              <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider block">Your Active Plan</span>
-                              <p className="text-sm font-black text-white">{activeSubData.planName}</p>
-                              <div className="mt-1 flex items-center gap-1.5 text-xs text-emerald-300 font-bold">
-                                <span>⏳ {daysLeft} Days Remaining</span>
-                                {activeSubData?.bonusDays > 0 ? (
-                                  <span className="text-[10px] bg-emerald-500/20 px-1.5 py-0.2 rounded border border-emerald-400/30">+20d Free (1st Mo)</span>
-                                ) : (
-                                  <span className="text-[10px] bg-slate-700/50 px-1.5 py-0.2 rounded text-slate-300">1 Month Plan</span>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                        </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            {(() => {
+                              const activePropPlan = typeof window !== 'undefined' ? (localStorage.getItem(`majh_boisar_property_plan_${loggedInUser?.phone}`) || '') : '';
+                              const adminPrices = JSON.parse(typeof window !== 'undefined' ? (localStorage.getItem('majh_boisar_subscription_prices') || '{}') : '{}');
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                          {(() => {
-                            const activePropPlan = typeof window !== 'undefined' ? (localStorage.getItem(`majh_boisar_property_plan_${loggedInUser?.phone}`) || '') : '';
-                            const adminPrices = JSON.parse(typeof window !== 'undefined' ? (localStorage.getItem('majh_boisar_subscription_prices') || '{}') : '{}');
+                              const plansList = [
+                                {
+                                  id: 'StarterPass_1499',
+                                  title: '₹1,499 Package',
+                                  subtitle: '2 Properties Listing',
+                                  price: adminPrices.propPlan1499Price || '₹1,499',
+                                  badge: 'Standard 1 Month (30 Days)',
+                                  validity: '30 Days (1 Month)',
+                                  popular: true,
+                                  features: [
+                                    '2 Properties Allowed to Post',
+                                    'Google Map Location Enabled',
+                                    'Direct Call to Owner (Zero buyer quota used)',
+                                    'Direct WhatsApp Chat with Buyers',
+                                    'Verified Property Badge',
+                                    '30 Days Validity (1 Month)'
+                                  ],
+                                  limit: 2
+                                },
+                                {
+                                  id: 'ProAgent_2999',
+                                  title: '₹2,999 Package',
+                                  subtitle: '3 Properties Listing',
+                                  price: adminPrices.propPlan2999Price || '₹2,999',
+                                  badge: '1st Month: +20 Days Free Bonus',
+                                  validity: '50 Days (30d + 20 Days Free for 1st Month)',
+                                  features: [
+                                    '3 Properties Allowed to Post',
+                                    'Google Map Location Enabled',
+                                    'Direct Call to Owner (Zero buyer quota used)',
+                                    'Direct WhatsApp Chat with Buyers',
+                                    'Priority Search Ranking in Boisar',
+                                    '1st Month: 50 Days (30d + 20d Free Bonus)'
+                                  ],
+                                  limit: 3
+                                },
+                                {
+                                  id: 'BuilderVIP_4999',
+                                  title: '₹4,999 Package',
+                                  subtitle: '5 Properties + 2 Category Featured',
+                                  price: adminPrices.propPlan4999Price || '₹4,999',
+                                  badge: '1st Month: 2 Cat Feat + 20d Free',
+                                  validity: '50 Days (30d + 20 Days Free for 1st Month)',
+                                  highlight: true,
+                                  features: [
+                                    '5 Properties Allowed to Post',
+                                    '2 Properties Featured in 2 Categories',
+                                    'Google Map Location Enabled',
+                                    'Direct Call to Owner (Zero buyer quota used)',
+                                    'Top Priority Featured Ranking in Boisar',
+                                    'VIP Developer / Builder Badge',
+                                    '1st Month: 50 Days (30d + 20d Free Bonus)'
+                                  ],
+                                  limit: 5
+                                }
+                              ];
 
-                            const plansList = [
-                              {
-                                id: 'StarterPass_1499',
-                                title: '₹1,499 Package',
-                                subtitle: '2 Properties Listing',
-                                price: adminPrices.propPlan1499Price || '₹1,499',
-                                badge: 'Standard 1 Month (30 Days)',
-                                validity: '30 Days (1 Month)',
-                                popular: true,
-                                features: [
-                                  '2 Properties Allowed to Post',
-                                  'Google Map Location Enabled',
-                                  'Direct Call to Owner (Zero buyer quota used)',
-                                  'Direct WhatsApp Chat with Buyers',
-                                  'Verified Property Badge',
-                                  '30 Days Validity (1 Month)'
-                                ],
-                                limit: 2
-                              },
-                              {
-                                id: 'ProAgent_2999',
-                                title: '₹2,999 Package',
-                                subtitle: '3 Properties Listing',
-                                price: adminPrices.propPlan2999Price || '₹2,999',
-                                badge: '1st Month: +20 Days Free Bonus',
-                                validity: '50 Days (30d + 20 Days Free for 1st Month)',
-                                features: [
-                                  '3 Properties Allowed to Post',
-                                  'Google Map Location Enabled',
-                                  'Direct Call to Owner (Zero buyer quota used)',
-                                  'Direct WhatsApp Chat with Buyers',
-                                  'Priority Search Ranking in Boisar',
-                                  '1st Month: 50 Days (30d + 20d Free Bonus)'
-                                ],
-                                limit: 3
-                              },
-                              {
-                                id: 'BuilderVIP_4999',
-                                title: '₹4,999 Package',
-                                subtitle: '5 Properties + 2 Category Featured',
-                                price: adminPrices.propPlan4999Price || '₹4,999',
-                                badge: '1st Month: 2 Cat Feat + 20d Free',
-                                validity: '50 Days (30d + 20 Days Free for 1st Month)',
-                                highlight: true,
-                                features: [
-                                  '5 Properties Allowed to Post',
-                                  '2 Properties Featured in 2 Categories',
-                                  'Google Map Location Enabled',
-                                  'Direct Call to Owner (Zero buyer quota used)',
-                                  'Top Priority Featured Ranking in Boisar',
-                                  'VIP Developer / Builder Badge',
-                                  '1st Month: 50 Days (30d + 20d Free Bonus)'
-                                ],
-                                limit: 5
-                              }
-                            ];
-
-                            return plansList.map((plan) => {
-                              const isCurrent = activePropPlan === plan.id;
-                              return (
-                                <div
-                                  key={plan.id}
-                                  className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all ${plan.highlight
+                              return plansList.map((plan) => {
+                                const isCurrent = activePropPlan === plan.id;
+                                return (
+                                  <div
+                                    key={plan.id}
+                                    className={`bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all ${plan.highlight
                                       ? 'border-purple-300 ring-2 ring-purple-500/20 bg-gradient-to-b from-purple-50/20 to-white'
                                       : plan.popular
                                         ? 'border-teal-500 ring-2 ring-teal-500/20'
                                         : isCurrent
                                           ? 'border-emerald-500 ring-2 ring-emerald-500/20'
                                           : 'border-slate-200 hover:border-slate-300'
-                                    }`}
-                                >
-                                  <div>
-                                    <div className="flex justify-between items-start mb-2 gap-1">
-                                      <div>
-                                        <h4 className="text-base font-black text-slate-900 leading-tight">{plan.title}</h4>
-                                        <p className="text-[11px] font-bold text-teal-700 mt-0.5">{plan.subtitle}</p>
-                                        {plan.badge && (
-                                          <span className="text-[9.5px] font-black text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full inline-block mt-1.5">
-                                            {plan.badge}
+                                      }`}
+                                  >
+                                    <div>
+                                      <div className="flex justify-between items-start mb-2 gap-1">
+                                        <div>
+                                          <h4 className="text-base font-black text-slate-900 leading-tight">{plan.title}</h4>
+                                          <p className="text-[11px] font-bold text-teal-700 mt-0.5">{plan.subtitle}</p>
+                                          {plan.badge && (
+                                            <span className="text-[9.5px] font-black text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full inline-block mt-1.5">
+                                              {plan.badge}
+                                            </span>
+                                          )}
+                                        </div>
+                                        {isCurrent && (
+                                          <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded uppercase shrink-0">
+                                            Active
                                           </span>
                                         )}
                                       </div>
-                                      {isCurrent && (
-                                        <span className="bg-emerald-100 text-emerald-800 text-[9px] font-black px-2 py-0.5 rounded uppercase shrink-0">
-                                          Active
-                                        </span>
-                                      )}
+
+                                      <div className="my-3">
+                                        <p className="text-2xl font-black text-slate-950">{plan.price}</p>
+                                        <span className="text-[10px] text-slate-500 font-bold block">{plan.validity}</span>
+                                      </div>
+
+                                      <ul className="space-y-2 text-xs font-medium text-slate-600 mb-6 border-t border-slate-100 pt-3">
+                                        {plan.features.map((f, i) => (
+                                          <li key={i} className="flex items-start gap-1.5 text-slate-700">
+                                            <span className="text-teal-600 font-black shrink-0 mt-0.5">✓</span>
+                                            <span className="leading-snug text-[11px] font-semibold">{f}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
                                     </div>
 
-                                    <div className="my-3">
-                                      <p className="text-2xl font-black text-slate-950">{plan.price}</p>
-                                      <span className="text-[10px] text-slate-500 font-bold block">{plan.validity}</span>
-                                    </div>
-
-                                    <ul className="space-y-2 text-xs font-medium text-slate-600 mb-6 border-t border-slate-100 pt-3">
-                                      {plan.features.map((f, i) => (
-                                        <li key={i} className="flex items-start gap-1.5 text-slate-700">
-                                          <span className="text-teal-600 font-black shrink-0 mt-0.5">✓</span>
-                                          <span className="leading-snug text-[11px] font-semibold">{f}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      if (isCurrent) return;
-                                      if (isAdminAuth || currentRole === 'Admin') {
-                                        await handleUpgradeSubscription(plan.id as any);
-                                        showToast(`⚡ [Admin Direct] ${plan.title} activated successfully!`, 'success', 5000);
-                                        return;
-                                      }
-                                      setCheckoutPlan(plan.id);
-                                      setCheckoutModalOpen(true);
-                                    }}
-                                    className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer text-center ${isCurrent
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        if (isCurrent) return;
+                                        if (isAdminAuth || currentRole === 'Admin') {
+                                          await handleUpgradeSubscription(plan.id as any);
+                                          showToast(`⚡ [Admin Direct] ${plan.title} activated successfully!`, 'success', 5000);
+                                          return;
+                                        }
+                                        setCheckoutPlan(plan.id);
+                                        setCheckoutModalOpen(true);
+                                      }}
+                                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer text-center ${isCurrent
                                         ? 'bg-slate-100 text-slate-500 cursor-default'
                                         : (isAdminAuth || currentRole === 'Admin')
                                           ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-md'
                                           : plan.highlight
                                             ? 'bg-purple-600 hover:bg-purple-700 text-white shadow-sm'
                                             : 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm'
-                                      }`}
-                                  >
-                                    {isCurrent
-                                      ? 'Current Active Plan'
-                                      : (isAdminAuth || currentRole === 'Admin')
-                                        ? `⚡ 1-Click Activate ${plan.title} (Admin Free)`
-                                        : `Activate ${plan.title}`}
-                                  </button>
-                                </div>
-                              );
-                            });
-                          })()}
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-            </div>
-          ) : loading ? (
-            <div className="flex flex-col items-center justify-center py-40 gap-2">
-              <div className="w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
-              <span className="text-xs text-slate-400 font-semibold">Loading business dashboard...</span>
-            </div>
-          ) : !business ? (
-            <div className="max-w-xl mx-auto py-12 text-center text-slate-800 animate-in fade-in duration-200">
-              <div className="bg-white border border-slate-200 p-8 rounded-3xl space-y-5 shadow-sm text-center">
-                <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 text-3xl flex items-center justify-center mx-auto">
-                  🏪
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900 uppercase tracking-wider">No Business Selected</h3>
-                  <p className="text-xs text-slate-500 font-medium mt-1 max-w-md mx-auto">
-                    Choose an active business from the dropdown above, or register a new business / access hotel room bookings.
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setNewBizModalOpen(true)}
-                    className="bg-teal-600 hover:bg-teal-700 text-white font-black text-xs px-5 py-3 rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Register New Business</span>
-                  </button>
-                </div>
+                                        }`}
+                                    >
+                                      {isCurrent
+                                        ? 'Current Active Plan'
+                                        : (isAdminAuth || currentRole === 'Admin')
+                                          ? `⚡ 1-Click Activate ${plan.title} (Admin Free)`
+                                          : `Activate ${plan.title}`}
+                                    </button>
+                                  </div>
+                                );
+                              });
+                            })()}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
               </div>
-            </div>
-          ) : (currentRole !== 'Admin' && !business.verified) ? (
-            // Verification Under Process Screen
-            <div className="max-w-xl mx-auto py-8 text-center text-slate-800 animate-in fade-in zoom-in-95 duration-200">
-              <div className="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl text-left relative overflow-hidden">
-                {/* Decorative top border */}
-                <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
-
-                <div className="flex items-center gap-3">
-                  <div className="h-11 w-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0 text-amber-600 animate-pulse">
-                    ⏳
+            ) : loading ? (
+              <div className="flex flex-col items-center justify-center py-40 gap-2">
+                <div className="w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+                <span className="text-xs text-slate-400 font-semibold">Loading business dashboard...</span>
+              </div>
+            ) : !business ? (
+              <div className="max-w-xl mx-auto py-12 text-center text-slate-800 animate-in fade-in duration-200">
+                <div className="bg-white border border-slate-200 p-8 rounded-3xl space-y-5 shadow-sm text-center">
+                  <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 text-3xl flex items-center justify-center mx-auto">
+                    🏪
                   </div>
                   <div>
-                    <h2 className="text-sm font-black text-slate-900 leading-tight uppercase tracking-wider">Verification Under Process</h2>
-                    <p className="text-[10px] text-slate-400 font-bold mt-0.5 font-sans">Our moderation team is reviewing your shop details</p>
+                    <h3 className="text-base font-black text-slate-900 uppercase tracking-wider">No Business Selected</h3>
+                    <p className="text-xs text-slate-500 font-medium mt-1 max-w-md mx-auto">
+                      Choose an active business from the dropdown above, or register a new business / access hotel room bookings.
+                    </p>
                   </div>
-                </div>
-
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4.5 space-y-3 font-sans">
-                  <p className="text-xs font-semibold text-slate-650 leading-relaxed">
-                    Nevada! Your listing <strong>{business.name}</strong> has been registered successfully.
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-550 leading-relaxed">
-                    Our quality checking team manual verification usually takes <strong>2 to 4 hours</strong>. We verify details like phone numbers and address accuracy to keep the directory spam-free.
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-550 leading-relaxed">
-                    As soon as admin approves the profile, your listing will go live to customers and this full dashboard metrics page (reviews, catalog, leads inbox) will activate.
-                  </p>
-                </div>
-
-                {/* Submitted Details Review */}
-                <div className="space-y-2.5">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-1">Submitted Listing Details</h4>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-sans">
-                    <div>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Business Name</span>
-                      <span className="font-extrabold text-slate-700">{business.name}</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Category</span>
-                      <span className="font-extrabold text-slate-700">{business.category}</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Contact Phone</span>
-                      <span className="font-extrabold text-slate-700">{business.phone}</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] text-slate-400 font-bold uppercase block">Listing Area</span>
-                      <span className="font-extrabold text-slate-700">{business.location}</span>
-                    </div>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2 justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setNewBizModalOpen(true)}
+                      className="bg-teal-600 hover:bg-teal-700 text-white font-black text-xs px-5 py-3 rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Register New Business</span>
+                    </button>
                   </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row gap-3 pt-3">
-                  <a
-                    href="/"
-                    className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-3 rounded-xl uppercase tracking-wider text-center cursor-pointer transition-colors border border-slate-200/50 flex items-center justify-center"
-                  >
-                    Go Back Home
-                  </a>
-                  <a
-                    href={`https://wa.me/917769947217?text=Hello%20Majh%20Boisar%20Support!%20My%20business%20"${encodeURIComponent(business.name)}"%20is%20pending%20approval.%20Please%20verify%20it%20fast.`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-3 rounded-xl uppercase tracking-wider text-center cursor-pointer transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    📞 Contact Support (Verify Fast)
-                  </a>
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-6 animate-fade-in">
+            ) : (currentRole !== 'Admin' && !business.verified) ? (
+              // Verification Under Process Screen
+              <div className="max-w-xl mx-auto py-8 text-center text-slate-800 animate-in fade-in zoom-in-95 duration-200">
+                <div className="bg-white border border-slate-200 p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl text-left relative overflow-hidden">
+                  {/* Decorative top border */}
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
 
-              {/* Expiry Warning Notification Banner (Not shown in Hotel Front Desk Mode) */}
-              {!isHotelDeskMode && daysRemaining !== null && daysRemaining <= 5 && (
-                <div className="bg-gradient-to-r from-amber-500 to-rose-500 text-white rounded-2xl p-4.5 shadow-md flex items-center justify-between flex-wrap gap-4 animate-bounce">
-                  <div className="flex items-center gap-3 text-left">
-                    <span className="text-2xl">⏰</span>
+                  <div className="flex items-center gap-3">
+                    <div className="h-11 w-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0 text-amber-600 animate-pulse">
+                      ⏳
+                    </div>
                     <div>
-                      <p className="text-xs font-black uppercase tracking-wider">Plan Expiry Alert!</p>
-                      <p className="text-[10.5px] font-bold opacity-90">
-                        Your subscription for <strong className="underline">{business.name}</strong> will expire in{' '}
-                        <strong className="text-yellow-250 font-black">{daysRemaining} days</strong> (on {subscriptionExpiresAt}).
-                        Renew now to keep your Trusted badge & customer leads.
-                      </p>
+                      <h2 className="text-sm font-black text-slate-900 leading-tight uppercase tracking-wider">Verification Under Process</h2>
+                      <p className="text-[10px] text-slate-400 font-bold mt-0.5 font-sans">Our moderation team is reviewing your shop details</p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSubTab('subscription')}
-                    className="bg-white text-rose-600 hover:bg-rose-50 text-[10px] font-black px-4.5 py-2.5 rounded-xl cursor-pointer shadow transition-all hover:scale-105"
-                  >
-                    Renew Subscription Now
-                  </button>
+
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4.5 space-y-3 font-sans">
+                    <p className="text-xs font-semibold text-slate-650 leading-relaxed">
+                      Nevada! Your listing <strong>{business.name}</strong> has been registered successfully.
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-550 leading-relaxed">
+                      Our quality checking team manual verification usually takes <strong>2 to 4 hours</strong>. We verify details like phone numbers and address accuracy to keep the directory spam-free.
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-550 leading-relaxed">
+                      As soon as admin approves the profile, your listing will go live to customers and this full dashboard metrics page (reviews, catalog, leads inbox) will activate.
+                    </p>
+                  </div>
+
+                  {/* Submitted Details Review */}
+                  <div className="space-y-2.5">
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-1">Submitted Listing Details</h4>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-sans">
+                      <div>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase block">Business Name</span>
+                        <span className="font-extrabold text-slate-700">{business.name}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase block">Category</span>
+                        <span className="font-extrabold text-slate-700">{business.category}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase block">Contact Phone</span>
+                        <span className="font-extrabold text-slate-700">{business.phone}</span>
+                      </div>
+                      <div>
+                        <span className="text-[9px] text-slate-400 font-bold uppercase block">Listing Area</span>
+                        <span className="font-extrabold text-slate-700">{business.location}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 pt-3">
+                    <a
+                      href="/"
+                      className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-3 rounded-xl uppercase tracking-wider text-center cursor-pointer transition-colors border border-slate-200/50 flex items-center justify-center"
+                    >
+                      Go Back Home
+                    </a>
+                    <a
+                      href={`https://wa.me/917769947217?text=Hello%20Majh%20Boisar%20Support!%20My%20business%20"${encodeURIComponent(business.name)}"%20is%20pending%20approval.%20Please%20verify%20it%20fast.`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-3 rounded-xl uppercase tracking-wider text-center cursor-pointer transition-colors flex items-center justify-center gap-1.5"
+                    >
+                      📞 Contact Support (Verify Fast)
+                    </a>
+                  </div>
                 </div>
-              )}
+              </div>
+            ) : (
+              <div className="space-y-6 animate-fade-in">
 
-
-              {/* Compact Business Status Bar & Subtabs Navigation (Hidden for Hotel Front Desk Mode) */}
-              {!isHotelDeskMode && (
-                <>
-                  {/* Compact Business Status Bar */}
-                  <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between gap-3 shadow-2xs">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="h-7 w-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-black text-xs shrink-0">
-                        {business.name[0]}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 truncate">
-                          <span className="text-xs font-black text-slate-900 truncate">{business.name}</span>
-                          {business.verified && <Check className="w-3.5 h-3.5 text-white bg-emerald-500 rounded-full p-0.5 shrink-0" />}
-                          {business.subscription !== 'Free' && (
-                            <span className="bg-amber-100 text-amber-800 text-[8px] font-black uppercase px-1.5 py-0.2 rounded border border-amber-300 shrink-0">
-                              ✅ Trusted
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[9px] text-slate-400 uppercase font-extrabold tracking-wider block leading-none">
-                          {business.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
-                      <div className="hidden sm:flex items-center gap-1">
-                        <Award className="w-3.5 h-3.5 text-rose-500" />
-                        <span className="text-[10px] text-slate-400 font-bold">Plan:</span>
-                        <strong className="text-rose-600 font-black text-[11px] uppercase">{business.subscription}</strong>
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        <strong className="text-slate-700 text-[11px] font-bold">{business.rating} ({business.reviewCount})</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Dashboard Subtabs Navigation (Mobile Optimized Horizontal Scroll) */}
-                  {(() => {
-                    const bizCatLower = (business?.category || '').toLowerCase();
-                    const bizNameLower = (business?.name || '').toLowerCase();
-                    const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
-                    const isTurfBusiness = !isHospital && (bizCatLower.includes('turf') || bizCatLower.includes('sports turf') || bizNameLower.includes('turf'));
-
-                    const isFoodBusiness = !isHospital && (
-                      bizCatLower.includes('restaurant') ||
-                      bizCatLower.includes('cafe') ||
-                      bizCatLower.includes('food') ||
-                      bizCatLower.includes('dining') ||
-                      bizCatLower.includes('dhaba') ||
-                      bizCatLower.includes('pizza') ||
-                      bizCatLower.includes('bakery') ||
-                      bizCatLower.includes('seafood') ||
-                      bizCatLower.includes('hotel / food') ||
-                      bizNameLower.includes('cafe') ||
-                      bizNameLower.includes('restaurant') ||
-                      bizNameLower.includes('food') ||
-                      bizNameLower.includes('dhaba')
-                    );
-
-                    const validLeadsCount = (business.leads || []).filter((lead: any) => {
-                      if (lead.hotelId || (lead.query && lead.query.includes('Hotel Room Booking'))) return false;
-                      return true;
-                    }).length;
-
-                    const tabsList = [
-                      { val: 'analytics', label: 'Analytics', icon: <Activity className="w-3.5 h-3.5" /> },
-                      ...(isFoodBusiness ? [{ val: 'kitchen_orders', label: `🍽️ Kitchen KDS (${kitchenOrdersList.filter(o => o.status !== 'completed').length})`, icon: <Utensils className="w-3.5 h-3.5 text-orange-600" /> }] : []),
-                      ...(isTurfBusiness ? [{ val: 'turf_bookings', label: `⚽ Turf Bookings (${turfBookingsList.length})`, icon: <Trophy className="w-3.5 h-3.5" /> }] : []),
-                      { val: 'leads', label: `Leads (${validLeadsCount})`, icon: <ClipboardCheck className="w-3.5 h-3.5" /> },
-                      { val: 'catalog', label: 'Catalog', icon: <Layers className="w-3.5 h-3.5" /> },
-                      { val: 'reviews', label: `Reviews (${(business.reviews || []).length})`, icon: <MessageSquare className="w-3.5 h-3.5" /> },
-                      { val: 'settings', label: 'Settings', icon: <Building className="w-3.5 h-3.5" /> },
-                      { val: 'jobs', label: 'Jobs', icon: <Briefcase className="w-3.5 h-3.5" /> },
-                      { val: 'subscription', label: 'Subscription', icon: <Coins className="w-3.5 h-3.5" /> }
-                    ];
-
-                    return (
-                      <div className="flex gap-1 border-b border-slate-200 pb-px overflow-x-auto no-scrollbar -mx-1 px-1">
-                        {tabsList.map((tab) => (
-                          <button
-                            key={tab.val}
-                            onClick={() => setActiveSubTab(tab.val as any)}
-                            className={`px-3 py-2 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === tab.val
-                              ? 'border-purple-600 text-purple-800 font-black bg-purple-50/50 rounded-t-xl border-t border-x border-purple-200'
-                              : 'border-transparent text-slate-500 hover:text-slate-800'
-                              }`}
-                          >
-                            {tab.icon}
-                            <span>{tab.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                </>
-              )}
-
-              {/* ── SUBTAB CONTENT: 🍽️ LIVE KITCHEN KDS & TABLE ORDERS DASHBOARD ── */}
-              {activeSubTab === 'kitchen_orders' && (
-                <div className="space-y-5 text-left animate-fade-in">
-
-                  {/* Header Controls */}
-                  <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-2xs space-y-4">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
-                          <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight flex items-center gap-2">
-                            <span>🍽️ Live Kitchen Display System (KDS)</span>
-                          </h2>
-                        </div>
-                        <p className="text-xs text-slate-500 font-medium">
-                          Real-time table orders from Tabletop QR Standees, Chef KOT tickets &amp; Bill settlements
+                {/* Expiry Warning Notification Banner (Not shown in Hotel Front Desk Mode) */}
+                {!isHotelDeskMode && daysRemaining !== null && daysRemaining <= 5 && (
+                  <div className="bg-gradient-to-r from-amber-500 to-rose-500 text-white rounded-2xl p-4.5 shadow-md flex items-center justify-between flex-wrap gap-4 animate-bounce">
+                    <div className="flex items-center gap-3 text-left">
+                      <span className="text-2xl">⏰</span>
+                      <div>
+                        <p className="text-xs font-black uppercase tracking-wider">Plan Expiry Alert!</p>
+                        <p className="text-[10.5px] font-bold opacity-90">
+                          Your subscription for <strong className="underline">{business.name}</strong> will expire in{' '}
+                          <strong className="text-yellow-250 font-black">{daysRemaining} days</strong> (on {subscriptionExpiresAt}).
+                          Renew now to keep your Trusted badge & customer leads.
                         </p>
                       </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSubTab('subscription')}
+                      className="bg-white text-rose-600 hover:bg-rose-50 text-[10px] font-black px-4.5 py-2.5 rounded-xl cursor-pointer shadow transition-all hover:scale-105"
+                    >
+                      Renew Subscription Now
+                    </button>
+                  </div>
+                )}
 
-                      {/* Top Action Buttons */}
-                      <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                        {/* Audio Bell Toggle */}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setKitchenAudioEnabled(!kitchenAudioEnabled);
-                            if (!kitchenAudioEnabled) playKitchenChime();
-                          }}
-                          className={`px-3 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${kitchenAudioEnabled
+
+                {/* Compact Business Status Bar & Subtabs Navigation (Hidden for Hotel Front Desk Mode) */}
+                {!isHotelDeskMode && (
+                  <>
+                    {/* Compact Business Status Bar */}
+                    <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between gap-3 shadow-2xs">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="h-7 w-7 rounded-lg bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-black text-xs shrink-0">
+                          {business.name[0]}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 truncate">
+                            <span className="text-xs font-black text-slate-900 truncate">{business.name}</span>
+                            {business.verified && <Check className="w-3.5 h-3.5 text-white bg-emerald-500 rounded-full p-0.5 shrink-0" />}
+                            {business.subscription !== 'Free' && (
+                              <span className="bg-amber-100 text-amber-800 text-[8px] font-black uppercase px-1.5 py-0.2 rounded border border-amber-300 shrink-0">
+                                ✅ Trusted
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[9px] text-slate-400 uppercase font-extrabold tracking-wider block leading-none">
+                            {business.category}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
+                        <div className="hidden sm:flex items-center gap-1">
+                          <Award className="w-3.5 h-3.5 text-rose-500" />
+                          <span className="text-[10px] text-slate-400 font-bold">Plan:</span>
+                          <strong className="text-rose-600 font-black text-[11px] uppercase">{business.subscription}</strong>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          <strong className="text-slate-700 text-[11px] font-bold">{business.rating} ({business.reviewCount})</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Dashboard Subtabs Navigation (Mobile Optimized Horizontal Scroll) */}
+                    {(() => {
+                      const bizCatLower = (business?.category || '').toLowerCase();
+                      const bizNameLower = (business?.name || '').toLowerCase();
+                      const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
+                      const isTurfBusiness = !isHospital && (bizCatLower.includes('turf') || bizCatLower.includes('sports turf') || bizNameLower.includes('turf'));
+
+                      const isFoodBusiness = !isHospital && (
+                        bizCatLower.includes('restaurant') ||
+                        bizCatLower.includes('cafe') ||
+                        bizCatLower.includes('food') ||
+                        bizCatLower.includes('dining') ||
+                        bizCatLower.includes('dhaba') ||
+                        bizCatLower.includes('pizza') ||
+                        bizCatLower.includes('bakery') ||
+                        bizCatLower.includes('seafood') ||
+                        bizCatLower.includes('hotel / food') ||
+                        bizNameLower.includes('cafe') ||
+                        bizNameLower.includes('restaurant') ||
+                        bizNameLower.includes('food') ||
+                        bizNameLower.includes('dhaba')
+                      );
+
+                      const validLeadsCount = (business.leads || []).filter((lead: any) => {
+                        if (lead.hotelId || (lead.query && lead.query.includes('Hotel Room Booking'))) return false;
+                        return true;
+                      }).length;
+
+                      const tabsList = [
+                        { val: 'analytics', label: 'Analytics', icon: <Activity className="w-3.5 h-3.5" /> },
+                        ...(isFoodBusiness ? [{ val: 'kitchen_orders', label: `🍽️ Kitchen KDS (${kitchenOrdersList.filter(o => o.status !== 'completed').length})`, icon: <Utensils className="w-3.5 h-3.5 text-orange-600" /> }] : []),
+                        ...(isTurfBusiness ? [{ val: 'turf_bookings', label: `⚽ Turf Bookings (${turfBookingsList.length})`, icon: <Trophy className="w-3.5 h-3.5" /> }] : []),
+                        { val: 'leads', label: `Leads (${validLeadsCount})`, icon: <ClipboardCheck className="w-3.5 h-3.5" /> },
+                        { val: 'catalog', label: 'Catalog', icon: <Layers className="w-3.5 h-3.5" /> },
+                        { val: 'reviews', label: `Reviews (${(business.reviews || []).length})`, icon: <MessageSquare className="w-3.5 h-3.5" /> },
+                        { val: 'settings', label: 'Settings', icon: <Building className="w-3.5 h-3.5" /> },
+                        { val: 'jobs', label: 'Jobs', icon: <Briefcase className="w-3.5 h-3.5" /> },
+                        { val: 'subscription', label: 'Subscription', icon: <Coins className="w-3.5 h-3.5" /> }
+                      ];
+
+                      return (
+                        <div className="flex gap-1 border-b border-slate-200 pb-px overflow-x-auto no-scrollbar -mx-1 px-1">
+                          {tabsList.map((tab) => (
+                            <button
+                              key={tab.val}
+                              onClick={() => setActiveSubTab(tab.val as any)}
+                              className={`px-3 py-2 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === tab.val
+                                ? 'border-purple-600 text-purple-800 font-black bg-purple-50/50 rounded-t-xl border-t border-x border-purple-200'
+                                : 'border-transparent text-slate-500 hover:text-slate-800'
+                                }`}
+                            >
+                              {tab.icon}
+                              <span>{tab.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </>
+                )}
+
+                {/* ── SUBTAB CONTENT: 🍽️ LIVE KITCHEN KDS & TABLE ORDERS DASHBOARD ── */}
+                {activeSubTab === 'kitchen_orders' && (
+                  <div className="space-y-5 text-left animate-fade-in">
+
+                    {/* Header Controls */}
+                    <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-2xs space-y-4">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
+                            <h2 className="text-base sm:text-lg font-black text-slate-900 leading-tight flex items-center gap-2">
+                              <span>🍽️ Live Kitchen Display System (KDS)</span>
+                            </h2>
+                          </div>
+                          <p className="text-xs text-slate-500 font-medium">
+                            Real-time table orders from Tabletop QR Standees, Chef KOT tickets &amp; Bill settlements
+                          </p>
+                        </div>
+
+                        {/* Top Action Buttons */}
+                        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                          {/* Audio Bell Toggle */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setKitchenAudioEnabled(!kitchenAudioEnabled);
+                              if (!kitchenAudioEnabled) playKitchenChime();
+                            }}
+                            className={`px-3 py-2 rounded-xl text-xs font-black border transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${kitchenAudioEnabled
                               ? 'bg-amber-50 text-amber-900 border-amber-300'
                               : 'bg-slate-50 text-slate-500 border-slate-200'
-                            }`}
-                          title="Toggle sound chime on new orders"
-                        >
-                          {kitchenAudioEnabled ? <Volume2 className="w-3.5 h-3.5 text-amber-600" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
-                          <span>Sound: {kitchenAudioEnabled ? 'ON' : 'OFF'}</span>
-                        </button>
+                              }`}
+                            title="Toggle sound chime on new orders"
+                          >
+                            {kitchenAudioEnabled ? <Volume2 className="w-3.5 h-3.5 text-amber-600" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+                            <span>Sound: {kitchenAudioEnabled ? 'ON' : 'OFF'}</span>
+                          </button>
 
-                        {/* Add Manual Order */}
-                        <button
-                          type="button"
-                          onClick={() => setIsManualOrderModalOpen(true)}
-                          className="bg-slate-900 hover:bg-black text-white font-black text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95"
-                        >
-                          <Plus className="w-3.5 h-3.5 text-amber-400" />
-                          <span>+ New Table Order</span>
-                        </button>
+                          {/* Add Manual Order */}
+                          <button
+                            type="button"
+                            onClick={() => setIsManualOrderModalOpen(true)}
+                            className="bg-slate-900 hover:bg-black text-white font-black text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95"
+                          >
+                            <Plus className="w-3.5 h-3.5 text-amber-400" />
+                            <span>+ New Table Order</span>
+                          </button>
+                        </div>
                       </div>
+
+                      {/* 4 Summary Metric Counters */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                        <div className="bg-amber-50/80 border border-amber-200 p-3 rounded-2xl">
+                          <span className="text-[9.5px] font-black text-amber-900 uppercase tracking-wider block">Active Dine-In</span>
+                          <span className="text-xl font-black text-amber-950 mt-0.5 block">
+                            🪑 {kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType !== 'delivery').length} Tables
+                          </span>
+                        </div>
+
+                        <div className="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl">
+                          <span className="text-[9.5px] font-black text-emerald-900 uppercase tracking-wider block">Home Delivery</span>
+                          <span className="text-xl font-black text-emerald-950 mt-0.5 block">
+                            🛵 {kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType === 'delivery').length} Orders
+                          </span>
+                        </div>
+
+                        <div className="bg-blue-50/80 border border-blue-200 p-3 rounded-2xl">
+                          <span className="text-[9.5px] font-black text-blue-900 uppercase tracking-wider block">Cooking / In Kitchen</span>
+                          <span className="text-xl font-black text-blue-950 mt-0.5 block">
+                            👨‍🍳 {kitchenOrdersList.filter(o => o.status === 'cooking').length} Orders
+                          </span>
+                        </div>
+
+                        <div className="bg-purple-50/80 border border-purple-200 p-3 rounded-2xl">
+                          <span className="text-[9.5px] font-black text-purple-800 uppercase tracking-wider block">Today&apos;s Food Revenue</span>
+                          <span className="text-xl font-black text-purple-950 mt-0.5 block">
+                            ₹{kitchenOrdersList.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0).toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </div>
+
                     </div>
 
-                    {/* 4 Summary Metric Counters */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
-                      <div className="bg-amber-50/80 border border-amber-200 p-3 rounded-2xl">
-                        <span className="text-[9.5px] font-black text-amber-900 uppercase tracking-wider block">Active Dine-In</span>
-                        <span className="text-xl font-black text-amber-950 mt-0.5 block">
-                          🪑 {kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType !== 'delivery').length} Tables
-                        </span>
-                      </div>
-
-                      <div className="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl">
-                        <span className="text-[9.5px] font-black text-emerald-900 uppercase tracking-wider block">Home Delivery</span>
-                        <span className="text-xl font-black text-emerald-950 mt-0.5 block">
-                          🛵 {kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType === 'delivery').length} Orders
-                        </span>
-                      </div>
-
-                      <div className="bg-blue-50/80 border border-blue-200 p-3 rounded-2xl">
-                        <span className="text-[9.5px] font-black text-blue-900 uppercase tracking-wider block">Cooking / In Kitchen</span>
-                        <span className="text-xl font-black text-blue-950 mt-0.5 block">
-                          👨‍🍳 {kitchenOrdersList.filter(o => o.status === 'cooking').length} Orders
-                        </span>
-                      </div>
-
-                      <div className="bg-purple-50/80 border border-purple-200 p-3 rounded-2xl">
-                        <span className="text-[9.5px] font-black text-purple-800 uppercase tracking-wider block">Today&apos;s Food Revenue</span>
-                        <span className="text-xl font-black text-purple-950 mt-0.5 block">
-                          ₹{kitchenOrdersList.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Filter Switcher Tabs */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                    {[
-                      { id: 'all', label: 'All Active Orders', count: kitchenOrdersList.filter(o => o.status !== 'completed').length },
-                      { id: 'dinein', label: '🪑 Dine-In', count: kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType !== 'delivery').length },
-                      { id: 'delivery', label: '🛵 Home Delivery', count: kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType === 'delivery').length },
-                      { id: 'new', label: '🟡 New / Unattended', count: kitchenOrdersList.filter(o => o.status === 'new').length },
-                      { id: 'cooking', label: '👨‍🍳 Cooking in Kitchen', count: kitchenOrdersList.filter(o => o.status === 'cooking').length },
-                      { id: 'ready', label: '🟢 Ready to Dispatch', count: kitchenOrdersList.filter(o => o.status === 'ready').length },
-                      { id: 'history', label: '🧾 Recent Completed Orders', count: kitchenOrdersList.filter(o => o.status === 'completed').length },
-                    ].map((tab) => {
-                      const isSelected = kitchenOrdersFilter === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          onClick={() => setKitchenOrdersFilter(tab.id as any)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${isSelected
+                    {/* Filter Switcher Tabs */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+                      {[
+                        { id: 'all', label: 'All Active Orders', count: kitchenOrdersList.filter(o => o.status !== 'completed').length },
+                        { id: 'dinein', label: '🪑 Dine-In', count: kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType !== 'delivery').length },
+                        { id: 'delivery', label: '🛵 Home Delivery', count: kitchenOrdersList.filter(o => o.status !== 'completed' && o.orderType === 'delivery').length },
+                        { id: 'new', label: '🟡 New / Unattended', count: kitchenOrdersList.filter(o => o.status === 'new').length },
+                        { id: 'cooking', label: '👨‍🍳 Cooking in Kitchen', count: kitchenOrdersList.filter(o => o.status === 'cooking').length },
+                        { id: 'ready', label: '🟢 Ready to Dispatch', count: kitchenOrdersList.filter(o => o.status === 'ready').length },
+                        { id: 'history', label: '🧾 Recent Completed Orders', count: kitchenOrdersList.filter(o => o.status === 'completed').length },
+                      ].map((tab) => {
+                        const isSelected = kitchenOrdersFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            onClick={() => setKitchenOrdersFilter(tab.id as any)}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap border shrink-0 ${isSelected
                               ? 'bg-slate-900 text-white border-slate-900 shadow-xs scale-102'
                               : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                            }`}
-                        >
-                          <span>{tab.label}</span>
-                          <span className={`ml-1.5 text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                            {tab.count}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                              }`}
+                          >
+                            <span>{tab.label}</span>
+                            <span className={`ml-1.5 text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                              {tab.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                  {/* ── KITCHEN DISPLAY ORDER CARDS (ACTIVE ORDERS) ── */}
-                  {kitchenOrdersFilter !== 'history' && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {kitchenOrdersList
-                        .filter(order => {
-                          if (order.status === 'completed') return false;
-                          if (kitchenOrdersFilter === 'dinein') return order.orderType !== 'delivery';
-                          if (kitchenOrdersFilter === 'delivery') return order.orderType === 'delivery';
-                          if (kitchenOrdersFilter === 'new') return order.status === 'new';
-                          if (kitchenOrdersFilter === 'cooking') return order.status === 'cooking';
-                          if (kitchenOrdersFilter === 'ready') return order.status === 'ready';
-                          return true;
-                        })
-                        .map((order) => {
-                          const isNew = order.status === 'new';
-                          const isCooking = order.status === 'cooking';
-                          const isReady = order.status === 'ready';
-                          const isDelivery = order.orderType === 'delivery';
+                    {/* ── KITCHEN DISPLAY ORDER CARDS (ACTIVE ORDERS) ── */}
+                    {kitchenOrdersFilter !== 'history' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {kitchenOrdersList
+                          .filter(order => {
+                            if (order.status === 'completed') return false;
+                            if (kitchenOrdersFilter === 'dinein') return order.orderType !== 'delivery';
+                            if (kitchenOrdersFilter === 'delivery') return order.orderType === 'delivery';
+                            if (kitchenOrdersFilter === 'new') return order.status === 'new';
+                            if (kitchenOrdersFilter === 'cooking') return order.status === 'cooking';
+                            if (kitchenOrdersFilter === 'ready') return order.status === 'ready';
+                            return true;
+                          })
+                          .map((order) => {
+                            const isNew = order.status === 'new';
+                            const isCooking = order.status === 'cooking';
+                            const isReady = order.status === 'ready';
+                            const isDelivery = order.orderType === 'delivery';
 
-                          return (
-                            <div
-                              key={order.id}
-                              className={`bg-white rounded-3xl border-2 overflow-hidden shadow-md flex flex-col justify-between transition-all ${isNew
+                            return (
+                              <div
+                                key={order.id}
+                                className={`bg-white rounded-3xl border-2 overflow-hidden shadow-md flex flex-col justify-between transition-all ${isNew
                                   ? 'border-amber-400 ring-2 ring-amber-400/20'
                                   : isCooking
                                     ? 'border-blue-400'
                                     : 'border-emerald-500'
-                                }`}
-                            >
-                              <div>
-                                {/* Card Header with Table # / Delivery & Status Badge */}
-                                <div className={`p-3.5 flex items-center justify-between text-white ${isDelivery
+                                  }`}
+                              >
+                                <div>
+                                  {/* Card Header with Table # / Delivery & Status Badge */}
+                                  <div className={`p-3.5 flex items-center justify-between text-white ${isDelivery
                                     ? 'bg-gradient-to-r from-emerald-700 to-teal-800'
                                     : isNew
                                       ? 'bg-gradient-to-r from-amber-600 to-yellow-600'
                                       : isCooking
                                         ? 'bg-gradient-to-r from-blue-700 to-indigo-700'
                                         : 'bg-gradient-to-r from-emerald-600 to-teal-700'
-                                  }`}>
-                                  <div className="flex items-center gap-2">
-                                    <span className={`font-black text-xs px-2.5 py-1 rounded-xl shadow-xs ${isDelivery ? 'bg-amber-300 text-slate-950' : 'bg-white text-slate-950'
-                                      }`}>
-                                      {isDelivery ? '🛵 HOME DELIVERY' : `🪑 TABLE #${order.tableNumber || '1'}`}
-                                    </span>
-                                    <span className="text-[11px] font-bold opacity-90 truncate max-w-[120px]">
-                                      {order.customerName || 'Customer'}
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-[10px] font-black bg-black/30 backdrop-blur-md px-2 py-0.5 rounded-lg text-white">
-                                      {order.time}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Delivery Address & Contact Row */}
-                                {isDelivery && order.deliveryAddress && (
-                                  <div className="bg-emerald-50 border-b border-emerald-200 px-3.5 py-2 space-y-1 text-xs">
-                                    <div className="flex items-start gap-1.5 text-emerald-950">
-                                      <span className="shrink-0 mt-0.5">📍</span>
-                                      <span className="font-bold leading-tight">{order.deliveryAddress}</span>
+                                    }`}>
+                                    <div className="flex items-center gap-2">
+                                      <span className={`font-black text-xs px-2.5 py-1 rounded-xl shadow-xs ${isDelivery ? 'bg-amber-300 text-slate-950' : 'bg-white text-slate-950'
+                                        }`}>
+                                        {isDelivery ? '🛵 HOME DELIVERY' : `🪑 TABLE #${order.tableNumber || '1'}`}
+                                      </span>
+                                      <span className="text-[11px] font-bold opacity-90 truncate max-w-[120px]">
+                                        {order.customerName || 'Customer'}
+                                      </span>
                                     </div>
-                                    {order.customerPhone && (
-                                      <div className="flex items-center justify-between pt-1">
-                                        <span className="font-mono text-[11px] text-emerald-800 font-bold">
-                                          📞 +91 {order.customerPhone}
-                                        </span>
-                                        <div className="flex items-center gap-1">
-                                          <a
-                                            href={`tel:${order.customerPhone}`}
-                                            className="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md hover:bg-emerald-800"
-                                          >
-                                            Call
-                                          </a>
-                                          <a
-                                            href={`https://wa.me/91${order.customerPhone}?text=${encodeURIComponent(`Hi ${order.customerName}, your food order from ${business?.name || 'Restaurant'} is being prepared!`)}`}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="bg-[#25D366] text-white text-[10px] font-bold px-2 py-0.5 rounded-md hover:bg-[#20bd5a]"
-                                          >
-                                            WhatsApp
-                                          </a>
-                                        </div>
+
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[10px] font-black bg-black/30 backdrop-blur-md px-2 py-0.5 rounded-lg text-white">
+                                        {order.time}
+                                      </span>
+                                    </div>
+                                  </div>
+
+                                  {/* Delivery Address & Contact Row */}
+                                  {isDelivery && order.deliveryAddress && (
+                                    <div className="bg-emerald-50 border-b border-emerald-200 px-3.5 py-2 space-y-1 text-xs">
+                                      <div className="flex items-start gap-1.5 text-emerald-950">
+                                        <span className="shrink-0 mt-0.5">📍</span>
+                                        <span className="font-bold leading-tight">{order.deliveryAddress}</span>
                                       </div>
-                                    )}
-                                  </div>
-                                )}
+                                      {order.customerPhone && (
+                                        <div className="flex items-center justify-between pt-1">
+                                          <span className="font-mono text-[11px] text-emerald-800 font-bold">
+                                            📞 +91 {order.customerPhone}
+                                          </span>
+                                          <div className="flex items-center gap-1">
+                                            <a
+                                              href={`tel:${order.customerPhone}`}
+                                              className="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md hover:bg-emerald-800"
+                                            >
+                                              Call
+                                            </a>
+                                            <a
+                                              href={`https://wa.me/91${order.customerPhone}?text=${encodeURIComponent(`Hi ${order.customerName}, your food order from ${business?.name || 'Restaurant'} is being prepared!`)}`}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              className="bg-[#25D366] text-white text-[10px] font-bold px-2 py-0.5 rounded-md hover:bg-[#20bd5a]"
+                                            >
+                                              WhatsApp
+                                            </a>
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
 
-                                {/* Special Chef Note / Instructions */}
-                                {order.notes && (
-                                  <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-amber-950">
-                                    <span>📝</span>
-                                    <span className="truncate">Note: {order.notes}</span>
-                                  </div>
-                                )}
+                                  {/* Special Chef Note / Instructions */}
+                                  {order.notes && (
+                                    <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-1.5 flex items-center gap-1.5 text-[11px] font-extrabold text-amber-950">
+                                      <span>📝</span>
+                                      <span className="truncate">Note: {order.notes}</span>
+                                    </div>
+                                  )}
 
-                                {/* Dish Checklist for Cook / Kitchen */}
-                                <div className="p-3.5 space-y-2">
-                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
-                                    Items to Prepare ({order.items.length})
-                                  </span>
+                                  {/* Dish Checklist for Cook / Kitchen */}
+                                  <div className="p-3.5 space-y-2">
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">
+                                      Items to Prepare ({order.items.length})
+                                    </span>
 
-                                  <div className="space-y-1.5">
-                                    {order.items.map((it: any, idx: number) => (
-                                      <div
-                                        key={idx}
-                                        onClick={() => handleToggleDishDone(order.id, idx)}
-                                        className={`p-2 rounded-xl border flex items-center justify-between gap-2 text-xs transition-all cursor-pointer ${it.done
+                                    <div className="space-y-1.5">
+                                      {order.items.map((it: any, idx: number) => (
+                                        <div
+                                          key={idx}
+                                          onClick={() => handleToggleDishDone(order.id, idx)}
+                                          className={`p-2 rounded-xl border flex items-center justify-between gap-2 text-xs transition-all cursor-pointer ${it.done
                                             ? 'bg-slate-100/80 border-slate-200 text-slate-400 line-through opacity-70'
                                             : 'bg-slate-50 border-slate-200/90 text-slate-900 font-bold hover:bg-slate-100'
-                                          }`}
-                                      >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                          <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0 font-black ${it.done ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-400 bg-white'
-                                            }`}>
-                                            {it.done && '✓'}
+                                            }`}
+                                        >
+                                          <div className="flex items-center gap-2 min-w-0">
+                                            <span className={`w-3.5 h-3.5 rounded border flex items-center justify-center text-[9px] shrink-0 font-black ${it.done ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-400 bg-white'
+                                              }`}>
+                                              {it.done && '✓'}
+                                            </span>
+                                            <span className="truncate">{it.name}</span>
+                                          </div>
+                                          <span className="font-black text-slate-950 shrink-0 bg-white px-2 py-0.5 rounded-lg border border-slate-200 text-[11px]">
+                                            x {it.count}
                                           </span>
-                                          <span className="truncate">{it.name}</span>
                                         </div>
-                                        <span className="font-black text-slate-950 shrink-0 bg-white px-2 py-0.5 rounded-lg border border-slate-200 text-[11px]">
-                                          x {it.count}
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
+                                      ))}
+                                    </div>
 
-                                  {/* Total Bill Preview */}
-                                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                                    <span className="text-slate-500 font-bold">Total Bill:</span>
-                                    <span className="font-black text-slate-950 text-sm">₹{order.totalAmount}</span>
+                                    {/* Total Bill Preview */}
+                                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                                      <span className="text-slate-500 font-bold">Total Bill:</span>
+                                      <span className="font-black text-slate-950 text-sm">₹{order.totalAmount}</span>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
 
-                              {/* Order Action Transition Controls */}
-                              <div className="p-3 bg-slate-50 border-t border-slate-100 space-y-1.5">
-                                {isNew && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleUpdateOrderStatus(order.id, 'cooking')}
-                                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
-                                  >
-                                    <span>👨‍🍳 Start Cooking (Send to Chef)</span>
-                                  </button>
-                                )}
+                                {/* Order Action Transition Controls */}
+                                <div className="p-3 bg-slate-50 border-t border-slate-100 space-y-1.5">
+                                  {isNew && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateOrderStatus(order.id, 'cooking')}
+                                      className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+                                    >
+                                      <span>👨‍🍳 Start Cooking (Send to Chef)</span>
+                                    </button>
+                                  )}
 
-                                {isCooking && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleUpdateOrderStatus(order.id, 'ready')}
-                                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
-                                  >
-                                    <span>🍽️ Food Ready / Serve Table</span>
-                                  </button>
-                                )}
+                                  {isCooking && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateOrderStatus(order.id, 'ready')}
+                                      className="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+                                    >
+                                      <span>🍽️ Food Ready / Serve Table</span>
+                                    </button>
+                                  )}
 
-                                {isReady && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleUpdateOrderStatus(order.id, 'completed')}
-                                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
-                                  >
-                                    <Receipt className="w-3.5 h-3.5" />
-                                    <span>🧾 Bill Paid &amp; Clear Table</span>
-                                  </button>
-                                )}
+                                  {isReady && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleUpdateOrderStatus(order.id, 'completed')}
+                                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+                                    >
+                                      <Receipt className="w-3.5 h-3.5" />
+                                      <span>🧾 Bill Paid &amp; Clear Table</span>
+                                    </button>
+                                  )}
 
-                                <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const printContent = `
+                                  <div className="grid grid-cols-2 gap-1.5 pt-0.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const printContent = `
                                           <html>
                                           <head><title>KOT Ticket - Table ${order.tableNumber}</title>
                                           <style>
@@ -5667,85 +5683,85 @@ return (
                                           </body>
                                           </html>
                                         `;
-                                      const win = window.open('', '', 'width=400,height=600');
-                                      if (win) {
-                                        win.document.write(printContent);
-                                        win.document.close();
-                                        win.print();
-                                      }
-                                    }}
-                                    className="bg-white hover:bg-slate-100 text-slate-700 font-black text-[10.5px] py-1.5 rounded-lg border border-slate-200 flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                                  >
-                                    <Printer className="w-3 h-3 text-slate-500" />
-                                    <span>Print KOT</span>
-                                  </button>
+                                        const win = window.open('', '', 'width=400,height=600');
+                                        if (win) {
+                                          win.document.write(printContent);
+                                          win.document.close();
+                                          win.print();
+                                        }
+                                      }}
+                                      className="bg-white hover:bg-slate-100 text-slate-700 font-black text-[10.5px] py-1.5 rounded-lg border border-slate-200 flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                                    >
+                                      <Printer className="w-3 h-3 text-slate-500" />
+                                      <span>Print KOT</span>
+                                    </button>
 
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const phone = order.customerPhone || business?.whatsapp || '9307294733';
+                                        const text = `Hi ${order.customerName || 'Diner'},\nYour order at Table #${order.tableNumber} (${business?.name}) is currently *${order.status === 'new' ? 'received' : order.status === 'cooking' ? 'being prepared in the kitchen' : 'ready and served'}*.\n\nTotal Bill: ₹${order.totalAmount}\nThank you!`;
+                                        window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, '_blank');
+                                      }}
+                                      className="bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-black text-[10.5px] py-1.5 rounded-lg border border-[#25D366]/30 flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                                    >
+                                      <MessageSquare className="w-3 h-3 text-[#25D366]" />
+                                      <span>WhatsApp</span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                              </div>
+                            );
+                          })}
+                      </div>
+                    )}
+
+                    {/* ── RECENT COMPLETED ORDERS & TABLE BILL HISTORY ── */}
+                    {kitchenOrdersFilter === 'history' && (
+                      <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                          <div>
+                            <h3 className="font-black text-sm text-slate-900">Recent Completed Table Bills</h3>
+                            <p className="text-[11px] text-slate-500 font-medium">History of today's settled dine-in QR orders</p>
+                          </div>
+                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-3 py-1 rounded-xl">
+                            {kitchenOrdersList.filter(o => o.status === 'completed').length} Settled Tables
+                          </span>
+                        </div>
+
+                        <div className="divide-y divide-slate-100">
+                          {kitchenOrdersList.filter(o => o.status === 'completed').length === 0 ? (
+                            <div className="py-8 text-center space-y-1">
+                              <span className="text-2xl block">🍽️</span>
+                              <p className="text-xs font-black text-slate-700">No completed orders yet today.</p>
+                              <p className="text-[11px] text-slate-400">When you clear tables, their settled bills will archive here.</p>
+                            </div>
+                          ) : (
+                            kitchenOrdersList.filter(o => o.status === 'completed').map((order) => (
+                              <div key={order.id} className="py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <span className="bg-slate-900 text-white font-black text-[10px] px-2 py-0.5 rounded-md">
+                                      🪑 TABLE #{order.tableNumber}
+                                    </span>
+                                    <strong className="text-slate-900 font-black">{order.customerName || 'Diner'}</strong>
+                                    <span className="text-[10px] text-slate-400 font-bold">• {order.time}</span>
+                                    <span className="bg-emerald-100 text-emerald-800 text-[9.5px] font-black px-2 py-0.2 rounded-full">
+                                      ✓ Paid &amp; Settled
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-600 font-medium">
+                                    {order.items.map((it: any) => `${it.name} (x${it.count})`).join(', ')}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center gap-3 shrink-0">
+                                  <span className="font-black text-sm text-slate-950">₹{order.totalAmount}</span>
                                   <button
                                     type="button"
                                     onClick={() => {
-                                      const phone = order.customerPhone || business?.whatsapp || '9307294733';
-                                      const text = `Hi ${order.customerName || 'Diner'},\nYour order at Table #${order.tableNumber} (${business?.name}) is currently *${order.status === 'new' ? 'received' : order.status === 'cooking' ? 'being prepared in the kitchen' : 'ready and served'}*.\n\nTotal Bill: ₹${order.totalAmount}\nThank you!`;
-                                      window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`, '_blank');
-                                    }}
-                                    className="bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#128C7E] font-black text-[10.5px] py-1.5 rounded-lg border border-[#25D366]/30 flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                                  >
-                                    <MessageSquare className="w-3 h-3 text-[#25D366]" />
-                                    <span>WhatsApp</span>
-                                  </button>
-                                </div>
-                              </div>
-
-                            </div>
-                          );
-                        })}
-                    </div>
-                  )}
-
-                  {/* ── RECENT COMPLETED ORDERS & TABLE BILL HISTORY ── */}
-                  {kitchenOrdersFilter === 'history' && (
-                    <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                        <div>
-                          <h3 className="font-black text-sm text-slate-900">Recent Completed Table Bills</h3>
-                          <p className="text-[11px] text-slate-500 font-medium">History of today's settled dine-in QR orders</p>
-                        </div>
-                        <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-black px-3 py-1 rounded-xl">
-                          {kitchenOrdersList.filter(o => o.status === 'completed').length} Settled Tables
-                        </span>
-                      </div>
-
-                      <div className="divide-y divide-slate-100">
-                        {kitchenOrdersList.filter(o => o.status === 'completed').length === 0 ? (
-                          <div className="py-8 text-center space-y-1">
-                            <span className="text-2xl block">🍽️</span>
-                            <p className="text-xs font-black text-slate-700">No completed orders yet today.</p>
-                            <p className="text-[11px] text-slate-400">When you clear tables, their settled bills will archive here.</p>
-                          </div>
-                        ) : (
-                          kitchenOrdersList.filter(o => o.status === 'completed').map((order) => (
-                            <div key={order.id} className="py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="bg-slate-900 text-white font-black text-[10px] px-2 py-0.5 rounded-md">
-                                    🪑 TABLE #{order.tableNumber}
-                                  </span>
-                                  <strong className="text-slate-900 font-black">{order.customerName || 'Diner'}</strong>
-                                  <span className="text-[10px] text-slate-400 font-bold">• {order.time}</span>
-                                  <span className="bg-emerald-100 text-emerald-800 text-[9.5px] font-black px-2 py-0.2 rounded-full">
-                                    ✓ Paid &amp; Settled
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-slate-600 font-medium">
-                                  {order.items.map((it: any) => `${it.name} (x${it.count})`).join(', ')}
-                                </p>
-                              </div>
-
-                              <div className="flex items-center gap-3 shrink-0">
-                                <span className="font-black text-sm text-slate-950">₹{order.totalAmount}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const printContent = `
+                                      const printContent = `
                                         <html>
                                         <head><title>Receipt - Table ${order.tableNumber}</title>
                                         <style>
@@ -5772,17 +5788,2846 @@ return (
                                         </body>
                                         </html>
                                       `;
-                                    const win = window.open('', '', 'width=400,height=600');
-                                    if (win) {
-                                      win.document.write(printContent);
-                                      win.document.close();
-                                      win.print();
+                                      const win = window.open('', '', 'width=400,height=600');
+                                      if (win) {
+                                        win.document.write(printContent);
+                                        win.document.close();
+                                        win.print();
+                                      }
+                                    }}
+                                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10.5px] px-2.5 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1 cursor-pointer"
+                                  >
+                                    <Printer className="w-3 h-3" />
+                                    <span>Print Receipt</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* ── MODAL: MANUAL TABLE ORDER ENTRY ── */}
+                    {isManualOrderModalOpen && (
+                      <div className="fixed inset-0 z-[700] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 text-left">
+                        <div className="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
+                          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xl">🛎️</span>
+                              <div>
+                                <h3 className="text-sm font-black text-slate-900">Create Table Order</h3>
+                                <p className="text-[10px] text-slate-500 font-bold">Punch in walk-in or counter order to kitchen</p>
+                              </div>
+                            </div>
+                            <button onClick={() => setIsManualOrderModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-700">
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <form onSubmit={handleCreateManualOrder} className="space-y-3">
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Table Number *</label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={newManualOrderTable}
+                                  onChange={e => setNewManualOrderTable(e.target.value)}
+                                  placeholder="e.g. 1, 2, Cabin 3"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 outline-none focus:border-orange-500"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Diner Name</label>
+                                <input
+                                  type="text"
+                                  value={newManualOrderDiner}
+                                  onChange={e => setNewManualOrderDiner(e.target.value)}
+                                  placeholder="e.g. Rohan"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Ordered Dishes * (Comma separated)</label>
+                              <textarea
+                                required
+                                rows={2}
+                                value={newManualOrderItems}
+                                onChange={e => setNewManualOrderItems(e.target.value)}
+                                placeholder="e.g. Masala Dosa - 110, Filter Coffee - 40"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Total Bill (₹)</label>
+                                <input
+                                  type="number"
+                                  value={newManualOrderAmount}
+                                  onChange={e => setNewManualOrderAmount(e.target.value)}
+                                  placeholder="Auto or enter"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Chef Note</label>
+                                <input
+                                  type="text"
+                                  value={newManualOrderNotes}
+                                  onChange={e => setNewManualOrderNotes(e.target.value)}
+                                  placeholder="e.g. Less spicy"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+                              <button
+                                type="button"
+                                onClick={() => setIsManualOrderModalOpen(false)}
+                                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="submit"
+                                className="px-5 py-2 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-black shadow-md cursor-pointer transition-all active:scale-95"
+                              >
+                                Send Order to Kitchen 🚀
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    )}
+
+                  </div>
+                )}
+
+                {/* ── SUBTAB CONTENT: 🏨 HOTEL ROOM & DESK BOOKING MANAGEMENT ── */}
+                {activeSubTab === 'hotel_bookings' && (() => {
+                  const bizCatLower = (business?.category || '').toLowerCase();
+                  const bizNameLower = (business?.name || '').toLowerCase();
+                  const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
+                  return !isHospital && (
+                    bizCatLower === 'hotel' ||
+                    bizCatLower === 'hotels' ||
+                    bizCatLower === 'resort' ||
+                    bizCatLower === 'resorts' ||
+                    bizCatLower.includes('hotel') ||
+                    bizCatLower.includes('resort') ||
+                    bizCatLower.includes('guest house') ||
+                    bizCatLower.includes('lodge') ||
+                    bizCatLower.includes('villa') ||
+                    bizCatLower.includes('homestay') ||
+                    bizNameLower.includes('hotel') ||
+                    bizNameLower.includes('resort')
+                  );
+                })() && (
+                    <div className="space-y-3 text-left animate-fade-in">
+
+                      {/* ── DEDICATED HOTEL FRONT DESK HEADER (CLEAN & COMPACT) ── */}
+                      <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs text-left mb-2.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">
+                              🏨
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h1 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
+                                  {business?.name || 'Hotel Front Desk'}
+                                </h1>
+                                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-1.5 py-0.2 rounded shrink-0">
+                                  ✓ Verified
+                                </span>
+                                <span className="text-xs text-slate-400 hidden sm:inline">•</span>
+                                <span className="text-xs text-slate-500 font-medium truncate hidden sm:inline">
+                                  📍 {business?.address?.split(',')[0] || business?.location || 'Boisar West'}
+                                </span>
+                                <span className="text-xs text-slate-400 hidden sm:inline">•</span>
+                                <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+                                  📞 {business?.phone || 'Reception'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Right: Switcher (if Admin) or Live Badge & View Live Page Button */}
+                          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                            {/* 👁️ View Live Public Hotel Page */}
+                            <Link
+                              href={`/hotels/${(() => {
+                                const allH = getAllHotels();
+                                const activeHotelIndex = selectedId >= 99000 ? (selectedId - 99000) : 0;
+                                const currentH = allH[activeHotelIndex] || allH[0] || {};
+                                return (currentH as any)?.slug || (currentH as any)?.id || hotelProfileName.toLowerCase().replace(/\s+/g, '-');
+                              })()}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+                              title="Open live public hotel page in new tab"
+                            >
+                              <span>👁️ View Live Hotel</span>
+                              <span className="text-[11px]">↗</span>
+                            </Link>
+
+                            {isAdminAuth && (
+                              <div className="flex items-center gap-2">
+                                <select
+                                  value={selectedId}
+                                  onChange={(e) => setSelectedId(parseInt(e.target.value))}
+                                  className="bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold px-2 py-1 rounded-lg outline-none cursor-pointer"
+                                >
+                                  {getAllHotels().map((h, idx) => (
+                                    <option key={h.id} value={99000 + idx}>
+                                      🏨 {h.name}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDashboardMode('shop');
+                                    if (activeSubTab === 'hotel_bookings') setActiveSubTab('analytics');
+                                    const firstBiz = businessesList.find(b => b.id < 99000);
+                                    if (firstBiz) setSelectedId(firstBiz.id);
+                                  }}
+                                  className="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer"
+                                  title="Switch to Businesses & Shops Dashboard"
+                                >
+                                  <span>🛍️ Businesses</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDashboardMode('property');
+                                    setActiveSubTab('property_leads');
+                                  }}
+                                  className="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer"
+                                  title="Switch to Properties Dashboard"
+                                >
+                                  <span>🏢 Properties</span>
+                                </button>
+                                <Link
+                                  href="/adminmb"
+                                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0"
+                                >
+                                  <span>← Admin</span>
+                                </Link>
+                              </div>
+                            )}
+                            {!isAdminAuth && (
+                              <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold">
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                <span>Live on Portal</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* PMS Tabs */}
+                        <div className="flex items-center gap-1.5 pt-2 overflow-x-auto no-scrollbar">
+                          <button
+                            type="button"
+                            onClick={() => setHotelDeskView('profile')}
+                            className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'profile'
+                              ? 'bg-slate-900 text-white font-bold shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
+                              }`}
+                          >
+                            <span>🏨 Hotel Info &amp; Photos</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setHotelDeskView('tariffs')}
+                            className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'tariffs'
+                              ? 'bg-slate-900 text-white font-bold shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
+                              }`}
+                          >
+                            <span>🛏️ Rooms, Rates &amp; Breakfast</span>
+                            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${hotelDeskView === 'tariffs' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                              {hotelRoomsList.length}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setHotelDeskView('register')}
+                            className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'register'
+                              ? 'bg-slate-900 text-white font-bold shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
+                              }`}
+                          >
+                            <span>📋 Guest Bookings</span>
+                            <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${hotelDeskView === 'register' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                              {specificHotelBookings.length}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setHotelDeskView('payouts')}
+                            className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'payouts'
+                              ? 'bg-slate-900 text-white font-bold shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
+                              }`}
+                          >
+                            <span>💰 Payouts</span>
+                            <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1 rounded">
+                              90%
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* ══════════════════════════════════════════════════════
+                        VIEW 1: MAJH BOISAR ONLINE PORTAL BOOKINGS & RECEPTION
+                       ══════════════════════════════════════════════════════ */}
+                      {hotelDeskView === 'register' && (
+                        <div className="space-y-2.5">
+
+                          {/* 4 Clean Minimal Stats */}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left">
+                            <div className="bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-xl flex items-center justify-between">
+                              <div>
+                                <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wide block">Aaj Ki Kamai</span>
+                                <span className="text-base sm:text-lg font-extrabold text-emerald-950">₹{hotelDeskMetrics.todayCollection.toLocaleString('en-IN')}</span>
+                              </div>
+                              <span className="text-lg">💰</span>
+                            </div>
+
+                            <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between">
+                              <div>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Total Bookings</span>
+                                <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.totalBookingsCount}</span>
+                              </div>
+                              <span className="text-lg">🌐</span>
+                            </div>
+
+                            <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between shadow-2xs">
+                              <div>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Active In Hotel</span>
+                                <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.checkedInCount} Guests</span>
+                              </div>
+                              <span className="text-lg">🛏️</span>
+                            </div>
+
+                            <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between shadow-2xs">
+                              <div>
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Pending Arrival</span>
+                                <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.confirmedCount} Pending</span>
+                              </div>
+                              <span className="text-lg">⏳</span>
+                            </div>
+                          </div>
+
+                          {/* Clean Short Availability Strip */}
+                          <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                              <span className="font-bold text-slate-700 flex items-center gap-1 text-[11px] uppercase tracking-wide">
+                                <span>⚡</span> Availability:
+                              </span>
+
+                              {/* AC */}
+                              <button
+                                type="button"
+                                onClick={() => handleToggleRoomAvailability('ac')}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hotelAvailability.ac
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
+                                  }`}
+                                title="Click to toggle AC Room status"
+                              >
+                                <span>❄️ AC</span>
+                                <span className={`w-2 h-2 rounded-full ${hotelAvailability.ac ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                <span className="text-[11px]">{hotelAvailability.ac ? 'Open' : 'Sold Out'}</span>
+                              </button>
+
+                              {/* Non-AC */}
+                              <button
+                                type="button"
+                                onClick={() => handleToggleRoomAvailability('non_ac')}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hotelAvailability.non_ac
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
+                                  }`}
+                                title="Click to toggle Non-AC Room status"
+                              >
+                                <span>🌀 Non-AC</span>
+                                <span className={`w-2 h-2 rounded-full ${hotelAvailability.non_ac ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                                <span className="text-[11px]">{hotelAvailability.non_ac ? 'Open' : 'Sold Out'}</span>
+                              </button>
+
+                              {/* Hourly Stays */}
+                              <button
+                                type="button"
+                                onClick={handleToggleHourlyBookings}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hourlyBookingsEnabled
+                                  ? 'bg-slate-900 text-white shadow-2xs'
+                                  : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
+                                  }`}
+                                title="Click to toggle Hourly Stays (3h/6h/12h)"
+                              >
+                                <span>⏱️ Hourly</span>
+                                <span className={`w-2 h-2 rounded-full ${hourlyBookingsEnabled ? 'bg-emerald-400' : 'bg-slate-400'}`} />
+                                <span className="text-[11px]">{hourlyBookingsEnabled ? 'Active' : 'Off'}</span>
+                              </button>
+
+                              {/* Pay at Hotel Toggle */}
+                              <button
+                                type="button"
+                                onClick={handleTogglePayAtHotel}
+                                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${payAtHotelEnabled
+                                  ? 'bg-emerald-800 text-white shadow-2xs hover:bg-emerald-900'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
+                                  }`}
+                                title="Click to toggle Pay at Hotel (Cash / UPI at Reception)"
+                              >
+                                <span>🏨 Pay at Hotel</span>
+                                <span className={`w-2 h-2 rounded-full ${payAtHotelEnabled ? 'bg-emerald-300' : 'bg-rose-500'}`} />
+                                <span className="text-[11px]">{payAtHotelEnabled ? 'Allowed' : 'Online Only'}</span>
+                              </button>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setHotelDeskView('tariffs')}
+                              className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              <span>Edit Rates →</span>
+                            </button>
+                          </div>
+
+                          {/* ══════════════════════════════════════════════════════
+                            HOTEL BOOKINGS REGISTER (CLEAN & SIMPLE)
+                           ══════════════════════════════════════════════════════ */}
+                          <div className="bg-white border border-slate-200 p-3 sm:p-3.5 rounded-2xl space-y-2.5 shadow-2xs text-left">
+                            <div className="flex flex-wrap items-center justify-between gap-2.5">
+                              {/* Filter Pills */}
+                              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                                {[
+                                  { id: 'All', label: 'All', count: specificHotelBookings.filter(Boolean).length },
+                                  { id: 'Confirmed', label: 'Confirmed', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Confirmed')).length },
+                                  { id: 'Checked-In', label: 'Checked-In', count: specificHotelBookings.filter(b => b && ((b?.status || '').includes('Checked-In') || (b?.status || '').includes('Assigned') || (b?.status || '').includes('Active'))).length },
+                                  { id: 'Completed', label: 'Completed', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Completed')).length },
+                                  { id: 'Cancelled', label: 'Cancelled', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Cancelled')).length }
+                                ].map(filter => (
+                                  <button
+                                    key={filter.id}
+                                    type="button"
+                                    onClick={() => setHotelBookingFilter(filter.id as any)}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1.5 ${hotelBookingFilter === filter.id
+                                      ? 'bg-slate-900 text-white shadow-xs'
+                                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                                      }`}
+                                  >
+                                    <span>{filter.label}</span>
+                                    <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${hotelBookingFilter === filter.id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
+                                      {filter.count}
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+
+                              {/* Search guest / phone / pass */}
+                              <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                                <div className="relative flex-1 sm:w-56">
+                                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                                  <input
+                                    type="text"
+                                    value={hotelSearchQuery}
+                                    onChange={e => setHotelSearchQuery(e.target.value)}
+                                    placeholder="Search guest or phone..."
+                                    className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-slate-800 transition-all"
+                                  />
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const csvRows = [
+                                      ['Ref', 'Guest Name', 'Phone', 'Stay Type', 'Time Slot', 'Room', 'Tariff', 'Status'],
+                                      ...specificHotelBookings.map(b => [
+                                        b.id || '',
+                                        b.guestName || '',
+                                        b.guestPhone || '',
+                                        b.stayType || '',
+                                        b.timeSlot || '',
+                                        b.roomType || '',
+                                        b.totalAmount || '',
+                                        b.status || ''
+                                      ])
+                                    ];
+                                    const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(',')).join('\n');
+                                    const encodedUri = encodeURI(csvContent);
+                                    const link = document.createElement('a');
+                                    link.setAttribute('href', encodedUri);
+                                    link.setAttribute('download', `hotel_bookings_${new Date().toISOString().split('T')[0]}.csv`);
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                                  title="Export Bookings to CSV"
+                                >
+                                  <span>📥</span>
+                                  <span className="hidden sm:inline">Export</span>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => window.print()}
+                                  className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                                  title="Print Register"
+                                >
+                                  <span>🖨️</span>
+                                  <span className="hidden sm:inline">Print</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Booking Passes Grid */}
+                          {(() => {
+                            const baseList = isAdminAuth ? hotelBookingsList : specificHotelBookings;
+                            const filtered = baseList.filter(b => {
+                              if (!b) return false;
+                              const matchesFilter = hotelBookingFilter === 'All' || (b?.status || '').includes(hotelBookingFilter);
+                              const q = hotelSearchQuery.toLowerCase();
+                              const matchesSearch = !q ||
+                                (b?.guestName || '').toLowerCase().includes(q) ||
+                                (b?.guestPhone || '').includes(q) ||
+                                (b?.id || '').toLowerCase().includes(q) ||
+                                (b?.hotelName || '').toLowerCase().includes(q);
+
+                              return matchesFilter && matchesSearch;
+                            });
+
+                            if (filtered.length === 0) {
+                              return (
+                                <div className="text-center py-12 bg-white rounded-3xl border border-dashed border-slate-200 p-6 space-y-2">
+                                  <Building className="w-10 h-10 text-slate-300 mx-auto" />
+                                  <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">No Online Bookings Found</h4>
+                                  <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                                    When guests book online through the Majh Boisar portal, their stay passes will appear right here automatically.
+                                  </p>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
+                                {filtered.map(booking => {
+                                  const cleanPhone = (booking.guestPhone || '').replace(/\D/g, '');
+                                  const isCheckedIn = (booking.status || '').includes('Checked-In') || (booking.status || '').includes('Active') || (booking.status || '').includes('Assigned');
+                                  const isCancelled = (booking.status || '').includes('Cancelled');
+                                  const isCompleted = (booking.status || '').includes('Completed');
+
+                                  return (
+                                    <div
+                                      key={booking.id}
+                                      className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between space-y-2.5"
+                                    >
+                                      {/* Top Row: Ref ID + Date + Status */}
+                                      <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                                        <div className="flex items-center gap-1.5">
+                                          <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-mono">
+                                            #{booking.id}
+                                          </span>
+                                          <span className="text-[10px] text-slate-400 font-medium">
+                                            {booking.checkInDate || booking.date || 'Today'}
+                                          </span>
+                                        </div>
+
+                                        <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${isCheckedIn
+                                          ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                          : isCancelled
+                                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                                            : isCompleted
+                                              ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                                              : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                          }`}>
+                                          {booking.status || 'Confirmed'}
+                                        </span>
+                                      </div>
+
+                                      {/* Guest Details & Stay info */}
+                                      <div className="grid grid-cols-2 gap-2 text-xs">
+                                        <div>
+                                          <span className="text-[10px] text-slate-400 font-bold block">Online Guest</span>
+                                          <span className="font-bold text-slate-900 block truncate">{booking.guestName}</span>
+                                          <span className="text-[11px] text-slate-500 font-medium font-mono">+91 {booking.guestPhone}</span>
+                                        </div>
+
+                                        <div>
+                                          <span className="text-[10px] text-slate-400 font-bold block">Stay &amp; Room</span>
+                                          <span className="font-bold text-slate-800 block truncate">{booking.timeSlot || booking.stayType || '3 Hours Stay'}</span>
+                                          <span className="text-[10px] text-emerald-700 font-bold">{booking.roomCategory || 'Deluxe AC Room'}</span>
+                                        </div>
+                                      </div>
+
+                                      {/* Room Assignment & Total */}
+                                      <div className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
+                                        <div className="flex items-center gap-1.5">
+                                          <span className="text-[10px] font-bold text-slate-500">Allot Room:</span>
+                                          <input
+                                            type="text"
+                                            defaultValue={booking.assignedRoom || '101'}
+                                            onBlur={(e) => handleUpdateHotelBookingStatus(booking.id, booking.status || 'Confirmed', e.target.value)}
+                                            placeholder="101"
+                                            className="w-20 bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center outline-none focus:border-slate-800 shadow-2xs"
+                                          />
+                                        </div>
+
+                                        <div className="text-right">
+                                          <span className={`text-[9px] block font-extrabold uppercase ${booking.paymentMode === 'Online' ? 'text-indigo-600' : 'text-emerald-700'}`}>
+                                            {booking.paymentMode === 'Online' ? '💳 Paid Online' : '🏨 Pay at Hotel'}
+                                          </span>
+                                          <span className="text-sm font-black text-slate-900">₹{booking.totalAmount}</span>
+                                        </div>
+                                      </div>
+
+                                      {/* Compact Action Buttons */}
+                                      <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+                                        <a
+                                          href={`tel:+91${cleanPhone}`}
+                                          className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-2xs"
+                                        >
+                                          <Phone className="w-3 h-3" />
+                                          <span>Call</span>
+                                        </a>
+
+                                        <button
+                                          type="button"
+                                          onClick={() => handleTriggerWhatsAppPass({
+                                            roomNo: booking.assignedRoom || '101',
+                                            guestName: booking.guestName,
+                                            phone: cleanPhone,
+                                            checkIn: booking.checkInDate || booking.date || 'Today',
+                                            duration: booking.timeSlot || booking.stayType || '3 Hours Stay',
+                                            amount: `₹${booking.totalAmount}`,
+                                            passId: booking.id
+                                          })}
+                                          className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-2xs cursor-pointer"
+                                          title="Send Official Stay Pass & Receipt to Guest's WhatsApp"
+                                        >
+                                          <MessageSquare className="w-3 h-3 fill-white" />
+                                          <span>Stay Pass</span>
+                                        </button>
+
+                                        {!isCheckedIn && !isCompleted && !isCancelled && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleUpdateHotelBookingStatus(booking.id, 'Checked-In (Active Stay)')}
+                                            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg transition-colors ml-auto cursor-pointer shadow-2xs"
+                                          >
+                                            Check-In
+                                          </button>
+                                        )}
+
+                                        {isCheckedIn && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleUpdateHotelBookingStatus(booking.id, 'Completed / Checked-Out')}
+                                            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-[10px] py-1.5 px-2 rounded-lg border border-emerald-200 transition-colors ml-auto cursor-pointer"
+                                          >
+                                            Check-Out
+                                          </button>
+                                        )}
+
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteHotelBooking(booking.id)}
+                                          className="text-slate-400 hover:text-rose-600 text-[10px] font-medium p-1 cursor-pointer"
+                                          title="Delete Pass"
+                                        >
+                                          ✕
+                                        </button>
+                                      </div>
+
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()}
+
+                          {/* WHATSAPP DIGITAL STAY PASS & RECEIPT MODAL */}
+                          {whatsAppPassModal && whatsAppPassModal.isOpen && (
+                            <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
+                              <div className="bg-white rounded-t-3xl sm:rounded-2xl p-4 sm:p-6 max-w-md w-full shadow-2xl space-y-3.5 border border-slate-200 text-left max-h-[92vh] overflow-y-auto">
+                                {/* Mobile Drag Pill */}
+                                <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
+                                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xl">📲</span>
+                                    <div>
+                                      <h4 className="font-black text-sm sm:text-base text-slate-900">Send WhatsApp Stay Pass</h4>
+                                      <p className="text-[10px] text-slate-500 font-medium">Digital stay pass, Google Maps location &amp; payment receipt</p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => setWhatsAppPassModal(null)}
+                                    className="text-slate-400 hover:text-slate-600 text-base font-bold p-1 cursor-pointer"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+
+                                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2 text-xs">
+                                  <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                    <span className="text-slate-500 font-medium">Guest Name</span>
+                                    <input
+                                      type="text"
+                                      value={whatsAppPassModal.guestName}
+                                      onChange={(e) => setWhatsAppPassModal({ ...whatsAppPassModal, guestName: e.target.value })}
+                                      placeholder="Guest Name"
+                                      className="font-bold text-slate-900 text-right bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-xs outline-none focus:border-slate-800"
+                                    />
+                                  </div>
+
+                                  <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                    <span className="text-slate-500 font-medium">Allotted Room</span>
+                                    <span className="font-bold text-slate-900 font-mono">Room {whatsAppPassModal.roomNo}</span>
+                                  </div>
+
+                                  <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                    <span className="text-slate-500 font-medium">Stay Duration</span>
+                                    <span className="font-semibold text-slate-800">{whatsAppPassModal.duration}</span>
+                                  </div>
+
+                                  <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
+                                    <span className="text-slate-500 font-medium">Amount</span>
+                                    <span className="font-black text-slate-900 font-mono">{whatsAppPassModal.amount}</span>
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                                      Recipient WhatsApp Mobile Number *
+                                    </label>
+                                    <div className="relative">
+                                      <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400 font-mono">+91</span>
+                                      <input
+                                        type="tel"
+                                        maxLength={10}
+                                        value={whatsAppPassModal.phone}
+                                        onChange={(e) => setWhatsAppPassModal({ ...whatsAppPassModal, phone: e.target.value.replace(/\D/g, '') })}
+                                        placeholder="9820123456"
+                                        className="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Action Buttons */}
+                                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const msg = getFormattedStayPassMessage(whatsAppPassModal);
+                                      navigator.clipboard.writeText(msg);
+                                      showToast('📋 Stay Pass copied to clipboard!', 'info');
+                                    }}
+                                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5"
+                                  >
+                                    <span>📋</span>
+                                    <span>Copy</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => executeSendWhatsAppPass(whatsAppPassModal.phone)}
+                                    className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-98 text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+                                  >
+                                    <MessageSquare className="w-4 h-4 fill-white" />
+                                    <span>Send on WhatsApp</span>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ══════════════════════════════════════════════════════
+                        VIEW 2: 🛏️ ROOMS, RATES & BREAKFAST SETTINGS
+                       ══════════════════════════════════════════════════════ */}
+                      {hotelDeskView === 'tariffs' && (
+                        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5 text-left">
+                          {/* Top Header & Fast Toggles */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                            <div>
+                              <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                                <span>🛏️</span> Hotel Room Inventory, Rates &amp; Breakfast
+                              </h4>
+                              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                Configure room tariffs, check-in timings, and toggle Free Breakfast for each room.
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/* Hourly Stays Toggle */}
+                              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                                <span className="text-[11px] font-bold text-slate-700">Hourly Day-Stays:</span>
+                                <button
+                                  type="button"
+                                  onClick={handleToggleHourlyBookings}
+                                  className={`px-2.5 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${hourlyBookingsEnabled
+                                    ? 'bg-emerald-600 text-white shadow-2xs'
+                                    : 'bg-slate-400 text-white shadow-2xs'
+                                    }`}
+                                >
+                                  {hourlyBookingsEnabled ? '🟢 Enabled' : '⚪ Disabled'}
+                                </button>
+                              </div>
+
+                              {/* Pay at Hotel Toggle */}
+                              <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+                                <span className="text-[11px] font-bold text-slate-700">Pay at Hotel:</span>
+                                <button
+                                  type="button"
+                                  onClick={handleTogglePayAtHotel}
+                                  className={`px-2.5 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${payAtHotelEnabled
+                                    ? 'bg-emerald-600 text-white shadow-2xs'
+                                    : 'bg-amber-600 text-white shadow-2xs'
+                                    }`}
+                                >
+                                  {payAtHotelEnabled ? '🟢 Allowed (₹0 Advance)' : '🟡 Online Payment Only'}
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* ⏱️ Timings & Operating Window */}
+                          <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                              ⏱️ Check-In &amp; Check-Out Rules
+                            </span>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                                <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                                  🌙 Standard Check-In
+                                </label>
+                                <input
+                                  type="text"
+                                  value={nightStayCheckIn}
+                                  onChange={e => setNightStayCheckIn(e.target.value)}
+                                  placeholder="12:00 PM"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                />
+                              </div>
+
+                              <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                                <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                                  🌅 Morning Check-Out
+                                </label>
+                                <input
+                                  type="text"
+                                  value={nightStayCheckOut}
+                                  onChange={e => setNightStayCheckOut(e.target.value)}
+                                  placeholder="11:00 AM"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                />
+                              </div>
+
+                              <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                                <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                                  ☀️ Day-Stay Window
+                                </label>
+                                <input
+                                  type="text"
+                                  value={dayStayTimingWindow}
+                                  onChange={e => setDayStayTimingWindow(e.target.value)}
+                                  placeholder="09:00 AM – 07:00 PM"
+                                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                />
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* 🛏️ Current Room Categories List */}
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <h5 className="font-bold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
+                                <span>🏨</span> Active Room Categories ({hotelRoomsList.length})
+                              </h5>
+                              <span className="text-[11px] text-slate-500 font-medium">
+                                Click on &quot;Breakfast&quot; button to toggle free breakfast option for guests
+                              </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {hotelRoomsList.map((room, rIdx) => {
+                                const hasBreakfast = Boolean(
+                                  room.hasBreakfast ||
+                                  room.breakfastIncluded ||
+                                  (Array.isArray(room.amenities) && room.amenities.some((a: string) => a.toLowerCase().includes('breakfast')))
+                                );
+
+                                return (
+                                  <div
+                                    key={room.id || rIdx}
+                                    className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 shadow-2xs hover:shadow-xs transition-shadow relative"
+                                  >
+                                    {/* Top Row: Image, Name, Bed Type & Change Photo */}
+                                    <div className="flex items-start gap-3">
+                                      <div className="relative group w-16 h-16 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200 shadow-2xs">
+                                        <img
+                                          src={room.image || hotelDashboardGallery[0] || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop&q=80'}
+                                          alt={room.name}
+                                          className="w-full h-full object-cover"
+                                        />
+                                        <label
+                                          htmlFor={`room-img-change-${room.id}`}
+                                          className="absolute inset-0 bg-black/60 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[9px] font-bold text-center p-1"
+                                          title="Change Room Photo from Gallery"
+                                        >
+                                          <span>📷 Change</span>
+                                        </label>
+                                        <input
+                                          id={`room-img-change-${room.id}`}
+                                          type="file"
+                                          accept="image/*"
+                                          className="hidden"
+                                          onChange={async (e) => {
+                                            const file = e.target.files?.[0];
+                                            if (!file) return;
+                                            try {
+                                              const c = await compressImage(file, 1000, 1000, 0.75);
+                                              if (c) handleUpdateRoomImage(room.id, c);
+                                            } catch (err) { }
+                                            e.target.value = '';
+                                          }}
+                                        />
+                                      </div>
+                                      <div className="min-w-0 flex-1 space-y-0.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <h6 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+                                            {room.name}
+                                          </h6>
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteHotelRoom(room.id)}
+                                            className="text-[11px] text-rose-600 hover:text-rose-800 font-bold cursor-pointer shrink-0"
+                                            title="Delete Room"
+                                          >
+                                            ✕ Delete
+                                          </button>
+                                        </div>
+                                        <p className="text-[11px] text-slate-500 font-medium">
+                                          🛏️ {room.bedType || '1 Queen bed'} • Max {room.maxGuests || 2} Guests
+                                        </p>
+                                        <label
+                                          htmlFor={`room-img-change-${room.id}`}
+                                          className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-800 cursor-pointer pt-0.5"
+                                        >
+                                          <span>📷 Change Photo</span>
+                                        </label>
+                                      </div>
+                                    </div>
+
+                                    {/* Rate Inputs */}
+                                    <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                                      <div>
+                                        <label className="block text-[9.5px] font-bold text-slate-600 uppercase mb-0.5">
+                                          🌙 Night Stay (₹)
+                                        </label>
+                                        <div className="relative">
+                                          <span className="absolute left-2.5 top-1.5 text-xs font-bold text-slate-400">₹</span>
+                                          <input
+                                            type="number"
+                                            value={room.nightRate || ''}
+                                            onChange={e => handleUpdateRoomRate(room.id, 'nightRate', Number(e.target.value))}
+                                            className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-6 pr-2 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                          />
+                                        </div>
+                                      </div>
+
+                                      <div>
+                                        <label className="block text-[9.5px] font-bold text-slate-600 uppercase mb-0.5">
+                                          ☀️ Day Stay (3h) (₹)
+                                        </label>
+                                        <div className="relative">
+                                          <span className="absolute left-2.5 top-1.5 text-xs font-bold text-slate-400">₹</span>
+                                          <input
+                                            type="number"
+                                            value={room.hourly3h || ''}
+                                            onChange={e => handleUpdateRoomRate(room.id, 'hourly3h', Number(e.target.value))}
+                                            className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-6 pr-2 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    {/* 🍳 Free Breakfast Toggle Button */}
+                                    <div className="flex items-center justify-between pt-1 border-t border-slate-100 bg-slate-50/60 p-2 rounded-lg">
+                                      <div className="space-y-0.2">
+                                        <span className="text-[11px] font-bold text-slate-800 block flex items-center gap-1">
+                                          <span>🍳</span> Complimentary Breakfast
+                                        </span>
+                                        <span className="text-[9.5px] text-slate-500 font-medium">
+                                          {hasBreakfast ? 'Guest sees Breakfast option' : 'Guest sees Room Only'}
+                                        </span>
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleRoomBreakfast(room.id)}
+                                        className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 shadow-2xs ${hasBreakfast
+                                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                          : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                                          }`}
+                                      >
+                                        <span>{hasBreakfast ? '✓ Breakfast Included' : '+ Offer Breakfast'}</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* ➕ Add New Room Category Form */}
+                          <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 space-y-3">
+                            <h6 className="font-bold text-xs text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
+                              <span>+</span> Add New Room Category to Inventory
+                            </h6>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Room Category Title *</label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Deluxe King Room / Family Suite"
+                                  value={newRoomName}
+                                  onChange={e => setNewRoomName(e.target.value)}
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Bed Type</label>
+                                <select
+                                  value={newRoomBed}
+                                  onChange={e => setNewRoomBed(e.target.value)}
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none"
+                                >
+                                  <option value="1 Queen bed">1 Queen bed</option>
+                                  <option value="1 King bed">1 King bed</option>
+                                  <option value="2 Single beds">2 Single beds</option>
+                                  <option value="1 King bed + Sofa">1 King bed + Sofa</option>
+                                </select>
+                              </div>
+
+                              <div>
+                                <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Night Rate (₹) *</label>
+                                <input
+                                  type="number"
+                                  placeholder="1899"
+                                  value={newRoomNight}
+                                  onChange={e => setNewRoomNight(e.target.value)}
+                                  className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                />
+                              </div>
+                            </div>
+
+                            {/* Room Photos & Gallery Upload Section */}
+                            <div className="space-y-2 pt-1 border-t border-slate-200/80">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <label className="block text-xs font-bold text-slate-800">
+                                    📸 Room Photos &amp; Gallery
+                                  </label>
+                                  <p className="text-[10px] text-slate-500">
+                                    Apne phone ya computer gallery se room photos select karein (Bed, Washroom, AC room).
+                                  </p>
+                                </div>
+
+                                <label
+                                  htmlFor="new-room-gallery-file"
+                                  className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer transition-all shadow-xs flex items-center gap-1.5 shrink-0"
+                                >
+                                  <span>📁 Choose from Gallery / Phone</span>
+                                  <input
+                                    id="new-room-gallery-file"
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={handleRoomPhotoUpload}
+                                  />
+                                </label>
+                              </div>
+
+                              {/* Gallery Previews Grid */}
+                              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                                {/* Primary Image Preview if set */}
+                                {newRoomImage && (
+                                  <div className="relative group w-20 h-20 rounded-xl overflow-hidden border-2 border-blue-600 shadow-xs bg-slate-100 shrink-0">
+                                    <img
+                                      src={newRoomImage}
+                                      alt="Room Preview"
+                                      className="w-full h-full object-cover"
+                                    />
+                                    <span className="absolute bottom-0 inset-x-0 bg-blue-600 text-white text-[9px] font-black text-center py-0.5">
+                                      Main Photo
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (newRoomGallery.length > 1) {
+                                          const remaining = newRoomGallery.filter(url => url !== newRoomImage);
+                                          setNewRoomImage(remaining[0] || '');
+                                          setNewRoomGallery(remaining);
+                                        } else {
+                                          setNewRoomImage('');
+                                          setNewRoomGallery([]);
+                                        }
+                                      }}
+                                      className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold cursor-pointer transition-colors"
+                                      title="Remove Photo"
+                                    >
+                                      ✕
+                                    </button>
+                                  </div>
+                                )}
+
+                                {/* Additional Gallery Photos */}
+                                {newRoomGallery.filter(url => url !== newRoomImage).map((url, gIdx) => (
+                                  <div
+                                    key={gIdx}
+                                    className="relative group w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 shrink-0"
+                                  >
+                                    <img
+                                      src={url}
+                                      alt={`Room Photo ${gIdx + 2}`}
+                                      className="w-full h-full object-cover"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => setNewRoomImage(url)}
+                                      className="absolute bottom-0 inset-x-0 bg-slate-900/80 hover:bg-blue-600 text-white text-[8px] font-bold text-center py-0.5 cursor-pointer transition-colors"
+                                      title="Set as Main Photo"
+                                    >
+                                      Set Main
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setNewRoomGallery(prev => prev.filter(img => img !== url))}
+                                      className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold cursor-pointer transition-colors"
+                                      title="Remove Photo"
+                                    >
+                                      ✕
+                                    </button>
+                                  </div>
+                                ))}
+
+                                {/* Empty placeholder to add more */}
+                                <label
+                                  htmlFor="new-room-gallery-file"
+                                  className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-500 bg-white hover:bg-blue-50/40 text-slate-400 hover:text-blue-600 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all shrink-0 text-center p-1"
+                                >
+                                  <span className="text-lg">📷</span>
+                                  <span className="text-[9px] font-bold leading-tight">+ Add Photo</span>
+                                </label>
+                              </div>
+
+                              {/* Or paste custom URL if needed */}
+                              <div className="pt-1.5 flex items-center gap-2">
+                                <span className="text-[10px] text-slate-400 font-bold shrink-0">Or Paste Image Link:</span>
+                                <input
+                                  type="url"
+                                  placeholder="https://example.com/room.jpg"
+                                  value={newRoomImage && newRoomImage.startsWith('data:') ? '' : newRoomImage}
+                                  onChange={e => {
+                                    const val = e.target.value;
+                                    setNewRoomImage(val);
+                                    if (val && !newRoomGallery.includes(val)) {
+                                      setNewRoomGallery(prev => [val, ...prev]);
                                     }
                                   }}
-                                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[10.5px] px-2.5 py-1.5 rounded-lg border border-slate-200 flex items-center gap-1 cursor-pointer"
+                                  className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-slate-800"
+                                />
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                              <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer shadow-2xs hover:bg-slate-50 transition-colors">
+                                <input
+                                  type="checkbox"
+                                  checked={newRoomBreakfast}
+                                  onChange={e => setNewRoomBreakfast(e.target.checked)}
+                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                />
+                                <span className="text-xs font-bold text-slate-800 flex items-center gap-1">
+                                  <span>🍳</span> Offer Complimentary Breakfast
+                                </span>
+                              </label>
+
+                              <button
+                                type="button"
+                                onClick={handleAddNewHotelRoom}
+                                className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                              >
+                                <span>+ Add Room Category</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Save Tariffs Button */}
+                          <div className="flex justify-end pt-2 border-t border-slate-100">
+                            <button
+                              type="button"
+                              disabled={isSavingHotel || isUploadingHotelPhotos}
+                              onClick={handleSaveFullHotelListing}
+                              className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-8 py-3 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                            >
+                              <span>{isSavingHotel ? '⏳ Saving...' : '✓ Save Tariffs & Timings'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* ══════════════════════════════════════════════════════
+                        VIEW 3: 🏨 COMPLETE HOTEL PROFILE, AMENITIES & POLICIES
+                       ══════════════════════════════════════════════════════ */}
+                      {hotelDeskView === 'profile' && (
+                        <div className="space-y-5">
+                          {/* ⚠️ Deletion Request Banner if Pending */}
+                          {pendingDeletionReq && (
+                            <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                              <div className="space-y-1">
+                                <span className="text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white px-2.5 py-0.5 rounded-full inline-block">
+                                  ⚠️ Deletion Request Pending Admin Approval
+                                </span>
+                                <h5 className="text-sm font-black text-rose-950">
+                                  You requested to delete {hotelProfileName}
+                                </h5>
+                                <p className="text-xs text-rose-800 font-medium">
+                                  Submitted on {pendingDeletionReq.requestedAt} · Reason: &quot;{pendingDeletionReq.reason}&quot;
+                                </p>
+                                <p className="text-[11px] text-rose-700 font-medium">
+                                  Our admin team is reviewing this request. Once approved, this hotel will be permanently removed.
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleCancelDeletionRequest}
+                                className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer shrink-0 shadow-2xs"
+                              >
+                                Cancel Deletion Request
+                              </button>
+                            </div>
+                          )}
+
+                          <form onSubmit={handleSaveFullHotelListing} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5 text-left">
+                            <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                              <div>
+                                <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+                                  <span>🏨</span> Hotel Details &amp; Photo Gallery
+                                </h4>
+                                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                  Update hotel name, phone numbers, address, photos, and key amenities shown to guests.
+                                </p>
+                              </div>
+                              <button
+                                type="submit"
+                                disabled={isSavingHotel || isUploadingHotelPhotos}
+                                className="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-98"
+                              >
+                                <span>{isSavingHotel ? '⏳ Saving...' : '✓ Save Changes'}</span>
+                              </button>
+                            </div>
+
+                            {/* 1. Hotel Basics & Contacts */}
+                            <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3.5">
+                              <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>🏷️</span> 1. Hotel Details &amp; Reception Contacts
+                              </h5>
+
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Hotel Name *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={hotelProfileName}
+                                    onChange={e => setHotelProfileName(e.target.value)}
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Category / Type</label>
+                                  <select
+                                    value={hotelProfileCategory}
+                                    onChange={e => setHotelProfileCategory(e.target.value)}
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-800 cursor-pointer"
+                                  >
+                                    <option value="Executive / 3-Star">Executive / 3-Star Hotel</option>
+                                    <option value="Luxury Resort">Luxury Resort</option>
+                                    <option value="Boutique Residency">Boutique Residency</option>
+                                    <option value="Budget Lodge">Budget Lodge / Hotel</option>
+                                    <option value="Couple Friendly Hotel">Couple Friendly Hotel</option>
+                                    <option value="Dormitory & Hostel">Dormitory &amp; Hostel</option>
+                                  </select>
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Tagline / Short Pitch</label>
+                                  <input
+                                    type="text"
+                                    value={hotelProfileTagline}
+                                    onChange={e => setHotelProfileTagline(e.target.value)}
+                                    placeholder="e.g. Clean, Safe & Budget-Friendly Stay near Boisar Station"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Reception Phone Number *</label>
+                                  <input
+                                    type="tel"
+                                    required
+                                    value={hotelProfilePhone}
+                                    onChange={e => setHotelProfilePhone(e.target.value)}
+                                    placeholder="9307294733"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">WhatsApp Booking Number</label>
+                                  <input
+                                    type="tel"
+                                    value={hotelProfileWhatsapp}
+                                    onChange={e => setHotelProfileWhatsapp(e.target.value)}
+                                    placeholder="9307294733"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Official Email (Optional)</label>
+                                  <input
+                                    type="email"
+                                    value={hotelProfileEmail}
+                                    onChange={e => setHotelProfileEmail(e.target.value)}
+                                    placeholder="reception@hotel.com"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Area / Locality *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={hotelProfileArea}
+                                    onChange={e => setHotelProfileArea(e.target.value)}
+                                    placeholder="Navapur Road, Boisar West"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2">
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Full Street Address &amp; Pincode *</label>
+                                  <input
+                                    type="text"
+                                    required
+                                    value={hotelProfileAddress}
+                                    onChange={e => setHotelProfileAddress(e.target.value)}
+                                    placeholder="Navapur Road, Near Boisar Railway Station, Boisar West - 401501"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Nearest Landmark</label>
+                                  <input
+                                    type="text"
+                                    value={hotelProfileLandmark}
+                                    onChange={e => setHotelProfileLandmark(e.target.value)}
+                                    placeholder="Near Boisar Railway Station / Old Market"
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2">
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Google Maps Location Link</label>
+                                  <input
+                                    type="url"
+                                    value={hotelProfileMapsUrl}
+                                    onChange={e => setHotelProfileMapsUrl(e.target.value)}
+                                    placeholder="https://maps.app.goo.gl/..."
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800 font-mono"
+                                  />
+                                </div>
+
+                                <div className="sm:col-span-2 lg:col-span-3">
+                                  <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">About Hotel / Description</label>
+                                  <textarea
+                                    rows={2}
+                                    value={hotelProfileDescription}
+                                    onChange={e => setHotelProfileDescription(e.target.value)}
+                                    placeholder="Describe hotel rooms, ambiance, cleanliness, front desk service and guest comfort..."
+                                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 2. Photo Gallery */}
+                            <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                  <span>📸</span> 2. Hotel Photo Gallery ({hotelDashboardGallery.length} Photos)
+                                </h5>
+                                <span className="text-[11px] text-slate-500 font-medium">
+                                  The 1st photo is used as your hotel&apos;s main cover image
+                                </span>
+                              </div>
+
+                              {/* Upload Dropzone & URL Input */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label className={`border-2 border-dashed ${isUploadingHotelPhotos ? 'border-blue-500 bg-blue-50/50' : 'border-slate-300 hover:border-slate-500 bg-white hover:bg-slate-50'} rounded-xl p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all text-center`}>
+                                  <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    disabled={isUploadingHotelPhotos}
+                                    onChange={handleHotelDashboardFileUpload}
+                                    className="hidden"
+                                  />
+                                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
+                                    {isUploadingHotelPhotos ? '⏳' : '📤'}
+                                  </div>
+                                  <p className="text-xs font-bold text-slate-900">
+                                    {isUploadingHotelPhotos ? 'Compressing photos...' : '+ Choose Photos from Device'}
+                                  </p>
+                                  <p className="text-[10px] text-slate-500">
+                                    {isUploadingHotelPhotos ? 'Optimizing file size...' : 'Upload multiple JPG / PNG files'}
+                                  </p>
+                                </label>
+
+                                <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2">
+                                  <label className="block text-[10px] font-bold text-slate-600 uppercase">Or Paste Image URL</label>
+                                  <div className="flex gap-2">
+                                    <input
+                                      type="url"
+                                      value={newDashboardPhotoUrl}
+                                      onChange={(e) => setNewDashboardPhotoUrl(e.target.value)}
+                                      placeholder="https://images.unsplash.com/..."
+                                      className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                          e.preventDefault();
+                                          handleAddDashboardPhotoUrl();
+                                        }
+                                      }}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={handleAddDashboardPhotoUrl}
+                                      className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
+                                    >
+                                      + Add URL
+                                    </button>
+                                  </div>
+                                  <p className="text-[10px] text-slate-400">Direct image link ending in .jpg, .png, etc.</p>
+                                </div>
+                              </div>
+
+                              {/* Live Photo Grid */}
+                              {hotelDashboardGallery.length > 0 && (
+                                <div className="space-y-1.5 pt-1">
+                                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Current Live Gallery:</span>
+                                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                                    {hotelDashboardGallery.map((photoUrl, idx) => (
+                                      <div key={idx} className="relative group rounded-xl overflow-hidden aspect-4/3 border border-slate-200 shadow-2xs">
+                                        <img
+                                          src={photoUrl}
+                                          alt={`Hotel photo ${idx + 1}`}
+                                          className="w-full h-full object-cover"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => handleRemoveDashboardGalleryPhoto(idx)}
+                                          className="absolute top-1.5 right-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-black transition-colors cursor-pointer shadow-xs z-10"
+                                          title="Delete Photo"
+                                        >
+                                          ✕
+                                        </button>
+                                        {idx > 0 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleSetMainDashboardGalleryPhoto(idx)}
+                                            className="absolute top-1.5 left-1.5 bg-slate-900/80 hover:bg-blue-600 text-white rounded px-1.5 py-0.5 text-[8.5px] font-bold transition-colors cursor-pointer shadow-xs z-10"
+                                            title="Make Cover Photo"
+                                          >
+                                            ⭐ Set Main
+                                          </button>
+                                        )}
+                                        <span className={`absolute bottom-1.5 left-1.5 text-white text-[8.5px] font-black px-1.5 py-0.5 rounded shadow-2xs ${idx === 0 ? 'bg-blue-600' : 'bg-slate-900/80'}`}>
+                                          {idx === 0 ? '⭐ Main Cover' : `Photo ${idx + 1}`}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* 3. Hotel Policies, Breakfast & Amenities */}
+                            <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3.5">
+                              <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                <span>🛡️</span> 3. Policies &amp; Hotel Amenities
+                              </h5>
+
+                              {/* Visual Toggles for Key Policies */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                                {/* Couple Friendly */}
+                                <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
+                                  <input
+                                    type="checkbox"
+                                    checked={hotelProfileCoupleFriendly}
+                                    onChange={e => setHotelProfileCoupleFriendly(e.target.checked)}
+                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                  />
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-900 block">👫 Couple Friendly (18+)</span>
+                                    <span className="text-[10px] text-slate-500">Unmarried couples warmly welcome</span>
+                                  </div>
+                                </label>
+
+                                {/* Local Boisar ID */}
+                                <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
+                                  <input
+                                    type="checkbox"
+                                    checked={hotelProfileLocalId}
+                                    onChange={e => setHotelProfileLocalId(e.target.checked)}
+                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                  />
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-900 block">🪪 Accepts Local Boisar ID</span>
+                                    <span className="text-[10px] text-slate-500">Boisar / Palghar IDs accepted</span>
+                                  </div>
+                                </label>
+
+                                {/* 24/7 Check-in */}
+                                <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
+                                  <input
+                                    type="checkbox"
+                                    checked={hotelProfileRoundClock}
+                                    onChange={e => setHotelProfileRoundClock(e.target.checked)}
+                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                  />
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-900 block">🕒 24/7 Check-in Available</span>
+                                    <span className="text-[10px] text-slate-500">Front desk staffed round the clock</span>
+                                  </div>
+                                </label>
+
+                                {/* Family Friendly */}
+                                <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
+                                  <input
+                                    type="checkbox"
+                                    checked={hotelProfileFamilyFriendly}
+                                    onChange={e => setHotelProfileFamilyFriendly(e.target.checked)}
+                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                  />
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-900 block">👨‍👩‍👧 Family Friendly</span>
+                                    <span className="text-[10px] text-slate-500">Safe stay for families &amp; kids</span>
+                                  </div>
+                                </label>
+
+                                {/* Complimentary Breakfast */}
+                                <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
+                                  <input
+                                    type="checkbox"
+                                    checked={hotelProfileAmenities.some(a => a.toLowerCase().includes('breakfast'))}
+                                    onChange={e => {
+                                      if (e.target.checked) {
+                                        setHotelProfileAmenities(prev => [...prev.filter(a => !a.toLowerCase().includes('breakfast')), 'Complimentary Breakfast']);
+                                      } else {
+                                        setHotelProfileAmenities(prev => prev.filter(a => !a.toLowerCase().includes('breakfast')));
+                                      }
+                                    }}
+                                    className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
+                                  />
+                                  <div>
+                                    <span className="text-xs font-bold text-slate-900 block">🍳 Free Breakfast at Hotel</span>
+                                    <span className="text-[10px] text-slate-500">Shows Breakfast option on hotel page</span>
+                                  </div>
+                                </label>
+                              </div>
+
+                              {/* Hotel Amenities Selection */}
+                              <div className="pt-2 border-t border-slate-200 space-y-2">
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                                  Click to Toggle Amenities ({hotelProfileAmenities.length} active):
+                                </span>
+
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+                                  {[
+                                    { label: 'Wi-Fi', Icon: Wifi },
+                                    { label: 'AC', Icon: Wind },
+                                    { label: 'Parking', Icon: Car },
+                                    { label: 'TV', Icon: Tv },
+                                    { label: 'Hot Water', Icon: Bath },
+                                    { label: 'Clean Linens', Icon: Sparkles },
+                                    { label: 'Power Backup', Icon: Zap },
+                                    { label: 'Elevator / Lift', Icon: Building2 },
+                                    { label: 'Room Service', Icon: Coffee },
+                                    { label: 'CCTV Security', Icon: ShieldCheck },
+                                    { label: 'Daily Housekeeping', Icon: Sparkles },
+                                    { label: 'Swimming Pool', Icon: Waves },
+                                    { label: 'Restaurant', Icon: Utensils },
+                                  ].map((amenity) => {
+                                    const isChecked = hotelProfileAmenities.some(
+                                      a => normalizeHotelAmenity(a).toLowerCase() === amenity.label.toLowerCase()
+                                    );
+                                    return (
+                                      <button
+                                        key={amenity.label}
+                                        type="button"
+                                        onClick={() => {
+                                          if (isChecked) {
+                                            setHotelProfileAmenities(
+                                              hotelProfileAmenities.filter(
+                                                a => normalizeHotelAmenity(a).toLowerCase() !== amenity.label.toLowerCase()
+                                              )
+                                            );
+                                          } else {
+                                            setHotelProfileAmenities([
+                                              ...hotelProfileAmenities.filter(
+                                                a => normalizeHotelAmenity(a).toLowerCase() !== amenity.label.toLowerCase()
+                                              ),
+                                              amenity.label
+                                            ]);
+                                          }
+                                        }}
+                                        className={`p-2 rounded-xl border text-xs font-bold text-left flex items-center justify-between gap-1.5 cursor-pointer transition-all ${isChecked
+                                          ? 'bg-emerald-50 border-emerald-300 text-emerald-950 shadow-2xs'
+                                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
+                                          }`}
+                                      >
+                                        <span className="flex items-center gap-1.5 truncate">
+                                          <amenity.Icon className={`w-3.5 h-3.5 shrink-0 ${isChecked ? 'text-emerald-700' : 'text-slate-400'}`} />
+                                          <span className="truncate">{amenity.label}</span>
+                                        </span>
+                                        <span className={`text-xs font-black ${isChecked ? 'text-emerald-700' : 'text-slate-300'}`}>
+                                          {isChecked ? '✓' : '+'}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {/* Add Custom Amenity */}
+                                <div className="flex items-center gap-2 pt-1.5">
+                                  <input
+                                    type="text"
+                                    value={customAmenityInput}
+                                    onChange={e => setCustomAmenityInput(e.target.value)}
+                                    placeholder="+ Add custom amenity (e.g. Conference Hall, Lawn, Banquet)"
+                                    className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-slate-800"
+                                    onKeyDown={e => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        handleAddCustomAmenity();
+                                      }
+                                    }}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={handleAddCustomAmenity}
+                                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                                  >
+                                    + Add
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Save Profile Button */}
+                            <div className="flex justify-end pt-2 border-t border-slate-100">
+                              <button
+                                type="submit"
+                                disabled={isSavingHotel || isUploadingHotelPhotos}
+                                className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-8 py-3 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                              >
+                                <span>{isSavingHotel ? '⏳ Saving Photos & Hotel...' : '✓ Save & Publish Hotel Profile'}</span>
+                              </button>
+                            </div>
+                          </form>
+
+                          {/* 🚨 Delete Hotel Listing */}
+                          {!pendingDeletionReq && (
+                            <div className="bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3.5 sm:p-4 text-left">
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="space-y-0.5">
+                                  <h5 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                                    <span>🗑️</span> Delete Hotel Listing
+                                  </h5>
+                                  <p className="text-[11px] text-rose-600 font-medium">
+                                    Permanently remove this hotel listing from Majh Boisar.
+                                  </p>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsDeleteDialogOpen(true)}
+                                  className="self-start sm:self-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shrink-0"
                                 >
-                                  <Printer className="w-3 h-3" />
-                                  <span>Print Receipt</span>
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Delete Hotel</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ══════════════════════════════════════════════════════
+                        VIEW 4: SETTLEMENTS & PAYOUTS (90% TO HOTEL OWNER)
+                       ══════════════════════════════════════════════════════ */}
+                      {hotelDeskView === 'payouts' && (() => {
+                        const totalGross = specificHotelBookings.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
+                        const platformCut = Math.round(totalGross * 0.10); // 10% platform fee
+                        const netPayable = totalGross - platformCut; // 90% to hotel
+                        const totalSettled = specificHotelBookings
+                          .filter(b => (b.payoutStatus || '').toLowerCase() === 'settled')
+                          .reduce((acc, b) => acc + Math.round((Number(b.totalAmount) || 0) * 0.90), 0);
+                        const pendingPayout = Math.max(0, netPayable - totalSettled);
+
+                        return (
+                          <div className="space-y-4">
+                            {/* 4 Financial Stat Counters */}
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                              <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
+                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Gross Bookings</span>
+                                <span className="text-lg sm:text-xl font-black text-slate-900 mt-0.5 block">₹{totalGross.toLocaleString('en-IN')}</span>
+                                <span className="text-[10px] text-slate-400 font-semibold mt-0.5 block">Paid by online guests</span>
+                              </div>
+
+                              <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
+                                <span className="text-[9px] font-bold text-teal-700 uppercase tracking-wider block">Platform Fee (10%)</span>
+                                <span className="text-lg sm:text-xl font-black text-teal-700 mt-0.5 block">₹{platformCut.toLocaleString('en-IN')}</span>
+                                <span className="text-[10px] text-teal-600 font-semibold mt-0.5 block">Majh Boisar commission</span>
+                              </div>
+
+                              <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
+                                <span className="text-[9px] font-bold text-emerald-700 uppercase tracking-wider block">Settled to Bank</span>
+                                <span className="text-lg sm:text-xl font-black text-emerald-600 mt-0.5 block">₹{totalSettled.toLocaleString('en-IN')}</span>
+                                <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">Dispatched via UPI/NEFT</span>
+                              </div>
+
+                              <div className="bg-white border border-amber-200 bg-amber-50/40 p-3.5 rounded-2xl shadow-2xs">
+                                <span className="text-[9px] font-bold text-amber-800 uppercase tracking-wider block">Pending Payout</span>
+                                <span className="text-lg sm:text-xl font-black text-amber-900 mt-0.5 block">₹{pendingPayout.toLocaleString('en-IN')}</span>
+                                <span className="text-[10px] text-amber-700 font-semibold mt-0.5 block">Queued for transfer</span>
+                              </div>
+                            </div>
+
+                            {/* Bank & UPI Details Card */}
+                            <div className="bg-white border border-emerald-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="w-9 h-9 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                                    🏦
+                                  </div>
+                                  <div>
+                                    <h4 className="font-black text-sm text-slate-900">Your Bank &amp; UPI Payout Settings</h4>
+                                    <p className="text-[11px] text-slate-500 font-medium">Majh Boisar Admin will send your 90% hotel booking settlements to this account</p>
+                                  </div>
+                                </div>
+                                <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full">
+                                  {hotelPayoutUpi || hotelPayoutAccNo ? '🟢 Payout Details Configured' : '⚠️ Action Required'}
+                                </span>
+                              </div>
+
+                              <form onSubmit={handleSaveHotelPayoutDetails} className="space-y-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                                  <div className="space-y-1">
+                                    <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
+                                      ⚡ UPI ID (GPay / PhonePe / Paytm) *
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={hotelPayoutUpi}
+                                      onChange={e => setHotelPayoutUpi(e.target.value)}
+                                      placeholder="e.g. hotelshanti@okhdfcbank"
+                                      className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
+                                    />
+                                  </div>
+
+                                  <div className="space-y-1">
+                                    <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
+                                      👤 Account Holder Name
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={hotelPayoutHolder}
+                                      onChange={e => setHotelPayoutHolder(e.target.value)}
+                                      placeholder="e.g. Shanti Hospitality LLP"
+                                      className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
+                                    />
+                                  </div>
+
+                                  <div className="space-y-1">
+                                    <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
+                                      🏛️ Bank Name
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={hotelPayoutBank}
+                                      onChange={e => setHotelPayoutBank(e.target.value)}
+                                      placeholder="e.g. HDFC Bank, Boisar Branch"
+                                      className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
+                                    />
+                                  </div>
+
+                                  <div className="space-y-1">
+                                    <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
+                                      🔢 Bank Account Number
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={hotelPayoutAccNo}
+                                      onChange={e => setHotelPayoutAccNo(e.target.value)}
+                                      placeholder="e.g. 50200012345678"
+                                      className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none font-mono"
+                                    />
+                                  </div>
+
+                                  <div className="space-y-1">
+                                    <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
+                                      🏢 IFSC Code
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={hotelPayoutIfsc}
+                                      onChange={e => setHotelPayoutIfsc(e.target.value.toUpperCase())}
+                                      placeholder="e.g. HDFC0001234"
+                                      className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none font-mono uppercase"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
+                                  <span className="text-[11px] text-slate-500 font-medium">
+                                    💡 Settlements are processed directly by Majh Boisar Admin to your saved UPI / Bank Account.
+                                  </span>
+                                  <button
+                                    type="submit"
+                                    className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer active:scale-98 shrink-0"
+                                  >
+                                    💾 Save Payout Account
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+
+                            {/* Settlement Ledger Table */}
+                            <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-3">
+                              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div>
+                                  <h4 className="font-black text-sm text-slate-900">Hotel Bookings Payout Ledger</h4>
+                                  <p className="text-[11px] text-slate-500 font-medium">Live breakdown of guest bookings, platform fee, and payout settlement status</p>
+                                </div>
+                                <span className="bg-slate-100 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl">
+                                  {specificHotelBookings.length} Total Records
+                                </span>
+                              </div>
+
+                              {specificHotelBookings.length === 0 ? (
+                                <div className="py-8 text-center space-y-1">
+                                  <span className="text-2xl block">🏨</span>
+                                  <p className="text-xs font-black text-slate-700">No hotel booking payouts recorded yet for this property.</p>
+                                  <p className="text-[11px] text-slate-400">When online guests book rooms at this hotel, their payout settlements will show here.</p>
+                                </div>
+                              ) : (
+                                <div className="divide-y divide-slate-100">
+                                  {specificHotelBookings.map((booking) => {
+                                    const total = Number(booking.totalAmount) || 0;
+                                    const cut = Math.round(total * 0.10);
+                                    const net = total - cut;
+                                    const isSettled = (booking.payoutStatus || '').toLowerCase() === 'settled';
+
+                                    return (
+                                      <div key={booking.id} className="py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                        <div className="space-y-1">
+                                          <div className="flex items-center gap-2">
+                                            <span className="font-black text-slate-900 text-sm">#{booking.id}</span>
+                                            <span className="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-black px-2 py-0.5 rounded-md">
+                                              {booking.roomType || 'Room'}
+                                            </span>
+                                          </div>
+                                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
+                                            <span>Guest: <strong>{booking.guestName}</strong> ({booking.guestPhone})</span>
+                                            <span>•</span>
+                                            <span>Stay: <strong>{booking.checkInDate || booking.slot || 'Booked'}</strong></span>
+                                          </div>
+                                        </div>
+
+                                        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 bg-slate-50 sm:bg-transparent p-2.5 sm:p-0 rounded-xl">
+                                          <div className="text-left sm:text-right space-y-0.5">
+                                            <div className="text-xs font-black text-slate-900">
+                                              ₹{net.toLocaleString('en-IN')} <span className="text-[10px] text-slate-400 font-bold">(Net Payout)</span>
+                                            </div>
+                                            <div className="text-[10px] text-slate-400 font-medium">
+                                              Paid: ₹{total} • Majh Boisar Cut (10%): ₹{cut}
+                                            </div>
+                                          </div>
+
+                                          <div>
+                                            {isSettled ? (
+                                              <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-xl">
+                                                <span>✅ Settled</span>
+                                                {booking.payoutRef && <span className="text-[9px] text-emerald-600 font-bold font-mono">({booking.payoutRef})</span>}
+                                              </span>
+                                            ) : (
+                                              <span className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-xl">
+                                                <span>⏳ Pending Admin Settlement</span>
+                                              </span>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                    </div>
+                  )}
+
+                {/* Subtab Content: Analytics Insights */}
+                {activeSubTab === 'analytics' && (
+                  <div className="space-y-6">
+                    {/* Plan badge */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700">
+                        📊 Analytics — Available on all plans
+                      </span>
+                      {currentPlan === 'Free' && (
+                        <span className="text-[9px] text-slate-400 font-semibold">Upgrade to Pro for Weekly Charts</span>
+                      )}
+                    </div>
+
+                    {/* Stats Counters Grid (Mobile-friendly 2x2 grid) */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+                      {[
+                        { label: 'Profile Views', val: business.views || 0, icon: <Eye className="w-4 h-4 text-teal-600" /> },
+                        { label: 'Phone Clicks', val: business.phoneClicks || 0, icon: <Phone className="w-4 h-4 text-emerald-600" /> },
+                        { label: 'WhatsApp Clicks', val: business.whatsappClicks || 0, icon: <MessageSquare className="w-4 h-4 text-teal-500" /> },
+                        { label: 'Verified Leads', val: (business.leads || []).length, icon: <ClipboardCheck className="w-4 h-4 text-rose-500" /> }
+                      ].map((stat, i) => (
+                        <div key={i} className="border border-slate-200 rounded-xl p-3 bg-white shadow-xs flex items-center justify-between">
+                          <div>
+                            <p className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">{stat.label}</p>
+                            <h4 className="text-base sm:text-lg font-black text-slate-800 mt-0.5">{stat.val}</h4>
+                          </div>
+                          <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 shrink-0">
+                            {stat.icon}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Analytical Charts — Pro only */}
+                    {currentPlan === 'Pro' ? (
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        {/* Views Chart */}
+                        <div className="lg:col-span-2 bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
+                          <h3 className="text-[10px] font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
+                            <span>Traffic Breakdown (Views & Clicks)</span>
+                          </h3>
+                          <div className="h-48">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <AreaChart data={viewsChartData}>
+                                <defs>
+                                  <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#0d9488" stopOpacity={0.2} />
+                                    <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+                                  </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                <XAxis dataKey="name" stroke="#94a3b8" fontSize={10} tickLine={false} />
+                                <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} />
+                                <Tooltip />
+                                <Area type="monotone" dataKey="views" stroke="#0d9488" strokeWidth={2} fillOpacity={1} fill="url(#colorViews)" name="Page Views" />
+                                <Area type="monotone" dataKey="clicks" stroke="#f43f5e" strokeWidth={2} fill="transparent" name="CTAs Clicks" />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+
+                        {/* Ratings Distribution progress breakdown */}
+                        <div className="lg:col-span-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex flex-col justify-between">
+                          <div>
+                            <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                              <Star className="w-4 h-4 text-amber-500 fill-amber-500/10" />
+                              <span>Ratings Distribution</span>
+                            </h3>
+                            <p className="text-[10px] text-slate-405 mb-4">Breakdown of customer star ratings score.</p>
+
+                            <div className="space-y-2.5 text-xs text-slate-700">
+                              {[
+                                { star: '5 Star', count: star5 },
+                                { star: '4 Star', count: star4 },
+                                { star: '3 Star', count: star3 },
+                                { star: '2 Star', count: star2 },
+                                { star: '1 Star', count: star1 }
+                              ].map((row, index) => (
+                                <div key={index} className="flex items-center gap-2">
+                                  <span className="w-12 font-bold whitespace-nowrap">{row.star}</span>
+                                  <div className="flex-1 bg-slate-100 h-2 rounded-full overflow-hidden">
+                                    <div
+                                      className="h-full bg-amber-450 rounded-full"
+                                      style={{ width: `${(row.count / totalReviewsCount) * 100}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-5 text-right font-black">{row.count}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="border-t border-slate-105 pt-3.5 mt-3 text-[10px] text-slate-405 leading-relaxed">
+                            Total customer reviews logged:{' '}
+                            <strong className="text-slate-800 font-extrabold text-xs">{business.reviews.length} ratings</strong>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
+                        <span className="text-2xl shrink-0">📊</span>
+                        <div>
+                          <p className="text-xs font-black text-amber-800">Full Analytics Charts — Growth &amp; Pro Plans (from ₹499/mo)</p>
+                          <p className="text-[10px] text-amber-700 font-semibold mt-1 leading-relaxed">
+                            Your <strong>{currentPlan}</strong> plan includes basic view/click counts above.
+                            Upgrade to a <strong>Paid Plan</strong> to unlock Traffic Charts, Ratings breakdown, and Weekly performance reports.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setActiveSubTab('subscription')}
+                            className="mt-3 bg-gradient-to-r from-teal-500 to-emerald-500 text-white text-[10px] font-black px-4 py-2 rounded-xl cursor-pointer hover:shadow-md transition-all"
+                          >
+                            View Upgrade Plans →
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Subtab Content: Turf & Game Zone Booking Management System */}
+                {activeSubTab === 'turf_bookings' && (
+                  <div className="space-y-5 text-left">
+                    {/* Notice & Counter Banner */}
+                    <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md border border-purple-800/40">
+                      <div>
+                        <h4 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
+                          <Gamepad2 className="w-5 h-5 text-purple-400" />
+                          <span>Turf &amp; Game Slot Booking Management System</span>
+                        </h4>
+                        <p className="text-xs text-purple-200 font-medium mt-1">
+                          Manage walk-in bookings, custom slot surge pricing (₹150 - ₹300), lock/unlock slots, and edit customer details.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="bg-purple-600/80 text-white text-xs font-black px-3 py-1.5 rounded-xl text-center border border-purple-400/30">
+                          Total Records: {turfBookingsList.length}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* ── SECTION 1: ➕ RECORD OFFLINE / WALK-IN BOOKING ── */}
+                    <form onSubmit={handleAddManualTurfBooking} className="bg-white border border-purple-200 p-4 sm:p-5 rounded-2xl space-y-4 text-xs shadow-sm">
+                      <div className="flex items-center justify-between border-b border-purple-100 pb-2.5">
+                        <p className="font-black text-xs text-purple-950 uppercase tracking-wider flex items-center gap-1.5">
+                          <Plus className="w-4 h-4 text-purple-600" /> 1. Add Booking Manually (Walk-in Customer)
+                        </p>
+                        <span className="text-[10px] text-purple-700 font-bold bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                          Custom Amount Allowed 💰
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Customer / Player Name *</label>
+                          <input
+                            type="text"
+                            required
+                            value={manualPlayerName}
+                            onChange={e => setManualPlayerName(e.target.value)}
+                            placeholder="e.g. Rahul Patil"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Mobile Number *</label>
+                          <input
+                            type="text"
+                            value={manualPlayerPhone}
+                            onChange={e => setManualPlayerPhone(e.target.value.replace(/\D/g, ''))}
+                            placeholder="e.g. 9823456789 (10-digits)"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Category</label>
+                          <select
+                            value={manualCategory}
+                            onChange={e => setManualCategory(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
+                          >
+                            <option value="VR & Arcade Gaming">VR &amp; Arcade Gaming</option>
+                            <option value="Snooker">Snooker &amp; Pool</option>
+                            <option value="Box Cricket">Box Cricket Turf</option>
+                            <option value="Football">Football Turf</option>
+                            <option value="Badminton">Badminton Court</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">PS5 Station / Screen</label>
+                          <select
+                            value={manualStation}
+                            onChange={e => setManualStation(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
+                          >
+                            <option value="Screen 1 (PS5 Console #1)">Screen 1 (PS5 Console #1)</option>
+                            <option value="Screen 2 (PS5 Console #2)">Screen 2 (PS5 Console #2)</option>
+                            <option value="Screen 3 (VR Sim #3)">Screen 3 (VR Sim #3)</option>
+                            <option value="Main Turf Court A">Main Turf Court A</option>
+                            <option value="Turf Court B">Turf Court B</option>
+                            <option value="Badminton Court #1">Badminton Court #1</option>
+                            <option value="Snooker Table #1">Snooker Table #1</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Booking Date</label>
+                          <input
+                            type="text"
+                            value={manualDate}
+                            onChange={e => setManualDate(e.target.value)}
+                            placeholder="e.g. Today / 27th July"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Time Slot</label>
+                          <select
+                            value={manualSlot}
+                            onChange={e => {
+                              const slot = e.target.value;
+                              setManualSlot(slot);
+                              const screenKey = `${selectedScreen}_${slot}`;
+                              if (slotPrices[screenKey] || slotPrices[slot]) {
+                                setManualRate(slotPrices[screenKey] || slotPrices[slot]);
+                              }
+                            }}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
+                          >
+                            {['08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '11:00 AM - 12:00 PM', '02:00 PM - 03:00 PM', '04:00 PM - 05:00 PM', '06:00 PM - 07:00 PM', '07:00 PM - 08:00 PM', '08:00 PM - 09:00 PM', '09:00 PM - 10:00 PM'].map(slot => {
+                              const screenKey = `${selectedScreen}_${slot}`;
+                              const price = slotPrices[screenKey] || slotPrices[slot] || '₹200';
+                              return (
+                                <option key={slot} value={slot}>
+                                  {slot} ({price})
+                                </option>
+                              );
+                            })}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Duration</label>
+                          <select
+                            value={manualDuration}
+                            onChange={e => setManualDuration(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
+                          >
+                            <option value="1 Hour">1 Hour</option>
+                            <option value="2 Hours">2 Hours</option>
+                            <option value="3 Hours">3 Hours</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-[9px] text-purple-900 font-black uppercase tracking-wider mb-1">Final Amount (Custom Price) *</label>
+                          <input
+                            type="text"
+                            required
+                            value={manualRate}
+                            onChange={e => setManualRate(e.target.value)}
+                            placeholder="e.g. ₹250 (Editable)"
+                            className="w-full bg-purple-50/70 border border-purple-300 rounded-xl px-3 py-2 text-xs font-black text-purple-900 outline-none focus:border-purple-600"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                        <p className="text-[10px] text-slate-400 font-bold">
+                          💡 Owner can enter any custom discounted price manually at booking time.
+                        </p>
+                        <button
+                          type="submit"
+                          className="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center gap-1.5"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span>Record &amp; Save Booking</span>
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* ── SECTION 2: 🏷️ HOURLY SLOT PRICING & CONTROL MANAGER (MULTI-SCREEN) ── */}
+                    <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                        <div>
+                          <h4 className="font-black text-xs text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <Clock className="w-4 h-4 text-purple-600" /> 2. Slot Control &amp; Surge Pricing Manager
+                          </h4>
+                          <p className="text-[10px] text-slate-400 font-bold mt-0.5">
+                            Manage custom prices &amp; block/unblock slots independently for each screen console.
+                          </p>
+                        </div>
+
+                        {/* 🎮 3-Screen Selection Tabs */}
+                        <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 shrink-0">
+                          {(['Screen 1', 'Screen 2', 'Screen 3'] as const).map(scr => (
+                            <button
+                              key={scr}
+                              type="button"
+                              onClick={() => {
+                                setSelectedScreen(scr);
+                                setManualStation(`${scr} (PS5 OLED)`);
+                              }}
+                              className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1 ${selectedScreen === scr
+                                ? 'bg-purple-700 text-white shadow-2xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                            >
+                              <span>🎮 {scr}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                        {['08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '11:00 AM - 12:00 PM', '02:00 PM - 03:00 PM', '04:00 PM - 05:00 PM', '06:00 PM - 07:00 PM', '07:00 PM - 08:00 PM', '08:00 PM - 09:00 PM', '09:00 PM - 10:00 PM'].map((slot) => {
+                          const screenKey = `${selectedScreen}_${slot}`;
+                          const isClosed = slotControls[screenKey] === 'Closed';
+                          const isBooked = turfBookingsList.some(b => b.timeSlot === slot && (b.station || '').includes(selectedScreen) && b.status !== 'Cancelled');
+                          const currentPrice = slotPrices[screenKey] || slotPrices[slot] || '₹200';
+
+                          return (
+                            <div
+                              key={slot}
+                              className={`p-3 rounded-2xl border transition-all text-xs flex flex-col justify-between space-y-2 ${isClosed
+                                ? 'bg-slate-100 border-slate-300 opacity-80'
+                                : isBooked
+                                  ? 'bg-rose-50/60 border-rose-200'
+                                  : 'bg-purple-50/40 border-purple-200 hover:border-purple-400'
+                                }`}
+                            >
+                              <div>
+                                <div className="flex items-center justify-between text-[10px] font-black">
+                                  <span className="text-slate-700 truncate">{slot.split(' ')[0]} {slot.split(' ')[1]}</span>
+                                  <span className={`px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider font-black ${isClosed
+                                    ? 'bg-slate-800 text-white'
+                                    : isBooked
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-emerald-600 text-white'
+                                    }`}>
+                                    {isClosed ? '🔒 Closed' : isBooked ? '🔴 Booked' : '🟢 Open'}
+                                  </span>
+                                </div>
+                                <p className="text-[10px] text-slate-500 font-semibold mt-0.5">{slot}</p>
+                                <span className="text-[8.5px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded mt-1 inline-block">
+                                  {selectedScreen}
+                                </span>
+                              </div>
+
+                              <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const newP = prompt(`Set custom slot rate for ${slot}:`, currentPrice);
+                                    if (newP && newP.trim()) {
+                                      handleUpdateSlotPrice(slot, newP.trim());
+                                    }
+                                  }}
+                                  className="text-[11px] font-black text-purple-900 bg-white hover:bg-purple-100 border border-purple-200 px-2 py-1 rounded-lg transition-all cursor-pointer shadow-2xs flex items-center gap-1"
+                                  title="Click to edit slot rate"
+                                >
+                                  <span>{currentPrice}</span>
+                                  <Edit className="w-3 h-3 text-purple-600" />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleSlotControl(slot)}
+                                  className={`p-1 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${isClosed
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
+                                    : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                                    }`}
+                                  title={isClosed ? 'Unblock Slot' : 'Block Slot'}
+                                >
+                                  {isClosed ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* ── SECTION 3: 📋 BOOKED SLOTS & PLAYER RECORDS MANAGER ── */}
+                    <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl space-y-4 shadow-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                          <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">3. Player Reservations &amp; Booking Management</h4>
+                          <p className="text-[10px] text-slate-400 font-bold mt-0.5">Filter, search, edit details, or cancel player slot reservations.</p>
+                        </div>
+
+                        {/* Filter Tabs & Search */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
+                            <input
+                              type="text"
+                              value={turfSearchQuery}
+                              onChange={e => setTurfSearchQuery(e.target.value)}
+                              placeholder="Search player / phone..."
+                              className="bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-400 w-44"
+                            />
+                          </div>
+
+                          <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200">
+                            {(['All', 'Confirmed', 'Attended', 'Cancelled'] as const).map(flt => (
+                              <button
+                                key={flt}
+                                type="button"
+                                onClick={() => setTurfBookingFilter(flt)}
+                                className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${turfBookingFilter === flt ? 'bg-purple-700 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                                  }`}
+                              >
+                                {flt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Bookings List Cards */}
+                      <div className="space-y-3">
+                        {(() => {
+                          const filtered = turfBookingsList.filter(b => {
+                            const q = turfSearchQuery.toLowerCase();
+                            const matchesSearch = !q || (b.userName || '').toLowerCase().includes(q) || (b.userPhone || '').includes(q) || (b.refCode || '').toLowerCase().includes(q) || (b.station || '').toLowerCase().includes(q);
+                            if (!matchesSearch) return false;
+
+                            if (turfBookingFilter === 'Confirmed') return b.status === 'Confirmed';
+                            if (turfBookingFilter === 'Attended') return b.status === 'Attended / Visited';
+                            if (turfBookingFilter === 'Cancelled') return b.status === 'Cancelled';
+                            return true;
+                          });
+
+                          if (filtered.length === 0) {
+                            return (
+                              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-slate-500">
+                                <p className="text-xs font-bold">No slot bookings match current filter.</p>
+                              </div>
+                            );
+                          }
+
+                          return filtered.map(b => (
+                            <div
+                              key={b.id}
+                              className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 hover:border-purple-300 transition-all shadow-2xs"
+                            >
+                              <div className="space-y-1.5 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="bg-slate-900 text-white text-[9px] font-black px-2 py-0.5 rounded">
+                                    {b.refCode}
+                                  </span>
+                                  {b.station && (
+                                    <span className="bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded uppercase">
+                                      🎮 {b.station}
+                                    </span>
+                                  )}
+                                  <span className="bg-purple-100 text-purple-900 text-[9px] font-black px-2 py-0.5 rounded">
+                                    {b.category}
+                                  </span>
+                                  <span className={`text-[9px] font-black px-2 py-0.5 rounded ${b.status === 'Attended / Visited'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : b.status === 'Cancelled'
+                                      ? 'bg-rose-100 text-rose-800'
+                                      : 'bg-amber-100 text-amber-900'
+                                    }`}>
+                                    {b.status === 'Attended / Visited' ? '✓ ATTENDED / VISITED' : b.status === 'Cancelled' ? '🚫 CANCELLED' : '⏳ CONFIRMED UPCOMING'}
+                                  </span>
+                                </div>
+
+                                <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+                                  {b.venueName}
+                                </h4>
+
+                                <div className="flex flex-wrap items-center gap-3 text-[10px] text-slate-500 font-bold">
+                                  <span>👤 Player: <strong className="text-slate-900">{b.userName}</strong> ({b.userPhone})</span>
+                                  <span>📅 Date: <strong className="text-slate-800">{b.bookingDate}</strong></span>
+                                  <span>⏰ Slot: <strong className="text-purple-700">{b.timeSlot}</strong> ({b.duration || '1 Hr'})</span>
+                                  <span>💰 Final Rate: <strong className="text-emerald-700 font-black">{b.estRate}</strong></span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0 flex-wrap pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
+                                {b.status !== 'Cancelled' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleTurfAttendance(b.id)}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border flex items-center justify-center gap-1 ${b.status === 'Attended / Visited'
+                                      ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                                      : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
+                                      }`}
+                                  >
+                                    <Check className="w-3.5 h-3.5" />
+                                    <span>{b.status === 'Attended / Visited' ? 'Attended' : 'Mark Visited'}</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditBookingModal(b)}
+                                  className="px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1"
+                                  title="Edit Booking Details"
+                                >
+                                  <Edit className="w-3.5 h-3.5" />
+                                  <span>Edit</span>
+                                </button>
+
+                                {b.status !== 'Cancelled' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleCancelTurfBooking(b.id)}
+                                    className="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1"
+                                    title="Cancel Reservation"
+                                  >
+                                    <span>Cancel</span>
+                                  </button>
+                                )}
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTurfBooking(b.id)}
+                                  className="p-1.5 rounded-xl bg-white text-slate-400 hover:text-rose-600 transition-colors border border-slate-200 cursor-pointer"
+                                  title="Delete Record"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ));
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Subtab Content: Lead Pipeline */}
+                {activeSubTab === 'leads' && (() => {
+                  const bizCatLower = (business?.category || '').toLowerCase();
+                  const bizNameLower = (business?.name || '').toLowerCase();
+                  const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
+                  const isHotelBusiness = !isHospital && (
+                    bizCatLower === 'hotel' ||
+                    bizCatLower === 'hotels' ||
+                    bizCatLower === 'resort' ||
+                    bizCatLower === 'resorts' ||
+                    bizCatLower.includes('hotel') ||
+                    bizCatLower.includes('resort') ||
+                    bizCatLower.includes('guest house') ||
+                    bizCatLower.includes('lodge') ||
+                    bizCatLower.includes('villa') ||
+                    bizCatLower.includes('homestay') ||
+                    bizNameLower.includes('hotel') ||
+                    bizNameLower.includes('resort')
+                  );
+
+                  // Only hotel businesses can see hotel bookings, and only their own bookings
+                  const relevantHotelBookings = isHotelBusiness
+                    ? hotelBookingsList.filter(b => {
+                      if (!b) return false;
+                      if (b.hotelId && (String(b.hotelId) === String(business.id) || String(b.hotelId).toLowerCase().includes(String(business.id).toLowerCase()))) return true;
+                      if (b.hotelName && business.name && (b.hotelName.toLowerCase().includes(business.name.toLowerCase()) || business.name.toLowerCase().includes(b.hotelName.toLowerCase()))) return true;
+                      return false;
+                    })
+                    : [];
+
+                  // Filter out any accidental hotel leads if this business is not a hotel
+                  const filteredBizLeads = (business.leads || []).filter((lead: any) => {
+                    if (!isHotelBusiness && (lead.hotelId || (lead.query && lead.query.includes('Hotel Room Booking')))) {
+                      return false;
+                    }
+                    return true;
+                  });
+
+                  return (
+                    <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-sm space-y-4">
+                      {/* Leads Header */}
+                      <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2 text-left">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Customer Leads</h3>
+                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span>✓ Direct</span>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              alert(`Compiling spreadsheet...\n\nSuccessfully generated: ${business.name}-leads-report.csv`);
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                          >
+                            <ArrowUpRight className="w-3.5 h-3.5 text-slate-700" />
+                            <span>Export CSV</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Hotel Bookings Quick Link ONLY IF hotel business */}
+                      {isHotelBusiness && relevantHotelBookings.length > 0 && (
+                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-left">
+                          <div className="flex items-center gap-2">
+                            <span className="text-base">🏨</span>
+                            <div>
+                              <h4 className="text-xs font-bold text-slate-900">
+                                {relevantHotelBookings.length} Hotel Bookings Received
+                              </h4>
+                              <p className="text-[10px] text-slate-500 font-medium">Manage check-ins, room assignment &amp; tariffs.</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveSubTab('hotel_bookings')}
+                            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-all shadow-2xs cursor-pointer shrink-0"
+                          >
+                            Open Register →
+                          </button>
+                        </div>
+                      )}
+
+                      {filteredBizLeads.length === 0 && relevantHotelBookings.length === 0 ? (
+                        <div className="text-center py-8 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
+                          <ClipboardCheck className="w-8 h-8 text-slate-400 mx-auto mb-1.5" />
+                          <p className="text-xs font-bold text-slate-600">No leads yet</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-3 text-left">
+                          {/* Render Hotel Booking Summary cards ONLY for hotel businesses */}
+                          {isHotelBusiness && relevantHotelBookings.map((hBooking) => (
+                            <div key={hBooking.id} className="bg-white border border-slate-200 p-3 rounded-2xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <h4 className="font-bold text-slate-900 text-xs">{hBooking.guestName}</h4>
+                                  <span className="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-purple-50 text-purple-900 border border-purple-200 font-mono">
+                                    #{hBooking.id}
+                                  </span>
+                                  <span className="text-[10px] text-slate-400 font-medium">{hBooking.createdAt ? hBooking.createdAt.split(',')[0] : 'Today'}</span>
+                                </div>
+
+                                <div className="flex items-center gap-2 text-slate-600 text-[11px] flex-wrap">
+                                  <span className="font-mono text-slate-800 font-bold">+91 {hBooking.guestPhone}</span>
+                                  <span className="text-slate-300">•</span>
+                                  <span>{hBooking.roomCategory || 'AC Room'} ({hBooking.timeSlot || '3h'})</span>
+                                  <span className="text-slate-300">•</span>
+                                  <span className="text-emerald-700 font-bold">₹{hBooking.totalAmount} (Pay on Arrival)</span>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <a
+                                  href={`tel:${hBooking.guestPhone}`}
+                                  className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-[10px]"
+                                >
+                                  <Phone className="w-3 h-3" /> Call
+                                </a>
+                                <a
+                                  href={`https://wa.me/91${hBooking.guestPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${hBooking.guestName}, this is regarding your booking #${hBooking.id} at ${hBooking.hotelName}.`)}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="px-2.5 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-[10px]"
+                                >
+                                  <MessageSquare className="w-3 h-3 fill-white" /> WhatsApp
+                                </a>
+                              </div>
+                            </div>
+                          ))}
+
+                          {/* Customer Inquiries / Business Leads */}
+                          {filteredBizLeads.map((lead) => (
+                            <div key={lead.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3 text-left hover:border-slate-300 transition-colors">
+                              <div className="flex items-center justify-between flex-wrap gap-2">
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-extrabold text-sm text-slate-900">{lead.customerName}</h4>
+                                  <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${lead.status === 'Won'
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : lead.status === 'Lost'
+                                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                                      : 'bg-teal-50 text-teal-700 border border-teal-200'
+                                    }`}>
+                                    {lead.status || 'New'}
+                                  </span>
+                                </div>
+                                <span className="text-[10px] text-slate-400 font-bold">{new Date(lead.createdAt).toLocaleDateString()}</span>
+                              </div>
+
+                              <div className="space-y-1.5 text-xs">
+                                <div className="flex items-center gap-3 text-slate-600 flex-wrap">
+                                  <p><strong className="font-bold text-slate-700">Phone:</strong> {lead.customerPhone || '+91 Not provided'}</p>
+                                  {lead.customerEmail && <p><strong className="font-bold text-slate-700">Email:</strong> {lead.customerEmail}</p>}
+                                </div>
+
+                                <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-slate-700 leading-relaxed text-xs">
+                                  <strong className="font-bold text-slate-500 block mb-0.5 text-[9px] uppercase tracking-wider">Customer Requirement:</strong>
+                                  "{lead.query}"
+                                </div>
+                              </div>
+
+                              {/* Direct Call & WhatsApp & Pipeline Actions */}
+                              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
+                                <div className="flex items-center gap-2">
+                                  {lead.customerPhone && (
+                                    <>
+                                      <a
+                                        href={`tel:${lead.customerPhone}`}
+                                        className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-xs active:scale-95"
+                                      >
+                                        <Phone className="w-3.5 h-3.5" /> Call Customer
+                                      </a>
+                                      <a
+                                        href={`https://wa.me/91${lead.customerPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${lead.customerName}, this is regarding your inquiry with ${business.name} on Majh Boisar.`)}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="px-3 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-xs active:scale-95"
+                                      >
+                                        <MessageSquare className="w-3.5 h-3.5 fill-white" /> WhatsApp
+                                      </a>
+                                    </>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    onClick={() => handleUpdateLeadStatus(lead.id, 'Won')}
+                                    className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold text-[11px] transition-all cursor-pointer"
+                                  >
+                                    Mark Won
+                                  </button>
+                                  <button
+                                    onClick={() => handleUpdateLeadStatus(lead.id, 'Lost')}
+                                    className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] transition-all cursor-pointer"
+                                  >
+                                    Mark Lost
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Subtab Content: Catalog Manager */}
+                {activeSubTab === 'catalog' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+                    {/* Products */}
+                    <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                          <span>Product Inventory Catalog</span>
+                          <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-655 font-bold">{(business.products || []).length} listed</span>
+                        </h3>
+                        <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
+                          Plan limit: {(business.products || []).length}/{catalogLimit} products
+                        </span>
+                      </div>
+
+                      {/* Add Product Form — gated by catalog limit */}
+                      {(business.products || []).length >= catalogLimit ? (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                          <span className="text-lg shrink-0">🔒</span>
+                          <div>
+                            <p className="text-xs font-black text-amber-800">Product limit reached ({catalogLimit} max on {currentPlan} plan)</p>
+                            <p className="text-[10px] text-amber-600 mt-0.5">
+                              {currentPlan === 'Free' ? 'Upgrade to Starter (₹149) for 25 products.' :
+                                currentPlan === 'Starter' ? 'Upgrade to Pro (₹349) for unlimited products & delivery cart.' : ''}
+                            </p>
+                            {currentPlan !== 'Pro' && (
+                              <button onClick={() => setActiveSubTab('subscription')} className="mt-2 text-[10px] font-black text-teal-600 hover:underline cursor-pointer">View Plans →</button>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleAddProduct} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
+                          <p className="font-extrabold text-[10px] text-slate-550 uppercase tracking-wider">Add New Product</p>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Product Name</label>
+                              <input
+                                type="text"
+                                required
+                                value={prodName}
+                                onChange={(e) => setProdName(e.target.value)}
+                                placeholder="e.g. Copper Pipe"
+                                className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Price (INR)</label>
+                              <input
+                                type="number"
+                                required
+                                value={prodPrice}
+                                onChange={(e) => setProdPrice(e.target.value)}
+                                placeholder="e.g. 1500"
+                                className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                              />
+                            </div>
+                          </div>
+                          <div>
+                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description (Optional)</label>
+                            <input
+                              type="text"
+                              value={prodDesc}
+                              onChange={(e) => setProdDesc(e.target.value)}
+                              placeholder="e.g. Durable 1/2 inch copper coil tubing"
+                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                            />
+                          </div>
+
+                          {/* Product Image Attachment */}
+                          <div className="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center gap-3">
+                            <div className="w-10 h-10 rounded bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                              {prodImage ? (
+                                <img src={prodImage} alt="Product" className="w-full h-full object-cover" />
+                              ) : (
+                                <span className="text-lg">📸</span>
+                              )}
+                            </div>
+                            <div className="flex-1">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                id="catalog-prod-img-upload"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  try {
+                                    const compressed = await compressImage(file, 800, 800, 0.75);
+                                    if (compressed) setProdImage(compressed);
+                                  } catch {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                      if (reader.result) setProdImage(reader.result as string);
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                  e.target.value = '';
+                                }}
+                                className="hidden"
+                              />
+                              <div className="flex items-center gap-2">
+                                <label
+                                  htmlFor="catalog-prod-img-upload"
+                                  className="text-[10px] font-black text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded cursor-pointer border border-teal-200 transition-colors inline-block"
+                                >
+                                  {prodImage ? '✓ Change Photo' : '📁 Upload Product Photo'}
+                                </label>
+                                {prodImage && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setProdImage('')}
+                                    className="text-[9px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <button
+                            type="submit"
+                            disabled={addingProduct}
+                            className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
+                            <span>{addingProduct ? 'Adding...' : 'Insert Product'}</span>
+                          </button>
+                        </form>
+                      )}
+
+                      {/* Products list */}
+                      <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        {(business.products || []).length === 0 ? (
+                          <p className="text-xs text-slate-455 py-4 text-center">No products listed.</p>
+                        ) : (
+                          (business.products || []).map((prod) => (
+                            <div key={prod.id} className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
+                              <div className="flex items-center gap-3">
+                                {prod.image && (
+                                  <img src={prod.image} alt={prod.name} className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />
+                                )}
+                                <div>
+                                  <h4 className="font-bold text-slate-800">{prod.name}</h4>
+                                  {prod.description && <p className="text-[10px] text-slate-500 leading-relaxed truncate max-w-sm mt-0.5">{prod.description}</p>}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="font-extrabold text-teal-605">₹{prod.price}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditProduct(prod)}
+                                  className="p-1.5 rounded bg-white text-slate-500 hover:text-teal-600 transition-colors border border-slate-200 cursor-pointer shadow-sm hover:border-teal-300"
+                                  title="Edit Product"
+                                >
+                                  <Edit className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteProduct(prod.id)}
+                                  className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
+                                  title="Delete Product"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
@@ -5790,2447 +8635,197 @@ return (
                         )}
                       </div>
                     </div>
-                  )}
 
-                  {/* ── MODAL: MANUAL TABLE ORDER ENTRY ── */}
-                  {isManualOrderModalOpen && (
-                    <div className="fixed inset-0 z-[700] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200 text-left">
-                      <div className="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl p-5 sm:p-6 space-y-4">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xl">🛎️</span>
-                            <div>
-                              <h3 className="text-sm font-black text-slate-900">Create Table Order</h3>
-                              <p className="text-[10px] text-slate-500 font-bold">Punch in walk-in or counter order to kitchen</p>
-                            </div>
-                          </div>
-                          <button onClick={() => setIsManualOrderModalOpen(false)} className="p-1 text-slate-400 hover:text-slate-700">
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
+                    {/* Services */}
+                    <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                          <span>Services Catalog</span>
+                          <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-650 font-bold">{(business.services || []).length} active</span>
+                        </h3>
+                        <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
+                          Plan limit: {(business.services || []).length}/{catalogLimit} services
+                        </span>
+                      </div>
 
-                        <form onSubmit={handleCreateManualOrder} className="space-y-3">
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Table Number *</label>
-                              <input
-                                type="text"
-                                required
-                                value={newManualOrderTable}
-                                onChange={e => setNewManualOrderTable(e.target.value)}
-                                placeholder="e.g. 1, 2, Cabin 3"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-black text-slate-900 outline-none focus:border-orange-500"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Diner Name</label>
-                              <input
-                                type="text"
-                                value={newManualOrderDiner}
-                                onChange={e => setNewManualOrderDiner(e.target.value)}
-                                placeholder="e.g. Rohan"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
-                              />
-                            </div>
-                          </div>
-
+                      {/* Add Service Form — gated by catalog limit */}
+                      {(business.services || []).length >= catalogLimit ? (
+                        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                          <span className="text-lg shrink-0">🔒</span>
                           <div>
-                            <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Ordered Dishes * (Comma separated)</label>
-                            <textarea
+                            <p className="text-xs font-black text-amber-800">Service limit reached ({catalogLimit} max on {currentPlan} plan)</p>
+                            <p className="text-[10px] text-amber-600 mt-0.5">
+                              {currentPlan === 'Free' ? 'Upgrade to Starter (₹149) for 25 services.' :
+                                currentPlan === 'Starter' ? 'Upgrade to Pro (₹349) for unlimited services.' : ''}
+                            </p>
+                            {currentPlan !== 'Pro' && (
+                              <button onClick={() => setActiveSubTab('subscription')} className="mt-2 text-[10px] font-black text-teal-600 hover:underline cursor-pointer">View Plans →</button>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleAddService} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
+                          <p className="font-extrabold text-[10px] text-slate-555 uppercase tracking-wider">Add New Service</p>
+                          <div>
+                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Name</label>
+                            <input
+                              type="text"
                               required
-                              rows={2}
-                              value={newManualOrderItems}
-                              onChange={e => setNewManualOrderItems(e.target.value)}
-                              placeholder="e.g. Masala Dosa - 110, Filter Coffee - 40"
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
+                              value={srvName}
+                              onChange={(e) => setSrvName(e.target.value)}
+                              placeholder="e.g. General leakage consulting"
+                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                             />
                           </div>
-
-                          <div className="grid grid-cols-2 gap-2">
-                            <div>
-                              <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Total Bill (₹)</label>
-                              <input
-                                type="number"
-                                value={newManualOrderAmount}
-                                onChange={e => setNewManualOrderAmount(e.target.value)}
-                                placeholder="Auto or enter"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[10px] font-black text-slate-600 uppercase mb-1">Chef Note</label>
-                              <input
-                                type="text"
-                                value={newManualOrderNotes}
-                                onChange={e => setNewManualOrderNotes(e.target.value)}
-                                placeholder="e.g. Less spicy"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-orange-500"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
-                            <button
-                              type="button"
-                              onClick={() => setIsManualOrderModalOpen(false)}
-                              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              type="submit"
-                              className="px-5 py-2 rounded-xl text-xs font-black text-white bg-slate-900 hover:bg-black shadow-md cursor-pointer transition-all active:scale-95"
-                            >
-                              Send Order to Kitchen 🚀
-                            </button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  )}
-
-                </div>
-              )}
-
-              {/* ── SUBTAB CONTENT: 🏨 HOTEL ROOM & DESK BOOKING MANAGEMENT ── */}
-              {activeSubTab === 'hotel_bookings' && (() => {
-                const bizCatLower = (business?.category || '').toLowerCase();
-                const bizNameLower = (business?.name || '').toLowerCase();
-                const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
-                return !isHospital && (
-                  bizCatLower === 'hotel' ||
-                  bizCatLower === 'hotels' ||
-                  bizCatLower === 'resort' ||
-                  bizCatLower === 'resorts' ||
-                  bizCatLower.includes('hotel') ||
-                  bizCatLower.includes('resort') ||
-                  bizCatLower.includes('guest house') ||
-                  bizCatLower.includes('lodge') ||
-                  bizCatLower.includes('villa') ||
-                  bizCatLower.includes('homestay') ||
-                  bizNameLower.includes('hotel') ||
-                  bizNameLower.includes('resort')
-                );
-              })() && (
-                  <div className="space-y-3 text-left animate-fade-in">
-
-                    {/* ── DEDICATED HOTEL FRONT DESK HEADER (CLEAN & COMPACT) ── */}
-                    <div className="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs text-left mb-2.5">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-base shrink-0">
-                            🏨
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <h1 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight truncate">
-                                {business?.name || 'Hotel Front Desk'}
-                              </h1>
-                              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-1.5 py-0.2 rounded shrink-0">
-                                ✓ Verified
-                              </span>
-                              <span className="text-xs text-slate-400 hidden sm:inline">•</span>
-                              <span className="text-xs text-slate-500 font-medium truncate hidden sm:inline">
-                                📍 {business?.address?.split(',')[0] || business?.location || 'Boisar West'}
-                              </span>
-                              <span className="text-xs text-slate-400 hidden sm:inline">•</span>
-                              <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-                                📞 {business?.phone || 'Reception'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Right: Switcher (if Admin) or Live Badge & View Live Page Button */}
-                        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-                          {/* 👁️ View Live Public Hotel Page */}
-                          <Link
-                            href={`/hotels/${(() => {
-                              const allH = getAllHotels();
-                              const activeHotelIndex = selectedId >= 99000 ? (selectedId - 99000) : 0;
-                              const currentH = allH[activeHotelIndex] || allH[0] || {};
-                              return (currentH as any)?.slug || (currentH as any)?.id || hotelProfileName.toLowerCase().replace(/\s+/g, '-');
-                            })()}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
-                            title="Open live public hotel page in new tab"
-                          >
-                            <span>👁️ View Live Hotel</span>
-                            <span className="text-[11px]">↗</span>
-                          </Link>
-
-                          {isAdminAuth && (
-                            <div className="flex items-center gap-2">
-                              <select
-                                value={selectedId}
-                                onChange={(e) => setSelectedId(parseInt(e.target.value))}
-                                className="bg-slate-50 hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-semibold px-2 py-1 rounded-lg outline-none cursor-pointer"
-                              >
-                                {getAllHotels().map((h, idx) => (
-                                  <option key={h.id} value={99000 + idx}>
-                                    🏨 {h.name}
-                                  </option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDashboardMode('shop');
-                                  if (activeSubTab === 'hotel_bookings') setActiveSubTab('analytics');
-                                  const firstBiz = businessesList.find(b => b.id < 99000);
-                                  if (firstBiz) setSelectedId(firstBiz.id);
-                                }}
-                                className="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer"
-                                title="Switch to Businesses & Shops Dashboard"
-                              >
-                                <span>🛍️ Businesses</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDashboardMode('property');
-                                  setActiveSubTab('property_leads');
-                                }}
-                                className="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0 cursor-pointer"
-                                title="Switch to Properties Dashboard"
-                              >
-                                <span>🏢 Properties</span>
-                              </button>
-                              <Link
-                                href="/adminmb"
-                                className="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 shrink-0"
-                              >
-                                <span>← Admin</span>
-                              </Link>
-                            </div>
-                          )}
-                          {!isAdminAuth && (
-                            <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold">
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                              <span>Live on Portal</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* PMS Tabs */}
-                      <div className="flex items-center gap-1.5 pt-2 overflow-x-auto no-scrollbar">
-                        <button
-                          type="button"
-                          onClick={() => setHotelDeskView('profile')}
-                          className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'profile'
-                              ? 'bg-slate-900 text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
-                            }`}
-                        >
-                          <span>🏨 Hotel Info &amp; Photos</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setHotelDeskView('tariffs')}
-                          className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'tariffs'
-                              ? 'bg-slate-900 text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
-                            }`}
-                        >
-                          <span>🛏️ Rooms, Rates &amp; Breakfast</span>
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${hotelDeskView === 'tariffs' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
-                            {hotelRoomsList.length}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setHotelDeskView('register')}
-                          className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'register'
-                              ? 'bg-slate-900 text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
-                            }`}
-                        >
-                          <span>📋 Guest Bookings</span>
-                          <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${hotelDeskView === 'register' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
-                            {specificHotelBookings.length}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setHotelDeskView('payouts')}
-                          className={`py-1.5 px-3 rounded-lg text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${hotelDeskView === 'payouts'
-                              ? 'bg-slate-900 text-white font-bold shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900 font-medium hover:bg-slate-100'
-                            }`}
-                        >
-                          <span>💰 Payouts</span>
-                          <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1 rounded">
-                            90%
-                          </span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* ══════════════════════════════════════════════════════
-                        VIEW 1: MAJH BOISAR ONLINE PORTAL BOOKINGS & RECEPTION
-                       ══════════════════════════════════════════════════════ */}
-                    {hotelDeskView === 'register' && (
-                      <div className="space-y-2.5">
-
-                        {/* 4 Clean Minimal Stats */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-left">
-                          <div className="bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-xl flex items-center justify-between">
-                            <div>
-                              <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wide block">Aaj Ki Kamai</span>
-                              <span className="text-base sm:text-lg font-extrabold text-emerald-950">₹{hotelDeskMetrics.todayCollection.toLocaleString('en-IN')}</span>
-                            </div>
-                            <span className="text-lg">💰</span>
-                          </div>
-
-                          <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between">
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Total Bookings</span>
-                              <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.totalBookingsCount}</span>
-                            </div>
-                            <span className="text-lg">🌐</span>
-                          </div>
-
-                          <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between shadow-2xs">
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Active In Hotel</span>
-                              <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.checkedInCount} Guests</span>
-                            </div>
-                            <span className="text-lg">🛏️</span>
-                          </div>
-
-                          <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between shadow-2xs">
-                            <div>
-                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">Pending Arrival</span>
-                              <span className="text-base sm:text-lg font-extrabold text-slate-900">{hotelDeskMetrics.confirmedCount} Pending</span>
-                            </div>
-                            <span className="text-lg">⏳</span>
-                          </div>
-                        </div>
-
-                        {/* Clean Short Availability Strip */}
-                        <div className="bg-white border border-slate-200 px-3 py-2 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                            <span className="font-bold text-slate-700 flex items-center gap-1 text-[11px] uppercase tracking-wide">
-                              <span>⚡</span> Availability:
-                            </span>
-
-                            {/* AC */}
-                            <button
-                              type="button"
-                              onClick={() => handleToggleRoomAvailability('ac')}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hotelAvailability.ac
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
-                                }`}
-                              title="Click to toggle AC Room status"
-                            >
-                              <span>❄️ AC</span>
-                              <span className={`w-2 h-2 rounded-full ${hotelAvailability.ac ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                              <span className="text-[11px]">{hotelAvailability.ac ? 'Open' : 'Sold Out'}</span>
-                            </button>
-
-                            {/* Non-AC */}
-                            <button
-                              type="button"
-                              onClick={() => handleToggleRoomAvailability('non_ac')}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hotelAvailability.non_ac
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
-                                }`}
-                              title="Click to toggle Non-AC Room status"
-                            >
-                              <span>🌀 Non-AC</span>
-                              <span className={`w-2 h-2 rounded-full ${hotelAvailability.non_ac ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                              <span className="text-[11px]">{hotelAvailability.non_ac ? 'Open' : 'Sold Out'}</span>
-                            </button>
-
-                            {/* Hourly Stays */}
-                            <button
-                              type="button"
-                              onClick={handleToggleHourlyBookings}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${hourlyBookingsEnabled
-                                  ? 'bg-slate-900 text-white shadow-2xs'
-                                  : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
-                                }`}
-                              title="Click to toggle Hourly Stays (3h/6h/12h)"
-                            >
-                              <span>⏱️ Hourly</span>
-                              <span className={`w-2 h-2 rounded-full ${hourlyBookingsEnabled ? 'bg-emerald-400' : 'bg-slate-400'}`} />
-                              <span className="text-[11px]">{hourlyBookingsEnabled ? 'Active' : 'Off'}</span>
-                            </button>
-
-                            {/* Pay at Hotel Toggle */}
-                            <button
-                              type="button"
-                              onClick={handleTogglePayAtHotel}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${payAtHotelEnabled
-                                  ? 'bg-emerald-800 text-white shadow-2xs hover:bg-emerald-900'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100'
-                                }`}
-                              title="Click to toggle Pay at Hotel (Cash / UPI at Reception)"
-                            >
-                              <span>🏨 Pay at Hotel</span>
-                              <span className={`w-2 h-2 rounded-full ${payAtHotelEnabled ? 'bg-emerald-300' : 'bg-rose-500'}`} />
-                              <span className="text-[11px]">{payAtHotelEnabled ? 'Allowed' : 'Online Only'}</span>
-                            </button>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setHotelDeskView('tariffs')}
-                            className="text-[11px] font-bold text-slate-600 hover:text-slate-900 hover:underline flex items-center gap-1 cursor-pointer"
-                          >
-                            <span>Edit Rates →</span>
-                          </button>
-                        </div>
-
-                        {/* ══════════════════════════════════════════════════════
-                            HOTEL BOOKINGS REGISTER (CLEAN & SIMPLE)
-                           ══════════════════════════════════════════════════════ */}
-                        <div className="bg-white border border-slate-200 p-3 sm:p-3.5 rounded-2xl space-y-2.5 shadow-2xs text-left">
-                          <div className="flex flex-wrap items-center justify-between gap-2.5">
-                            {/* Filter Pills */}
-                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                              {[
-                                { id: 'All', label: 'All', count: specificHotelBookings.filter(Boolean).length },
-                                { id: 'Confirmed', label: 'Confirmed', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Confirmed')).length },
-                                { id: 'Checked-In', label: 'Checked-In', count: specificHotelBookings.filter(b => b && ((b?.status || '').includes('Checked-In') || (b?.status || '').includes('Assigned') || (b?.status || '').includes('Active'))).length },
-                                { id: 'Completed', label: 'Completed', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Completed')).length },
-                                { id: 'Cancelled', label: 'Cancelled', count: specificHotelBookings.filter(b => b && (b?.status || '').includes('Cancelled')).length }
-                              ].map(filter => (
-                                <button
-                                  key={filter.id}
-                                  type="button"
-                                  onClick={() => setHotelBookingFilter(filter.id as any)}
-                                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all flex items-center gap-1.5 ${hotelBookingFilter === filter.id
-                                      ? 'bg-slate-900 text-white shadow-xs'
-                                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                    }`}
-                                >
-                                  <span>{filter.label}</span>
-                                  <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${hotelBookingFilter === filter.id ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>
-                                    {filter.count}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-
-                            {/* Search guest / phone / pass */}
-                            <div className="flex items-center gap-1.5 w-full sm:w-auto">
-                              <div className="relative flex-1 sm:w-56">
-                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                                <input
-                                  type="text"
-                                  value={hotelSearchQuery}
-                                  onChange={e => setHotelSearchQuery(e.target.value)}
-                                  placeholder="Search guest or phone..."
-                                  className="w-full pl-8 pr-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-slate-800 transition-all"
-                                />
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const csvRows = [
-                                    ['Ref', 'Guest Name', 'Phone', 'Stay Type', 'Time Slot', 'Room', 'Tariff', 'Status'],
-                                    ...specificHotelBookings.map(b => [
-                                      b.id || '',
-                                      b.guestName || '',
-                                      b.guestPhone || '',
-                                      b.stayType || '',
-                                      b.timeSlot || '',
-                                      b.roomType || '',
-                                      b.totalAmount || '',
-                                      b.status || ''
-                                    ])
-                                  ];
-                                  const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.join(',')).join('\n');
-                                  const encodedUri = encodeURI(csvContent);
-                                  const link = document.createElement('a');
-                                  link.setAttribute('href', encodedUri);
-                                  link.setAttribute('download', `hotel_bookings_${new Date().toISOString().split('T')[0]}.csv`);
-                                  document.body.appendChild(link);
-                                  link.click();
-                                  document.body.removeChild(link);
-                                }}
-                                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
-                                title="Export Bookings to CSV"
-                              >
-                                <span>📥</span>
-                                <span className="hidden sm:inline">Export</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => window.print()}
-                                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
-                                title="Print Register"
-                              >
-                                <span>🖨️</span>
-                                <span className="hidden sm:inline">Print</span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Booking Passes Grid */}
-                        {(() => {
-                          const baseList = isAdminAuth ? hotelBookingsList : specificHotelBookings;
-                          const filtered = baseList.filter(b => {
-                            if (!b) return false;
-                            const matchesFilter = hotelBookingFilter === 'All' || (b?.status || '').includes(hotelBookingFilter);
-                            const q = hotelSearchQuery.toLowerCase();
-                            const matchesSearch = !q ||
-                              (b?.guestName || '').toLowerCase().includes(q) ||
-                              (b?.guestPhone || '').includes(q) ||
-                              (b?.id || '').toLowerCase().includes(q) ||
-                              (b?.hotelName || '').toLowerCase().includes(q);
-
-                            return matchesFilter && matchesSearch;
-                          });
-
-                          if (filtered.length === 0) {
-                            return (
-                              <div className="text-center py-12 bg-white rounded-3xl border border-dashed border-slate-200 p-6 space-y-2">
-                                <Building className="w-10 h-10 text-slate-300 mx-auto" />
-                                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">No Online Bookings Found</h4>
-                                <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                                  When guests book online through the Majh Boisar portal, their stay passes will appear right here automatically.
-                                </p>
-                              </div>
-                            );
-                          }
-
-                          return (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left">
-                              {filtered.map(booking => {
-                                const cleanPhone = (booking.guestPhone || '').replace(/\D/g, '');
-                                const isCheckedIn = (booking.status || '').includes('Checked-In') || (booking.status || '').includes('Active') || (booking.status || '').includes('Assigned');
-                                const isCancelled = (booking.status || '').includes('Cancelled');
-                                const isCompleted = (booking.status || '').includes('Completed');
-
-                                return (
-                                  <div
-                                    key={booking.id}
-                                    className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between space-y-2.5"
-                                  >
-                                    {/* Top Row: Ref ID + Date + Status */}
-                                    <div className="flex justify-between items-center border-b border-slate-100 pb-2">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded font-mono">
-                                          #{booking.id}
-                                        </span>
-                                        <span className="text-[10px] text-slate-400 font-medium">
-                                          {booking.checkInDate || booking.date || 'Today'}
-                                        </span>
-                                      </div>
-
-                                      <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${isCheckedIn
-                                          ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                          : isCancelled
-                                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                                            : isCompleted
-                                              ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                                              : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                        }`}>
-                                        {booking.status || 'Confirmed'}
-                                      </span>
-                                    </div>
-
-                                    {/* Guest Details & Stay info */}
-                                    <div className="grid grid-cols-2 gap-2 text-xs">
-                                      <div>
-                                        <span className="text-[10px] text-slate-400 font-bold block">Online Guest</span>
-                                        <span className="font-bold text-slate-900 block truncate">{booking.guestName}</span>
-                                        <span className="text-[11px] text-slate-500 font-medium font-mono">+91 {booking.guestPhone}</span>
-                                      </div>
-
-                                      <div>
-                                        <span className="text-[10px] text-slate-400 font-bold block">Stay &amp; Room</span>
-                                        <span className="font-bold text-slate-800 block truncate">{booking.timeSlot || booking.stayType || '3 Hours Stay'}</span>
-                                        <span className="text-[10px] text-emerald-700 font-bold">{booking.roomCategory || 'Deluxe AC Room'}</span>
-                                      </div>
-                                    </div>
-
-                                    {/* Room Assignment & Total */}
-                                    <div className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
-                                      <div className="flex items-center gap-1.5">
-                                        <span className="text-[10px] font-bold text-slate-500">Allot Room:</span>
-                                        <input
-                                          type="text"
-                                          defaultValue={booking.assignedRoom || '101'}
-                                          onBlur={(e) => handleUpdateHotelBookingStatus(booking.id, booking.status || 'Confirmed', e.target.value)}
-                                          placeholder="101"
-                                          className="w-20 bg-white border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center outline-none focus:border-slate-800 shadow-2xs"
-                                        />
-                                      </div>
-
-                                      <div className="text-right">
-                                        <span className={`text-[9px] block font-extrabold uppercase ${booking.paymentMode === 'Online' ? 'text-indigo-600' : 'text-emerald-700'}`}>
-                                          {booking.paymentMode === 'Online' ? '💳 Paid Online' : '🏨 Pay at Hotel'}
-                                        </span>
-                                        <span className="text-sm font-black text-slate-900">₹{booking.totalAmount}</span>
-                                      </div>
-                                    </div>
-
-                                    {/* Compact Action Buttons */}
-                                    <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
-                                      <a
-                                        href={`tel:+91${cleanPhone}`}
-                                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-2xs"
-                                      >
-                                        <Phone className="w-3 h-3" />
-                                        <span>Call</span>
-                                      </a>
-
-                                      <button
-                                        type="button"
-                                        onClick={() => handleTriggerWhatsAppPass({
-                                          roomNo: booking.assignedRoom || '101',
-                                          guestName: booking.guestName,
-                                          phone: cleanPhone,
-                                          checkIn: booking.checkInDate || booking.date || 'Today',
-                                          duration: booking.timeSlot || booking.stayType || '3 Hours Stay',
-                                          amount: `₹${booking.totalAmount}`,
-                                          passId: booking.id
-                                        })}
-                                        className="bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg flex items-center justify-center gap-1 shadow-2xs cursor-pointer"
-                                        title="Send Official Stay Pass & Receipt to Guest's WhatsApp"
-                                      >
-                                        <MessageSquare className="w-3 h-3 fill-white" />
-                                        <span>Stay Pass</span>
-                                      </button>
-
-                                      {!isCheckedIn && !isCompleted && !isCancelled && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleUpdateHotelBookingStatus(booking.id, 'Checked-In (Active Stay)')}
-                                          className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px] py-1.5 px-2.5 rounded-lg transition-colors ml-auto cursor-pointer shadow-2xs"
-                                        >
-                                          Check-In
-                                        </button>
-                                      )}
-
-                                      {isCheckedIn && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleUpdateHotelBookingStatus(booking.id, 'Completed / Checked-Out')}
-                                          className="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-[10px] py-1.5 px-2 rounded-lg border border-emerald-200 transition-colors ml-auto cursor-pointer"
-                                        >
-                                          Check-Out
-                                        </button>
-                                      )}
-
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteHotelBooking(booking.id)}
-                                        className="text-slate-400 hover:text-rose-600 text-[10px] font-medium p-1 cursor-pointer"
-                                        title="Delete Pass"
-                                      >
-                                        ✕
-                                      </button>
-                                    </div>
-
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          );
-                        })()}
-
-                        {/* WHATSAPP DIGITAL STAY PASS & RECEIPT MODAL */}
-                        {whatsAppPassModal && whatsAppPassModal.isOpen && (
-                          <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-                            <div className="bg-white rounded-t-3xl sm:rounded-2xl p-4 sm:p-6 max-w-md w-full shadow-2xl space-y-3.5 border border-slate-200 text-left max-h-[92vh] overflow-y-auto">
-                              {/* Mobile Drag Pill */}
-                              <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto sm:hidden -mt-1 mb-1" />
-                              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xl">📲</span>
-                                  <div>
-                                    <h4 className="font-black text-sm sm:text-base text-slate-900">Send WhatsApp Stay Pass</h4>
-                                    <p className="text-[10px] text-slate-500 font-medium">Digital stay pass, Google Maps location &amp; payment receipt</p>
-                                  </div>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setWhatsAppPassModal(null)}
-                                  className="text-slate-400 hover:text-slate-600 text-base font-bold p-1 cursor-pointer"
-                                >
-                                  ✕
-                                </button>
-                              </div>
-
-                              <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2 text-xs">
-                                <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
-                                  <span className="text-slate-500 font-medium">Guest Name</span>
-                                  <input
-                                    type="text"
-                                    value={whatsAppPassModal.guestName}
-                                    onChange={(e) => setWhatsAppPassModal({ ...whatsAppPassModal, guestName: e.target.value })}
-                                    placeholder="Guest Name"
-                                    className="font-bold text-slate-900 text-right bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-xs outline-none focus:border-slate-800"
-                                  />
-                                </div>
-
-                                <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
-                                  <span className="text-slate-500 font-medium">Allotted Room</span>
-                                  <span className="font-bold text-slate-900 font-mono">Room {whatsAppPassModal.roomNo}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
-                                  <span className="text-slate-500 font-medium">Stay Duration</span>
-                                  <span className="font-semibold text-slate-800">{whatsAppPassModal.duration}</span>
-                                </div>
-
-                                <div className="flex items-center justify-between border-b border-slate-200/60 pb-1.5">
-                                  <span className="text-slate-500 font-medium">Amount</span>
-                                  <span className="font-black text-slate-900 font-mono">{whatsAppPassModal.amount}</span>
-                                </div>
-
-                                <div>
-                                  <label className="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                                    Recipient WhatsApp Mobile Number *
-                                  </label>
-                                  <div className="relative">
-                                    <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400 font-mono">+91</span>
-                                    <input
-                                      type="tel"
-                                      maxLength={10}
-                                      value={whatsAppPassModal.phone}
-                                      onChange={(e) => setWhatsAppPassModal({ ...whatsAppPassModal, phone: e.target.value.replace(/\D/g, '') })}
-                                      placeholder="9820123456"
-                                      className="w-full bg-white border border-slate-300 rounded-xl pl-11 pr-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Action Buttons */}
-                              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const msg = getFormattedStayPassMessage(whatsAppPassModal);
-                                    navigator.clipboard.writeText(msg);
-                                    showToast('📋 Stay Pass copied to clipboard!', 'info');
-                                  }}
-                                  className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5"
-                                >
-                                  <span>📋</span>
-                                  <span>Copy</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => executeSendWhatsAppPass(whatsAppPassModal.phone)}
-                                  className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-98 text-white text-xs font-black py-2.5 px-4 rounded-xl shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
-                                >
-                                  <MessageSquare className="w-4 h-4 fill-white" />
-                                  <span>Send on WhatsApp</span>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* ══════════════════════════════════════════════════════
-                        VIEW 2: 🛏️ ROOMS, RATES & BREAKFAST SETTINGS
-                       ══════════════════════════════════════════════════════ */}
-                    {hotelDeskView === 'tariffs' && (
-                      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5 text-left">
-                        {/* Top Header & Fast Toggles */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                           <div>
-                            <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
-                              <span>🛏️</span> Hotel Room Inventory, Rates &amp; Breakfast
-                            </h4>
-                            <p className="text-xs text-slate-500 font-medium mt-0.5">
-                              Configure room tariffs, check-in timings, and toggle Free Breakfast for each room.
-                            </p>
+                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Consultation / Service Price (Optional)</label>
+                            <input
+                              type="number"
+                              value={srvPrice}
+                              onChange={(e) => setSrvPrice(e.target.value)}
+                              placeholder="e.g. 500 (Leave blank for Price on Request)"
+                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                            />
                           </div>
-
-                          <div className="flex flex-wrap items-center gap-2">
-                            {/* Hourly Stays Toggle */}
-                            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
-                              <span className="text-[11px] font-bold text-slate-700">Hourly Day-Stays:</span>
-                              <button
-                                type="button"
-                                onClick={handleToggleHourlyBookings}
-                                className={`px-2.5 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${hourlyBookingsEnabled
-                                    ? 'bg-emerald-600 text-white shadow-2xs'
-                                    : 'bg-slate-400 text-white shadow-2xs'
-                                  }`}
-                              >
-                                {hourlyBookingsEnabled ? '🟢 Enabled' : '⚪ Disabled'}
-                              </button>
-                            </div>
-
-                            {/* Pay at Hotel Toggle */}
-                            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
-                              <span className="text-[11px] font-bold text-slate-700">Pay at Hotel:</span>
-                              <button
-                                type="button"
-                                onClick={handleTogglePayAtHotel}
-                                className={`px-2.5 py-0.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${payAtHotelEnabled
-                                    ? 'bg-emerald-600 text-white shadow-2xs'
-                                    : 'bg-amber-600 text-white shadow-2xs'
-                                  }`}
-                              >
-                                {payAtHotelEnabled ? '🟢 Allowed (₹0 Advance)' : '🟡 Online Payment Only'}
-                              </button>
-                            </div>
+                          <div>
+                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Description (Optional)</label>
+                            <textarea
+                              rows={2}
+                              value={srvDesc}
+                              onChange={(e) => setSrvDesc(e.target.value)}
+                              placeholder="Describe what is included in this service (scope, terms, deliverables)..."
+                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none resize-none"
+                            />
                           </div>
-                        </div>
-
-                        {/* ⏱️ Timings & Operating Window */}
-                        <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                            ⏱️ Check-In &amp; Check-Out Rules
-                          </span>
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                🌙 Standard Check-In
-                              </label>
-                              <input
-                                type="text"
-                                value={nightStayCheckIn}
-                                onChange={e => setNightStayCheckIn(e.target.value)}
-                                placeholder="12:00 PM"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                              />
-                            </div>
-
-                            <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                🌅 Morning Check-Out
-                              </label>
-                              <input
-                                type="text"
-                                value={nightStayCheckOut}
-                                onChange={e => setNightStayCheckOut(e.target.value)}
-                                placeholder="11:00 AM"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                              />
-                            </div>
-
-                            <div className="bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
-                              <label className="block text-[10px] font-bold text-slate-600 mb-1">
-                                ☀️ Day-Stay Window
-                              </label>
-                              <input
-                                type="text"
-                                value={dayStayTimingWindow}
-                                onChange={e => setDayStayTimingWindow(e.target.value)}
-                                placeholder="09:00 AM – 07:00 PM"
-                                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 🛏️ Current Room Categories List */}
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <h5 className="font-bold text-xs sm:text-sm text-slate-900 flex items-center gap-1.5">
-                              <span>🏨</span> Active Room Categories ({hotelRoomsList.length})
-                            </h5>
-                            <span className="text-[11px] text-slate-500 font-medium">
-                              Click on &quot;Breakfast&quot; button to toggle free breakfast option for guests
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            {hotelRoomsList.map((room, rIdx) => {
-                              const hasBreakfast = Boolean(
-                                room.hasBreakfast ||
-                                room.breakfastIncluded ||
-                                (Array.isArray(room.amenities) && room.amenities.some((a: string) => a.toLowerCase().includes('breakfast')))
-                              );
-
-                              return (
-                                <div
-                                  key={room.id || rIdx}
-                                  className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 shadow-2xs hover:shadow-xs transition-shadow relative"
-                                >
-                                  {/* Top Row: Image, Name, Bed Type & Change Photo */}
-                                  <div className="flex items-start gap-3">
-                                    <div className="relative group w-16 h-16 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200 shadow-2xs">
-                                      <img
-                                        src={room.image || hotelDashboardGallery[0] || 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800&auto=format&fit=crop&q=80'}
-                                        alt={room.name}
-                                        className="w-full h-full object-cover"
-                                      />
-                                      <label
-                                        htmlFor={`room-img-change-${room.id}`}
-                                        className="absolute inset-0 bg-black/60 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-[9px] font-bold text-center p-1"
-                                        title="Change Room Photo from Gallery"
-                                      >
-                                        <span>📷 Change</span>
-                                      </label>
-                                      <input
-                                        id={`room-img-change-${room.id}`}
-                                        type="file"
-                                        accept="image/*"
-                                        className="hidden"
-                                        onChange={async (e) => {
-                                          const file = e.target.files?.[0];
-                                          if (!file) return;
-                                          try {
-                                            const c = await compressImage(file, 1000, 1000, 0.75);
-                                            if (c) handleUpdateRoomImage(room.id, c);
-                                          } catch (err) { }
-                                          e.target.value = '';
-                                        }}
-                                      />
-                                    </div>
-                                    <div className="min-w-0 flex-1 space-y-0.5">
-                                      <div className="flex items-center justify-between gap-2">
-                                        <h6 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
-                                          {room.name}
-                                        </h6>
-                                        <button
-                                          type="button"
-                                          onClick={() => handleDeleteHotelRoom(room.id)}
-                                          className="text-[11px] text-rose-600 hover:text-rose-800 font-bold cursor-pointer shrink-0"
-                                          title="Delete Room"
-                                        >
-                                          ✕ Delete
-                                        </button>
-                                      </div>
-                                      <p className="text-[11px] text-slate-500 font-medium">
-                                        🛏️ {room.bedType || '1 Queen bed'} • Max {room.maxGuests || 2} Guests
-                                      </p>
-                                      <label
-                                        htmlFor={`room-img-change-${room.id}`}
-                                        className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 hover:text-blue-800 cursor-pointer pt-0.5"
-                                      >
-                                        <span>📷 Change Photo</span>
-                                      </label>
-                                    </div>
-                                  </div>
-
-                                  {/* Rate Inputs */}
-                                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
-                                    <div>
-                                      <label className="block text-[9.5px] font-bold text-slate-600 uppercase mb-0.5">
-                                        🌙 Night Stay (₹)
-                                      </label>
-                                      <div className="relative">
-                                        <span className="absolute left-2.5 top-1.5 text-xs font-bold text-slate-400">₹</span>
-                                        <input
-                                          type="number"
-                                          value={room.nightRate || ''}
-                                          onChange={e => handleUpdateRoomRate(room.id, 'nightRate', Number(e.target.value))}
-                                          className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-6 pr-2 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                                        />
-                                      </div>
-                                    </div>
-
-                                    <div>
-                                      <label className="block text-[9.5px] font-bold text-slate-600 uppercase mb-0.5">
-                                        ☀️ Day Stay (3h) (₹)
-                                      </label>
-                                      <div className="relative">
-                                        <span className="absolute left-2.5 top-1.5 text-xs font-bold text-slate-400">₹</span>
-                                        <input
-                                          type="number"
-                                          value={room.hourly3h || ''}
-                                          onChange={e => handleUpdateRoomRate(room.id, 'hourly3h', Number(e.target.value))}
-                                          className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-6 pr-2 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                                        />
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  {/* 🍳 Free Breakfast Toggle Button */}
-                                  <div className="flex items-center justify-between pt-1 border-t border-slate-100 bg-slate-50/60 p-2 rounded-lg">
-                                    <div className="space-y-0.2">
-                                      <span className="text-[11px] font-bold text-slate-800 block flex items-center gap-1">
-                                        <span>🍳</span> Complimentary Breakfast
-                                      </span>
-                                      <span className="text-[9.5px] text-slate-500 font-medium">
-                                        {hasBreakfast ? 'Guest sees Breakfast option' : 'Guest sees Room Only'}
-                                      </span>
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      onClick={() => handleToggleRoomBreakfast(room.id)}
-                                      className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 shadow-2xs ${hasBreakfast
-                                          ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                          : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                                        }`}
-                                    >
-                                      <span>{hasBreakfast ? '✓ Breakfast Included' : '+ Offer Breakfast'}</span>
-                                    </button>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* ➕ Add New Room Category Form */}
-                        <div className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 space-y-3">
-                          <h6 className="font-bold text-xs text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
-                            <span>+</span> Add New Room Category to Inventory
-                          </h6>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Room Category Title *</label>
-                              <input
-                                type="text"
-                                placeholder="e.g. Deluxe King Room / Family Suite"
-                                value={newRoomName}
-                                onChange={e => setNewRoomName(e.target.value)}
-                                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Bed Type</label>
-                              <select
-                                value={newRoomBed}
-                                onChange={e => setNewRoomBed(e.target.value)}
-                                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none"
-                              >
-                                <option value="1 Queen bed">1 Queen bed</option>
-                                <option value="1 King bed">1 King bed</option>
-                                <option value="2 Single beds">2 Single beds</option>
-                                <option value="1 King bed + Sofa">1 King bed + Sofa</option>
-                              </select>
-                            </div>
-
-                            <div>
-                              <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Night Rate (₹) *</label>
-                              <input
-                                type="number"
-                                placeholder="1899"
-                                value={newRoomNight}
-                                onChange={e => setNewRoomNight(e.target.value)}
-                                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Room Photos & Gallery Upload Section */}
-                          <div className="space-y-2 pt-1 border-t border-slate-200/80">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div>
-                                <label className="block text-xs font-bold text-slate-800">
-                                  📸 Room Photos &amp; Gallery
-                                </label>
-                                <p className="text-[10px] text-slate-500">
-                                  Apne phone ya computer gallery se room photos select karein (Bed, Washroom, AC room).
-                                </p>
-                              </div>
-
-                              <label
-                                htmlFor="new-room-gallery-file"
-                                className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl cursor-pointer transition-all shadow-xs flex items-center gap-1.5 shrink-0"
-                              >
-                                <span>📁 Choose from Gallery / Phone</span>
-                                <input
-                                  id="new-room-gallery-file"
-                                  type="file"
-                                  multiple
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={handleRoomPhotoUpload}
-                                />
-                              </label>
-                            </div>
-
-                            {/* Gallery Previews Grid */}
-                            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                              {/* Primary Image Preview if set */}
-                              {newRoomImage && (
-                                <div className="relative group w-20 h-20 rounded-xl overflow-hidden border-2 border-blue-600 shadow-xs bg-slate-100 shrink-0">
-                                  <img
-                                    src={newRoomImage}
-                                    alt="Room Preview"
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <span className="absolute bottom-0 inset-x-0 bg-blue-600 text-white text-[9px] font-black text-center py-0.5">
-                                    Main Photo
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      if (newRoomGallery.length > 1) {
-                                        const remaining = newRoomGallery.filter(url => url !== newRoomImage);
-                                        setNewRoomImage(remaining[0] || '');
-                                        setNewRoomGallery(remaining);
-                                      } else {
-                                        setNewRoomImage('');
-                                        setNewRoomGallery([]);
-                                      }
-                                    }}
-                                    className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold cursor-pointer transition-colors"
-                                    title="Remove Photo"
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                              )}
-
-                              {/* Additional Gallery Photos */}
-                              {newRoomGallery.filter(url => url !== newRoomImage).map((url, gIdx) => (
-                                <div
-                                  key={gIdx}
-                                  className="relative group w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100 shrink-0"
-                                >
-                                  <img
-                                    src={url}
-                                    alt={`Room Photo ${gIdx + 2}`}
-                                    className="w-full h-full object-cover"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => setNewRoomImage(url)}
-                                    className="absolute bottom-0 inset-x-0 bg-slate-900/80 hover:bg-blue-600 text-white text-[8px] font-bold text-center py-0.5 cursor-pointer transition-colors"
-                                    title="Set as Main Photo"
-                                  >
-                                    Set Main
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setNewRoomGallery(prev => prev.filter(img => img !== url))}
-                                    className="absolute top-1 right-1 w-5 h-5 bg-black/70 hover:bg-rose-600 text-white rounded-full flex items-center justify-center text-[10px] font-bold cursor-pointer transition-colors"
-                                    title="Remove Photo"
-                                  >
-                                    ✕
-                                  </button>
-                                </div>
-                              ))}
-
-                              {/* Empty placeholder to add more */}
-                              <label
-                                htmlFor="new-room-gallery-file"
-                                className="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-500 bg-white hover:bg-blue-50/40 text-slate-400 hover:text-blue-600 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all shrink-0 text-center p-1"
-                              >
-                                <span className="text-lg">📷</span>
-                                <span className="text-[9px] font-bold leading-tight">+ Add Photo</span>
-                              </label>
-                            </div>
-
-                            {/* Or paste custom URL if needed */}
-                            <div className="pt-1.5 flex items-center gap-2">
-                              <span className="text-[10px] text-slate-400 font-bold shrink-0">Or Paste Image Link:</span>
-                              <input
-                                type="url"
-                                placeholder="https://example.com/room.jpg"
-                                value={newRoomImage && newRoomImage.startsWith('data:') ? '' : newRoomImage}
-                                onChange={e => {
-                                  const val = e.target.value;
-                                  setNewRoomImage(val);
-                                  if (val && !newRoomGallery.includes(val)) {
-                                    setNewRoomGallery(prev => [val, ...prev]);
-                                  }
-                                }}
-                                className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700 outline-none focus:border-slate-800"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
-                            <label className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 cursor-pointer shadow-2xs hover:bg-slate-50 transition-colors">
-                              <input
-                                type="checkbox"
-                                checked={newRoomBreakfast}
-                                onChange={e => setNewRoomBreakfast(e.target.checked)}
-                                className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                              />
-                              <span className="text-xs font-bold text-slate-800 flex items-center gap-1">
-                                <span>🍳</span> Offer Complimentary Breakfast
-                              </span>
-                            </label>
-
-                            <button
-                              type="button"
-                              onClick={handleAddNewHotelRoom}
-                              className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-                            >
-                              <span>+ Add Room Category</span>
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Save Tariffs Button */}
-                        <div className="flex justify-end pt-2 border-t border-slate-100">
                           <button
-                            type="button"
-                            disabled={isSavingHotel || isUploadingHotelPhotos}
-                            onClick={handleSaveFullHotelListing}
-                            className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-8 py-3 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
+                            type="submit"
+                            disabled={addingService}
+                            className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
-                            <span>{isSavingHotel ? '⏳ Saving...' : '✓ Save Tariffs & Timings'}</span>
+                            <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
+                            <span>{addingService ? 'Adding...' : 'Insert Service'}</span>
                           </button>
-                        </div>
-                      </div>
-                    )}
+                        </form>
+                      )}
 
-                    {/* ══════════════════════════════════════════════════════
-                        VIEW 3: 🏨 COMPLETE HOTEL PROFILE, AMENITIES & POLICIES
-                       ══════════════════════════════════════════════════════ */}
-                    {hotelDeskView === 'profile' && (
-                      <div className="space-y-5">
-                        {/* ⚠️ Deletion Request Banner if Pending */}
-                        {pendingDeletionReq && (
-                          <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                            <div className="space-y-1">
-                              <span className="text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white px-2.5 py-0.5 rounded-full inline-block">
-                                ⚠️ Deletion Request Pending Admin Approval
-                              </span>
-                              <h5 className="text-sm font-black text-rose-950">
-                                You requested to delete {hotelProfileName}
-                              </h5>
-                              <p className="text-xs text-rose-800 font-medium">
-                                Submitted on {pendingDeletionReq.requestedAt} · Reason: &quot;{pendingDeletionReq.reason}&quot;
-                              </p>
-                              <p className="text-[11px] text-rose-700 font-medium">
-                                Our admin team is reviewing this request. Once approved, this hotel will be permanently removed.
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={handleCancelDeletionRequest}
-                              className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer shrink-0 shadow-2xs"
-                            >
-                              Cancel Deletion Request
-                            </button>
-                          </div>
-                        )}
-
-                        <form onSubmit={handleSaveFullHotelListing} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-5 text-left">
-                          <div className="border-b border-slate-100 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div>
-                              <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
-                                <span>🏨</span> Hotel Details &amp; Photo Gallery
-                              </h4>
-                              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                                Update hotel name, phone numbers, address, photos, and key amenities shown to guests.
-                              </p>
-                            </div>
-                            <button
-                              type="submit"
-                              disabled={isSavingHotel || isUploadingHotelPhotos}
-                              className="self-start sm:self-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-98"
-                            >
-                              <span>{isSavingHotel ? '⏳ Saving...' : '✓ Save Changes'}</span>
-                            </button>
-                          </div>
-
-                          {/* 1. Hotel Basics & Contacts */}
-                          <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3.5">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🏷️</span> 1. Hotel Details &amp; Reception Contacts
-                            </h5>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      {/* Services List */}
+                      <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        {(business.services || []).length === 0 ? (
+                          <p className="text-xs text-slate-455 py-4 text-center">No services listed.</p>
+                        ) : (
+                          (business.services || []).map((srv) => (
+                            <div key={srv.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
                               <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Hotel Name *</label>
-                                <input
-                                  type="text"
-                                  required
-                                  value={hotelProfileName}
-                                  onChange={e => setHotelProfileName(e.target.value)}
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                                />
+                                <h4 className="font-bold text-slate-800">{srv.name}</h4>
+                                {srv.description && (
+                                  <p className="text-[10px] text-slate-500 leading-relaxed truncate max-w-sm mt-0.5">{srv.description}</p>
+                                )}
                               </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Category / Type</label>
-                                <select
-                                  value={hotelProfileCategory}
-                                  onChange={e => setHotelProfileCategory(e.target.value)}
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-800 cursor-pointer"
-                                >
-                                  <option value="Executive / 3-Star">Executive / 3-Star Hotel</option>
-                                  <option value="Luxury Resort">Luxury Resort</option>
-                                  <option value="Boutique Residency">Boutique Residency</option>
-                                  <option value="Budget Lodge">Budget Lodge / Hotel</option>
-                                  <option value="Couple Friendly Hotel">Couple Friendly Hotel</option>
-                                  <option value="Dormitory & Hostel">Dormitory &amp; Hostel</option>
-                                </select>
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Tagline / Short Pitch</label>
-                                <input
-                                  type="text"
-                                  value={hotelProfileTagline}
-                                  onChange={e => setHotelProfileTagline(e.target.value)}
-                                  placeholder="e.g. Clean, Safe & Budget-Friendly Stay near Boisar Station"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Reception Phone Number *</label>
-                                <input
-                                  type="tel"
-                                  required
-                                  value={hotelProfilePhone}
-                                  onChange={e => setHotelProfilePhone(e.target.value)}
-                                  placeholder="9307294733"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">WhatsApp Booking Number</label>
-                                <input
-                                  type="tel"
-                                  value={hotelProfileWhatsapp}
-                                  onChange={e => setHotelProfileWhatsapp(e.target.value)}
-                                  placeholder="9307294733"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800 font-mono"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Official Email (Optional)</label>
-                                <input
-                                  type="email"
-                                  value={hotelProfileEmail}
-                                  onChange={e => setHotelProfileEmail(e.target.value)}
-                                  placeholder="reception@hotel.com"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Area / Locality *</label>
-                                <input
-                                  type="text"
-                                  required
-                                  value={hotelProfileArea}
-                                  onChange={e => setHotelProfileArea(e.target.value)}
-                                  placeholder="Navapur Road, Boisar West"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-
-                              <div className="sm:col-span-2">
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Full Street Address &amp; Pincode *</label>
-                                <input
-                                  type="text"
-                                  required
-                                  value={hotelProfileAddress}
-                                  onChange={e => setHotelProfileAddress(e.target.value)}
-                                  placeholder="Navapur Road, Near Boisar Railway Station, Boisar West - 401501"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Nearest Landmark</label>
-                                <input
-                                  type="text"
-                                  value={hotelProfileLandmark}
-                                  onChange={e => setHotelProfileLandmark(e.target.value)}
-                                  placeholder="Near Boisar Railway Station / Old Market"
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-
-                              <div className="sm:col-span-2">
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">Google Maps Location Link</label>
-                                <input
-                                  type="url"
-                                  value={hotelProfileMapsUrl}
-                                  onChange={e => setHotelProfileMapsUrl(e.target.value)}
-                                  placeholder="https://maps.app.goo.gl/..."
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800 font-mono"
-                                />
-                              </div>
-
-                              <div className="sm:col-span-2 lg:col-span-3">
-                                <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1">About Hotel / Description</label>
-                                <textarea
-                                  rows={2}
-                                  value={hotelProfileDescription}
-                                  onChange={e => setHotelProfileDescription(e.target.value)}
-                                  placeholder="Describe hotel rooms, ambiance, cleanliness, front desk service and guest comfort..."
-                                  className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
-                                />
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 2. Photo Gallery */}
-                          <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                              <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                                <span>📸</span> 2. Hotel Photo Gallery ({hotelDashboardGallery.length} Photos)
-                              </h5>
-                              <span className="text-[11px] text-slate-500 font-medium">
-                                The 1st photo is used as your hotel&apos;s main cover image
-                              </span>
-                            </div>
-
-                            {/* Upload Dropzone & URL Input */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <label className={`border-2 border-dashed ${isUploadingHotelPhotos ? 'border-blue-500 bg-blue-50/50' : 'border-slate-300 hover:border-slate-500 bg-white hover:bg-slate-50'} rounded-xl p-3.5 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all text-center`}>
-                                <input
-                                  type="file"
-                                  multiple
-                                  accept="image/*"
-                                  disabled={isUploadingHotelPhotos}
-                                  onChange={handleHotelDashboardFileUpload}
-                                  className="hidden"
-                                />
-                                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
-                                  {isUploadingHotelPhotos ? '⏳' : '📤'}
-                                </div>
-                                <p className="text-xs font-bold text-slate-900">
-                                  {isUploadingHotelPhotos ? 'Compressing photos...' : '+ Choose Photos from Device'}
-                                </p>
-                                <p className="text-[10px] text-slate-500">
-                                  {isUploadingHotelPhotos ? 'Optimizing file size...' : 'Upload multiple JPG / PNG files'}
-                                </p>
-                              </label>
-
-                              <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between gap-2">
-                                <label className="block text-[10px] font-bold text-slate-600 uppercase">Or Paste Image URL</label>
-                                <div className="flex gap-2">
-                                  <input
-                                    type="url"
-                                    value={newDashboardPhotoUrl}
-                                    onChange={(e) => setNewDashboardPhotoUrl(e.target.value)}
-                                    placeholder="https://images.unsplash.com/..."
-                                    className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-900 outline-none focus:border-slate-800"
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        e.preventDefault();
-                                        handleAddDashboardPhotoUrl();
-                                      }
-                                    }}
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={handleAddDashboardPhotoUrl}
-                                    className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg transition cursor-pointer shrink-0"
-                                  >
-                                    + Add URL
-                                  </button>
-                                </div>
-                                <p className="text-[10px] text-slate-400">Direct image link ending in .jpg, .png, etc.</p>
-                              </div>
-                            </div>
-
-                            {/* Live Photo Grid */}
-                            {hotelDashboardGallery.length > 0 && (
-                              <div className="space-y-1.5 pt-1">
-                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Current Live Gallery:</span>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                                  {hotelDashboardGallery.map((photoUrl, idx) => (
-                                    <div key={idx} className="relative group rounded-xl overflow-hidden aspect-4/3 border border-slate-200 shadow-2xs">
-                                      <img
-                                        src={photoUrl}
-                                        alt={`Hotel photo ${idx + 1}`}
-                                        className="w-full h-full object-cover"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() => handleRemoveDashboardGalleryPhoto(idx)}
-                                        className="absolute top-1.5 right-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-black transition-colors cursor-pointer shadow-xs z-10"
-                                        title="Delete Photo"
-                                      >
-                                        ✕
-                                      </button>
-                                      {idx > 0 && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleSetMainDashboardGalleryPhoto(idx)}
-                                          className="absolute top-1.5 left-1.5 bg-slate-900/80 hover:bg-blue-600 text-white rounded px-1.5 py-0.5 text-[8.5px] font-bold transition-colors cursor-pointer shadow-xs z-10"
-                                          title="Make Cover Photo"
-                                        >
-                                          ⭐ Set Main
-                                        </button>
-                                      )}
-                                      <span className={`absolute bottom-1.5 left-1.5 text-white text-[8.5px] font-black px-1.5 py-0.5 rounded shadow-2xs ${idx === 0 ? 'bg-blue-600' : 'bg-slate-900/80'}`}>
-                                        {idx === 0 ? '⭐ Main Cover' : `Photo ${idx + 1}`}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* 3. Hotel Policies, Breakfast & Amenities */}
-                          <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3.5">
-                            <h5 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>🛡️</span> 3. Policies &amp; Hotel Amenities
-                            </h5>
-
-                            {/* Visual Toggles for Key Policies */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                              {/* Couple Friendly */}
-                              <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
-                                <input
-                                  type="checkbox"
-                                  checked={hotelProfileCoupleFriendly}
-                                  onChange={e => setHotelProfileCoupleFriendly(e.target.checked)}
-                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <div>
-                                  <span className="text-xs font-bold text-slate-900 block">👫 Couple Friendly (18+)</span>
-                                  <span className="text-[10px] text-slate-500">Unmarried couples warmly welcome</span>
-                                </div>
-                              </label>
-
-                              {/* Local Boisar ID */}
-                              <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
-                                <input
-                                  type="checkbox"
-                                  checked={hotelProfileLocalId}
-                                  onChange={e => setHotelProfileLocalId(e.target.checked)}
-                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <div>
-                                  <span className="text-xs font-bold text-slate-900 block">🪪 Accepts Local Boisar ID</span>
-                                  <span className="text-[10px] text-slate-500">Boisar / Palghar IDs accepted</span>
-                                </div>
-                              </label>
-
-                              {/* 24/7 Check-in */}
-                              <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
-                                <input
-                                  type="checkbox"
-                                  checked={hotelProfileRoundClock}
-                                  onChange={e => setHotelProfileRoundClock(e.target.checked)}
-                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <div>
-                                  <span className="text-xs font-bold text-slate-900 block">🕒 24/7 Check-in Available</span>
-                                  <span className="text-[10px] text-slate-500">Front desk staffed round the clock</span>
-                                </div>
-                              </label>
-
-                              {/* Family Friendly */}
-                              <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
-                                <input
-                                  type="checkbox"
-                                  checked={hotelProfileFamilyFriendly}
-                                  onChange={e => setHotelProfileFamilyFriendly(e.target.checked)}
-                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <div>
-                                  <span className="text-xs font-bold text-slate-900 block">👨‍👩‍👧 Family Friendly</span>
-                                  <span className="text-[10px] text-slate-500">Safe stay for families &amp; kids</span>
-                                </div>
-                              </label>
-
-                              {/* Complimentary Breakfast */}
-                              <label className="flex items-center gap-3 bg-white border border-slate-200 hover:border-slate-400 rounded-xl p-3 cursor-pointer transition-colors shadow-2xs">
-                                <input
-                                  type="checkbox"
-                                  checked={hotelProfileAmenities.some(a => a.toLowerCase().includes('breakfast'))}
-                                  onChange={e => {
-                                    if (e.target.checked) {
-                                      setHotelProfileAmenities(prev => [...prev.filter(a => !a.toLowerCase().includes('breakfast')), 'Complimentary Breakfast']);
-                                    } else {
-                                      setHotelProfileAmenities(prev => prev.filter(a => !a.toLowerCase().includes('breakfast')));
-                                    }
-                                  }}
-                                  className="w-4 h-4 text-emerald-600 rounded cursor-pointer"
-                                />
-                                <div>
-                                  <span className="text-xs font-bold text-slate-900 block">🍳 Free Breakfast at Hotel</span>
-                                  <span className="text-[10px] text-slate-500">Shows Breakfast option on hotel page</span>
-                                </div>
-                              </label>
-                            </div>
-
-                            {/* Hotel Amenities Selection */}
-                            <div className="pt-2 border-t border-slate-200 space-y-2">
-                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                                Click to Toggle Amenities ({hotelProfileAmenities.length} active):
-                              </span>
-
-                              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                                {[
-                                  { label: 'Wi-Fi', Icon: Wifi },
-                                  { label: 'AC', Icon: Wind },
-                                  { label: 'Parking', Icon: Car },
-                                  { label: 'TV', Icon: Tv },
-                                  { label: 'Hot Water', Icon: Bath },
-                                  { label: 'Clean Linens', Icon: Sparkles },
-                                  { label: 'Power Backup', Icon: Zap },
-                                  { label: 'Elevator / Lift', Icon: Building2 },
-                                  { label: 'Room Service', Icon: Coffee },
-                                  { label: 'CCTV Security', Icon: ShieldCheck },
-                                  { label: 'Daily Housekeeping', Icon: Sparkles },
-                                  { label: 'Swimming Pool', Icon: Waves },
-                                  { label: 'Restaurant', Icon: Utensils },
-                                ].map((amenity) => {
-                                  const isChecked = hotelProfileAmenities.some(
-                                    a => normalizeHotelAmenity(a).toLowerCase() === amenity.label.toLowerCase()
-                                  );
-                                  return (
-                                    <button
-                                      key={amenity.label}
-                                      type="button"
-                                      onClick={() => {
-                                        if (isChecked) {
-                                          setHotelProfileAmenities(
-                                            hotelProfileAmenities.filter(
-                                              a => normalizeHotelAmenity(a).toLowerCase() !== amenity.label.toLowerCase()
-                                            )
-                                          );
-                                        } else {
-                                          setHotelProfileAmenities([
-                                            ...hotelProfileAmenities.filter(
-                                              a => normalizeHotelAmenity(a).toLowerCase() !== amenity.label.toLowerCase()
-                                            ),
-                                            amenity.label
-                                          ]);
-                                        }
-                                      }}
-                                      className={`p-2 rounded-xl border text-xs font-bold text-left flex items-center justify-between gap-1.5 cursor-pointer transition-all ${isChecked
-                                          ? 'bg-emerald-50 border-emerald-300 text-emerald-950 shadow-2xs'
-                                          : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
-                                        }`}
-                                    >
-                                      <span className="flex items-center gap-1.5 truncate">
-                                        <amenity.Icon className={`w-3.5 h-3.5 shrink-0 ${isChecked ? 'text-emerald-700' : 'text-slate-400'}`} />
-                                        <span className="truncate">{amenity.label}</span>
-                                      </span>
-                                      <span className={`text-xs font-black ${isChecked ? 'text-emerald-700' : 'text-slate-300'}`}>
-                                        {isChecked ? '✓' : '+'}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-
-                              {/* Add Custom Amenity */}
-                              <div className="flex items-center gap-2 pt-1.5">
-                                <input
-                                  type="text"
-                                  value={customAmenityInput}
-                                  onChange={e => setCustomAmenityInput(e.target.value)}
-                                  placeholder="+ Add custom amenity (e.g. Conference Hall, Lawn, Banquet)"
-                                  className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 outline-none focus:border-slate-800"
-                                  onKeyDown={e => {
-                                    if (e.key === 'Enter') {
-                                      e.preventDefault();
-                                      handleAddCustomAmenity();
-                                    }
-                                  }}
-                                />
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="font-bold text-slate-600">{srv.price ? `₹${srv.price}` : 'Free/Ask'}</span>
                                 <button
                                   type="button"
-                                  onClick={handleAddCustomAmenity}
-                                  className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                                  onClick={() => handleOpenEditService(srv)}
+                                  className="p-1.5 rounded bg-white text-slate-500 hover:text-teal-600 transition-colors border border-slate-200 cursor-pointer shadow-sm hover:border-teal-300"
+                                  title="Edit Service"
                                 >
-                                  + Add
+                                  <Edit className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteService(srv.id)}
+                                  className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
+                                  title="Delete Service"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
-                          </div>
-
-                          {/* Save Profile Button */}
-                          <div className="flex justify-end pt-2 border-t border-slate-100">
-                            <button
-                              type="submit"
-                              disabled={isSavingHotel || isUploadingHotelPhotos}
-                              className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs px-8 py-3 rounded-xl shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 active:scale-98"
-                            >
-                              <span>{isSavingHotel ? '⏳ Saving Photos & Hotel...' : '✓ Save & Publish Hotel Profile'}</span>
-                            </button>
-                          </div>
-                        </form>
-
-                        {/* 🚨 Delete Hotel Listing */}
-                        {!pendingDeletionReq && (
-                          <div className="bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3.5 sm:p-4 text-left">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                              <div className="space-y-0.5">
-                                <h5 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-                                  <span>🗑️</span> Delete Hotel Listing
-                                </h5>
-                                <p className="text-[11px] text-rose-600 font-medium">
-                                  Permanently remove this hotel listing from Majh Boisar.
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => setIsDeleteDialogOpen(true)}
-                                className="self-start sm:self-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shrink-0"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete Hotel</span>
-                              </button>
-                            </div>
-                          </div>
+                          ))
                         )}
                       </div>
-                    )}
-
-                    {/* ══════════════════════════════════════════════════════
-                        VIEW 4: SETTLEMENTS & PAYOUTS (90% TO HOTEL OWNER)
-                       ══════════════════════════════════════════════════════ */}
-                    {hotelDeskView === 'payouts' && (() => {
-                      const totalGross = specificHotelBookings.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
-                      const platformCut = Math.round(totalGross * 0.10); // 10% platform fee
-                      const netPayable = totalGross - platformCut; // 90% to hotel
-                      const totalSettled = specificHotelBookings
-                        .filter(b => (b.payoutStatus || '').toLowerCase() === 'settled')
-                        .reduce((acc, b) => acc + Math.round((Number(b.totalAmount) || 0) * 0.90), 0);
-                      const pendingPayout = Math.max(0, netPayable - totalSettled);
-
-                      return (
-                        <div className="space-y-4">
-                          {/* 4 Financial Stat Counters */}
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                            <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
-                              <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Gross Bookings</span>
-                              <span className="text-lg sm:text-xl font-black text-slate-900 mt-0.5 block">₹{totalGross.toLocaleString('en-IN')}</span>
-                              <span className="text-[10px] text-slate-400 font-semibold mt-0.5 block">Paid by online guests</span>
-                            </div>
-
-                            <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
-                              <span className="text-[9px] font-bold text-teal-700 uppercase tracking-wider block">Platform Fee (10%)</span>
-                              <span className="text-lg sm:text-xl font-black text-teal-700 mt-0.5 block">₹{platformCut.toLocaleString('en-IN')}</span>
-                              <span className="text-[10px] text-teal-600 font-semibold mt-0.5 block">Majh Boisar commission</span>
-                            </div>
-
-                            <div className="bg-white border border-slate-200 p-3.5 rounded-2xl shadow-2xs">
-                              <span className="text-[9px] font-bold text-emerald-700 uppercase tracking-wider block">Settled to Bank</span>
-                              <span className="text-lg sm:text-xl font-black text-emerald-600 mt-0.5 block">₹{totalSettled.toLocaleString('en-IN')}</span>
-                              <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">Dispatched via UPI/NEFT</span>
-                            </div>
-
-                            <div className="bg-white border border-amber-200 bg-amber-50/40 p-3.5 rounded-2xl shadow-2xs">
-                              <span className="text-[9px] font-bold text-amber-800 uppercase tracking-wider block">Pending Payout</span>
-                              <span className="text-lg sm:text-xl font-black text-amber-900 mt-0.5 block">₹{pendingPayout.toLocaleString('en-IN')}</span>
-                              <span className="text-[10px] text-amber-700 font-semibold mt-0.5 block">Queued for transfer</span>
-                            </div>
-                          </div>
-
-                          {/* Bank & UPI Details Card */}
-                          <div className="bg-white border border-emerald-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-3">
-                              <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-bold text-lg">
-                                  🏦
-                                </div>
-                                <div>
-                                  <h4 className="font-black text-sm text-slate-900">Your Bank &amp; UPI Payout Settings</h4>
-                                  <p className="text-[11px] text-slate-500 font-medium">Majh Boisar Admin will send your 90% hotel booking settlements to this account</p>
-                                </div>
-                              </div>
-                              <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-full">
-                                {hotelPayoutUpi || hotelPayoutAccNo ? '🟢 Payout Details Configured' : '⚠️ Action Required'}
-                              </span>
-                            </div>
-
-                            <form onSubmit={handleSaveHotelPayoutDetails} className="space-y-4">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                                <div className="space-y-1">
-                                  <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
-                                    ⚡ UPI ID (GPay / PhonePe / Paytm) *
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={hotelPayoutUpi}
-                                    onChange={e => setHotelPayoutUpi(e.target.value)}
-                                    placeholder="e.g. hotelshanti@okhdfcbank"
-                                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
-                                  />
-                                </div>
-
-                                <div className="space-y-1">
-                                  <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
-                                    👤 Account Holder Name
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={hotelPayoutHolder}
-                                    onChange={e => setHotelPayoutHolder(e.target.value)}
-                                    placeholder="e.g. Shanti Hospitality LLP"
-                                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
-                                  />
-                                </div>
-
-                                <div className="space-y-1">
-                                  <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
-                                    🏛️ Bank Name
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={hotelPayoutBank}
-                                    onChange={e => setHotelPayoutBank(e.target.value)}
-                                    placeholder="e.g. HDFC Bank, Boisar Branch"
-                                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none"
-                                  />
-                                </div>
-
-                                <div className="space-y-1">
-                                  <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
-                                    🔢 Bank Account Number
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={hotelPayoutAccNo}
-                                    onChange={e => setHotelPayoutAccNo(e.target.value)}
-                                    placeholder="e.g. 50200012345678"
-                                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none font-mono"
-                                  />
-                                </div>
-
-                                <div className="space-y-1">
-                                  <label className="block text-[10px] text-slate-700 font-black uppercase tracking-wider">
-                                    🏢 IFSC Code
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={hotelPayoutIfsc}
-                                    onChange={e => setHotelPayoutIfsc(e.target.value.toUpperCase())}
-                                    placeholder="e.g. HDFC0001234"
-                                    className="w-full bg-slate-50 border border-slate-200 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-800 outline-none font-mono uppercase"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
-                                <span className="text-[11px] text-slate-500 font-medium">
-                                  💡 Settlements are processed directly by Majh Boisar Admin to your saved UPI / Bank Account.
-                                </span>
-                                <button
-                                  type="submit"
-                                  className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer active:scale-98 shrink-0"
-                                >
-                                  💾 Save Payout Account
-                                </button>
-                              </div>
-                            </form>
-                          </div>
-
-                          {/* Settlement Ledger Table */}
-                          <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-3">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                              <div>
-                                <h4 className="font-black text-sm text-slate-900">Hotel Bookings Payout Ledger</h4>
-                                <p className="text-[11px] text-slate-500 font-medium">Live breakdown of guest bookings, platform fee, and payout settlement status</p>
-                              </div>
-                              <span className="bg-slate-100 text-slate-700 text-xs font-black px-2.5 py-1 rounded-xl">
-                                {specificHotelBookings.length} Total Records
-                              </span>
-                            </div>
-
-                            {specificHotelBookings.length === 0 ? (
-                              <div className="py-8 text-center space-y-1">
-                                <span className="text-2xl block">🏨</span>
-                                <p className="text-xs font-black text-slate-700">No hotel booking payouts recorded yet for this property.</p>
-                                <p className="text-[11px] text-slate-400">When online guests book rooms at this hotel, their payout settlements will show here.</p>
-                              </div>
-                            ) : (
-                              <div className="divide-y divide-slate-100">
-                                {specificHotelBookings.map((booking) => {
-                                  const total = Number(booking.totalAmount) || 0;
-                                  const cut = Math.round(total * 0.10);
-                                  const net = total - cut;
-                                  const isSettled = (booking.payoutStatus || '').toLowerCase() === 'settled';
-
-                                  return (
-                                    <div key={booking.id} className="py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                                      <div className="space-y-1">
-                                        <div className="flex items-center gap-2">
-                                          <span className="font-black text-slate-900 text-sm">#{booking.id}</span>
-                                          <span className="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-black px-2 py-0.5 rounded-md">
-                                            {booking.roomType || 'Room'}
-                                          </span>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 font-medium">
-                                          <span>Guest: <strong>{booking.guestName}</strong> ({booking.guestPhone})</span>
-                                          <span>•</span>
-                                          <span>Stay: <strong>{booking.checkInDate || booking.slot || 'Booked'}</strong></span>
-                                        </div>
-                                      </div>
-
-                                      <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 bg-slate-50 sm:bg-transparent p-2.5 sm:p-0 rounded-xl">
-                                        <div className="text-left sm:text-right space-y-0.5">
-                                          <div className="text-xs font-black text-slate-900">
-                                            ₹{net.toLocaleString('en-IN')} <span className="text-[10px] text-slate-400 font-bold">(Net Payout)</span>
-                                          </div>
-                                          <div className="text-[10px] text-slate-400 font-medium">
-                                            Paid: ₹{total} • Majh Boisar Cut (10%): ₹{cut}
-                                          </div>
-                                        </div>
-
-                                        <div>
-                                          {isSettled ? (
-                                            <span className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-black px-2.5 py-1 rounded-xl">
-                                              <span>✅ Settled</span>
-                                              {booking.payoutRef && <span className="text-[9px] text-emerald-600 font-bold font-mono">({booking.payoutRef})</span>}
-                                            </span>
-                                          ) : (
-                                            <span className="inline-flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-black px-2.5 py-1 rounded-xl">
-                                              <span>⏳ Pending Admin Settlement</span>
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })()}
+                    </div>
 
                   </div>
                 )}
 
-              {/* Subtab Content: Analytics Insights */}
-              {activeSubTab === 'analytics' && (
-                <div className="space-y-6">
-                  {/* Plan badge */}
-                  <div className="flex items-center gap-2">
-                    <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700">
-                      📊 Analytics — Available on all plans
-                    </span>
-                    {currentPlan === 'Free' && (
-                      <span className="text-[9px] text-slate-400 font-semibold">Upgrade to Pro for Weekly Charts</span>
-                    )}
-                  </div>
-
-                  {/* Stats Counters Grid (Mobile-friendly 2x2 grid) */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-                    {[
-                      { label: 'Profile Views', val: business.views || 0, icon: <Eye className="w-4 h-4 text-teal-600" /> },
-                      { label: 'Phone Clicks', val: business.phoneClicks || 0, icon: <Phone className="w-4 h-4 text-emerald-600" /> },
-                      { label: 'WhatsApp Clicks', val: business.whatsappClicks || 0, icon: <MessageSquare className="w-4 h-4 text-teal-500" /> },
-                      { label: 'Verified Leads', val: (business.leads || []).length, icon: <ClipboardCheck className="w-4 h-4 text-rose-500" /> }
-                    ].map((stat, i) => (
-                      <div key={i} className="border border-slate-200 rounded-xl p-3 bg-white shadow-xs flex items-center justify-between">
-                        <div>
-                          <p className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">{stat.label}</p>
-                          <h4 className="text-base sm:text-lg font-black text-slate-800 mt-0.5">{stat.val}</h4>
-                        </div>
-                        <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 shrink-0">
-                          {stat.icon}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Analytical Charts — Pro only */}
-                  {currentPlan === 'Pro' ? (
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                      {/* Views Chart */}
-                      <div className="lg:col-span-2 bg-white border border-slate-200 p-4 rounded-xl shadow-sm">
-                        <h3 className="text-[10px] font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                          <TrendingUp className="w-3.5 h-3.5 text-teal-600" />
-                          <span>Traffic Breakdown (Views & Clicks)</span>
-                        </h3>
-                        <div className="h-48">
-                          <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={viewsChartData}>
-                              <defs>
-                                <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.2} />
-                                  <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
-                                </linearGradient>
-                              </defs>
-                              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                              <XAxis dataKey="name" stroke="#94a3b8" fontSize={10} tickLine={false} />
-                              <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} />
-                              <Tooltip />
-                              <Area type="monotone" dataKey="views" stroke="#0d9488" strokeWidth={2} fillOpacity={1} fill="url(#colorViews)" name="Page Views" />
-                              <Area type="monotone" dataKey="clicks" stroke="#f43f5e" strokeWidth={2} fill="transparent" name="CTAs Clicks" />
-                            </AreaChart>
-                          </ResponsiveContainer>
-                        </div>
-                      </div>
-
-                      {/* Ratings Distribution progress breakdown */}
-                      <div className="lg:col-span-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex flex-col justify-between">
-                        <div>
-                          <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                            <Star className="w-4 h-4 text-amber-500 fill-amber-500/10" />
-                            <span>Ratings Distribution</span>
-                          </h3>
-                          <p className="text-[10px] text-slate-405 mb-4">Breakdown of customer star ratings score.</p>
-
-                          <div className="space-y-2.5 text-xs text-slate-700">
-                            {[
-                              { star: '5 Star', count: star5 },
-                              { star: '4 Star', count: star4 },
-                              { star: '3 Star', count: star3 },
-                              { star: '2 Star', count: star2 },
-                              { star: '1 Star', count: star1 }
-                            ].map((row, index) => (
-                              <div key={index} className="flex items-center gap-2">
-                                <span className="w-12 font-bold whitespace-nowrap">{row.star}</span>
-                                <div className="flex-1 bg-slate-100 h-2 rounded-full overflow-hidden">
-                                  <div
-                                    className="h-full bg-amber-450 rounded-full"
-                                    style={{ width: `${(row.count / totalReviewsCount) * 100}%` }}
-                                  />
-                                </div>
-                                <span className="w-5 text-right font-black">{row.count}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="border-t border-slate-105 pt-3.5 mt-3 text-[10px] text-slate-405 leading-relaxed">
-                          Total customer reviews logged:{' '}
-                          <strong className="text-slate-800 font-extrabold text-xs">{business.reviews.length} ratings</strong>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
-                      <span className="text-2xl shrink-0">📊</span>
-                      <div>
-                        <p className="text-xs font-black text-amber-800">Full Analytics Charts — Pro Plan (₹149/mo)</p>
-                        <p className="text-[10px] text-amber-605 font-semibold mt-1 leading-relaxed">
-                          Your <strong>{currentPlan}</strong> plan includes basic view/click counts above.
-                          Upgrade to <strong>Pro</strong> to unlock Traffic Charts, Ratings breakdown, and Weekly performance reports.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setActiveSubTab('subscription')}
-                          className="mt-3 bg-gradient-to-r from-teal-500 to-emerald-500 text-white text-[10px] font-black px-4 py-2 rounded-xl cursor-pointer hover:shadow-md transition-all"
-                        >
-                          Upgrade to Pro →
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Subtab Content: Turf & Game Zone Booking Management System */}
-              {activeSubTab === 'turf_bookings' && (
-                <div className="space-y-5 text-left">
-                  {/* Notice & Counter Banner */}
-                  <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md border border-purple-800/40">
+                {/* Subtab Content: Property Enquiries */}
+                {activeSubTab === 'property_leads' && (
+                  <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4 text-left">
                     <div>
-                      <h4 className="text-sm sm:text-base font-black text-white flex items-center gap-2">
-                        <Gamepad2 className="w-5 h-5 text-purple-400" />
-                        <span>Turf &amp; Game Slot Booking Management System</span>
-                      </h4>
-                      <p className="text-xs text-purple-200 font-medium mt-1">
-                        Manage walk-in bookings, custom slot surge pricing (₹150 - ₹300), lock/unlock slots, and edit customer details.
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="bg-purple-600/80 text-white text-xs font-black px-3 py-1.5 rounded-xl text-center border border-purple-400/30">
-                        Total Records: {turfBookingsList.length}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* ── SECTION 1: ➕ RECORD OFFLINE / WALK-IN BOOKING ── */}
-                  <form onSubmit={handleAddManualTurfBooking} className="bg-white border border-purple-200 p-4 sm:p-5 rounded-2xl space-y-4 text-xs shadow-sm">
-                    <div className="flex items-center justify-between border-b border-purple-100 pb-2.5">
-                      <p className="font-black text-xs text-purple-950 uppercase tracking-wider flex items-center gap-1.5">
-                        <Plus className="w-4 h-4 text-purple-600" /> 1. Add Booking Manually (Walk-in Customer)
-                      </p>
-                      <span className="text-[10px] text-purple-700 font-bold bg-purple-50 border border-purple-200 px-2.5 py-0.5 rounded-full">
-                        Custom Amount Allowed 💰
-                      </span>
+                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-teal-650" />
+                        <span>Real Estate Property Leads & Inquiries</span>
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">Direct inquiries submitted by buyers looking to purchase or rent properties.</p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Customer / Player Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={manualPlayerName}
-                          onChange={e => setManualPlayerName(e.target.value)}
-                          placeholder="e.g. Rahul Patil"
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Mobile Number *</label>
-                        <input
-                          type="text"
-                          value={manualPlayerPhone}
-                          onChange={e => setManualPlayerPhone(e.target.value.replace(/\D/g, ''))}
-                          placeholder="e.g. 9823456789 (10-digits)"
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Category</label>
-                        <select
-                          value={manualCategory}
-                          onChange={e => setManualCategory(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
-                        >
-                          <option value="VR & Arcade Gaming">VR &amp; Arcade Gaming</option>
-                          <option value="Snooker">Snooker &amp; Pool</option>
-                          <option value="Box Cricket">Box Cricket Turf</option>
-                          <option value="Football">Football Turf</option>
-                          <option value="Badminton">Badminton Court</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">PS5 Station / Screen</label>
-                        <select
-                          value={manualStation}
-                          onChange={e => setManualStation(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
-                        >
-                          <option value="Screen 1 (PS5 Console #1)">Screen 1 (PS5 Console #1)</option>
-                          <option value="Screen 2 (PS5 Console #2)">Screen 2 (PS5 Console #2)</option>
-                          <option value="Screen 3 (VR Sim #3)">Screen 3 (VR Sim #3)</option>
-                          <option value="Main Turf Court A">Main Turf Court A</option>
-                          <option value="Turf Court B">Turf Court B</option>
-                          <option value="Badminton Court #1">Badminton Court #1</option>
-                          <option value="Snooker Table #1">Snooker Table #1</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Booking Date</label>
-                        <input
-                          type="text"
-                          value={manualDate}
-                          onChange={e => setManualDate(e.target.value)}
-                          placeholder="e.g. Today / 27th July"
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Time Slot</label>
-                        <select
-                          value={manualSlot}
-                          onChange={e => {
-                            const slot = e.target.value;
-                            setManualSlot(slot);
-                            const screenKey = `${selectedScreen}_${slot}`;
-                            if (slotPrices[screenKey] || slotPrices[slot]) {
-                              setManualRate(slotPrices[screenKey] || slotPrices[slot]);
-                            }
-                          }}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
-                        >
-                          {['08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '11:00 AM - 12:00 PM', '02:00 PM - 03:00 PM', '04:00 PM - 05:00 PM', '06:00 PM - 07:00 PM', '07:00 PM - 08:00 PM', '08:00 PM - 09:00 PM', '09:00 PM - 10:00 PM'].map(slot => {
-                            const screenKey = `${selectedScreen}_${slot}`;
-                            const price = slotPrices[screenKey] || slotPrices[slot] || '₹200';
-                            return (
-                              <option key={slot} value={slot}>
-                                {slot} ({price})
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-slate-500 font-black uppercase tracking-wider mb-1">Duration</label>
-                        <select
-                          value={manualDuration}
-                          onChange={e => setManualDuration(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
-                        >
-                          <option value="1 Hour">1 Hour</option>
-                          <option value="2 Hours">2 Hours</option>
-                          <option value="3 Hours">3 Hours</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[9px] text-purple-900 font-black uppercase tracking-wider mb-1">Final Amount (Custom Price) *</label>
-                        <input
-                          type="text"
-                          required
-                          value={manualRate}
-                          onChange={e => setManualRate(e.target.value)}
-                          placeholder="e.g. ₹250 (Editable)"
-                          className="w-full bg-purple-50/70 border border-purple-300 rounded-xl px-3 py-2 text-xs font-black text-purple-900 outline-none focus:border-purple-600"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                      <p className="text-[10px] text-slate-400 font-bold">
-                        💡 Owner can enter any custom discounted price manually at booking time.
-                      </p>
-                      <button
-                        type="submit"
-                        className="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-xs px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center gap-1.5"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Record &amp; Save Booking</span>
-                      </button>
-                    </div>
-                  </form>
-
-                  {/* ── SECTION 2: 🏷️ HOURLY SLOT PRICING & CONTROL MANAGER (MULTI-SCREEN) ── */}
-                  <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-sm">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                      <div>
-                        <h4 className="font-black text-xs text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                          <Clock className="w-4 h-4 text-purple-600" /> 2. Slot Control &amp; Surge Pricing Manager
-                        </h4>
-                        <p className="text-[10px] text-slate-400 font-bold mt-0.5">
-                          Manage custom prices &amp; block/unblock slots independently for each screen console.
-                        </p>
-                      </div>
-
-                      {/* 🎮 3-Screen Selection Tabs */}
-                      <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200 shrink-0">
-                        {(['Screen 1', 'Screen 2', 'Screen 3'] as const).map(scr => (
-                          <button
-                            key={scr}
-                            type="button"
-                            onClick={() => {
-                              setSelectedScreen(scr);
-                              setManualStation(`${scr} (PS5 OLED)`);
-                            }}
-                            className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center gap-1 ${selectedScreen === scr
-                              ? 'bg-purple-700 text-white shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                          >
-                            <span>🎮 {scr}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5">
-                      {['08:00 AM - 09:00 AM', '09:00 AM - 10:00 AM', '10:00 AM - 11:00 AM', '11:00 AM - 12:00 PM', '02:00 PM - 03:00 PM', '04:00 PM - 05:00 PM', '06:00 PM - 07:00 PM', '07:00 PM - 08:00 PM', '08:00 PM - 09:00 PM', '09:00 PM - 10:00 PM'].map((slot) => {
-                        const screenKey = `${selectedScreen}_${slot}`;
-                        const isClosed = slotControls[screenKey] === 'Closed';
-                        const isBooked = turfBookingsList.some(b => b.timeSlot === slot && (b.station || '').includes(selectedScreen) && b.status !== 'Cancelled');
-                        const currentPrice = slotPrices[screenKey] || slotPrices[slot] || '₹200';
-
-                        return (
-                          <div
-                            key={slot}
-                            className={`p-3 rounded-2xl border transition-all text-xs flex flex-col justify-between space-y-2 ${isClosed
-                              ? 'bg-slate-100 border-slate-300 opacity-80'
-                              : isBooked
-                                ? 'bg-rose-50/60 border-rose-200'
-                                : 'bg-purple-50/40 border-purple-200 hover:border-purple-400'
-                              }`}
-                          >
-                            <div>
-                              <div className="flex items-center justify-between text-[10px] font-black">
-                                <span className="text-slate-700 truncate">{slot.split(' ')[0]} {slot.split(' ')[1]}</span>
-                                <span className={`px-1.5 py-0.5 rounded text-[8px] uppercase tracking-wider font-black ${isClosed
-                                  ? 'bg-slate-800 text-white'
-                                  : isBooked
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-emerald-600 text-white'
-                                  }`}>
-                                  {isClosed ? '🔒 Closed' : isBooked ? '🔴 Booked' : '🟢 Open'}
-                                </span>
-                              </div>
-                              <p className="text-[10px] text-slate-500 font-semibold mt-0.5">{slot}</p>
-                              <span className="text-[8.5px] font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded mt-1 inline-block">
-                                {selectedScreen}
-                              </span>
-                            </div>
-
-                            <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between gap-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const newP = prompt(`Set custom slot rate for ${slot}:`, currentPrice);
-                                  if (newP && newP.trim()) {
-                                    handleUpdateSlotPrice(slot, newP.trim());
-                                  }
-                                }}
-                                className="text-[11px] font-black text-purple-900 bg-white hover:bg-purple-100 border border-purple-200 px-2 py-1 rounded-lg transition-all cursor-pointer shadow-2xs flex items-center gap-1"
-                                title="Click to edit slot rate"
-                              >
-                                <span>{currentPrice}</span>
-                                <Edit className="w-3 h-3 text-purple-600" />
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleToggleSlotControl(slot)}
-                                className={`p-1 rounded-lg border text-[10px] font-bold transition-all cursor-pointer ${isClosed
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100'
-                                  : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
-                                  }`}
-                                title={isClosed ? 'Unblock Slot' : 'Block Slot'}
-                              >
-                                {isClosed ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* ── SECTION 3: 📋 BOOKED SLOTS & PLAYER RECORDS MANAGER ── */}
-                  <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl space-y-4 shadow-sm">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                      <div>
-                        <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">3. Player Reservations &amp; Booking Management</h4>
-                        <p className="text-[10px] text-slate-400 font-bold mt-0.5">Filter, search, edit details, or cancel player slot reservations.</p>
-                      </div>
-
-                      {/* Filter Tabs & Search */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="relative">
-                          <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400" />
-                          <input
-                            type="text"
-                            value={turfSearchQuery}
-                            onChange={e => setTurfSearchQuery(e.target.value)}
-                            placeholder="Search player / phone..."
-                            className="bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-400 w-44"
-                          />
-                        </div>
-
-                        <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1 border border-slate-200">
-                          {(['All', 'Confirmed', 'Attended', 'Cancelled'] as const).map(flt => (
-                            <button
-                              key={flt}
-                              type="button"
-                              onClick={() => setTurfBookingFilter(flt)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-black transition-all cursor-pointer ${turfBookingFilter === flt ? 'bg-purple-700 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'
-                                }`}
-                            >
-                              {flt}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bookings List Cards */}
                     <div className="space-y-3">
                       {(() => {
-                        const filtered = turfBookingsList.filter(b => {
-                          const q = turfSearchQuery.toLowerCase();
-                          const matchesSearch = !q || (b.userName || '').toLowerCase().includes(q) || (b.userPhone || '').includes(q) || (b.refCode || '').toLowerCase().includes(q) || (b.station || '').toLowerCase().includes(q);
-                          if (!matchesSearch) return false;
-
-                          if (turfBookingFilter === 'Confirmed') return b.status === 'Confirmed';
-                          if (turfBookingFilter === 'Attended') return b.status === 'Attended / Visited';
-                          if (turfBookingFilter === 'Cancelled') return b.status === 'Cancelled';
-                          return true;
+                        const rawEnquiries = JSON.parse(typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_property_enquiries') || '[]' : '[]');
+                        const myPropIds = new Set(userPropertyList.map((p: any) => p.id));
+                        const list = rawEnquiries.filter((enq: any) => {
+                          if (currentRole === 'Admin') return true;
+                          if (myPropIds.has(enq.propertyId)) return true;
+                          if (userPhoneDigits && enq.ownerPhone) {
+                            const enqOwnerDigits = enq.ownerPhone.replace(/\D/g, '');
+                            if (enqOwnerDigits && (enqOwnerDigits.endsWith(userPhoneDigits) || userPhoneDigits.endsWith(enqOwnerDigits))) return true;
+                          }
+                          return false;
                         });
 
-                        if (filtered.length === 0) {
+                        if (list.length === 0) {
                           return (
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center text-slate-500">
-                              <p className="text-xs font-bold">No slot bookings match current filter.</p>
+                            <div className="py-12 flex flex-col items-center justify-center text-center bg-slate-50 rounded-2xl border border-slate-200">
+                              <Mail className="w-8 h-8 text-slate-300 mb-2" />
+                              <p className="text-sm font-bold text-slate-700">No Property Enquiries Received Yet</p>
+                              <p className="text-xs text-slate-400 mt-1">When buyers click "Send Enquiry" on listed properties, inquiries will appear here.</p>
                             </div>
                           );
                         }
 
-                        return filtered.map(b => (
-                          <div
-                            key={b.id}
-                            className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 hover:border-purple-300 transition-all shadow-2xs"
-                          >
-                            <div className="space-y-1.5 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="bg-slate-900 text-white text-[9px] font-black px-2 py-0.5 rounded">
-                                  {b.refCode}
+                        return list.map((enq: any) => (
+                          <div key={enq.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-teal-300 transition-colors">
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 pb-2.5 mb-2.5">
+                              <div>
+                                <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
+                                  {enq.propertyName}
                                 </span>
-                                {b.station && (
-                                  <span className="bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded uppercase">
-                                    🎮 {b.station}
-                                  </span>
-                                )}
-                                <span className="bg-purple-100 text-purple-900 text-[9px] font-black px-2 py-0.5 rounded">
-                                  {b.category}
-                                </span>
-                                <span className={`text-[9px] font-black px-2 py-0.5 rounded ${b.status === 'Attended / Visited'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : b.status === 'Cancelled'
-                                    ? 'bg-rose-100 text-rose-800'
-                                    : 'bg-amber-100 text-amber-900'
-                                  }`}>
-                                  {b.status === 'Attended / Visited' ? '✓ ATTENDED / VISITED' : b.status === 'Cancelled' ? '🚫 CANCELLED' : '⏳ CONFIRMED UPCOMING'}
-                                </span>
+                                <p className="text-xs font-black text-teal-700 mt-1">{enq.propertyPrice}</p>
                               </div>
+                              <span className="text-[10px] text-slate-400 font-bold">{enq.createdAt}</span>
+                            </div>
 
-                              <h4 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
-                                {b.venueName}
-                              </h4>
-
-                              <div className="flex flex-wrap items-center gap-3 text-[10px] text-slate-500 font-bold">
-                                <span>👤 Player: <strong className="text-slate-900">{b.userName}</strong> ({b.userPhone})</span>
-                                <span>📅 Date: <strong className="text-slate-800">{b.bookingDate}</strong></span>
-                                <span>⏰ Slot: <strong className="text-purple-700">{b.timeSlot}</strong> ({b.duration || '1 Hr'})</span>
-                                <span>💰 Final Rate: <strong className="text-emerald-700 font-black">{b.estRate}</strong></span>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-medium">
+                              <div>
+                                <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Name</span>
+                                <span className="font-extrabold text-slate-800">{enq.senderName}</span>
+                              </div>
+                              <div>
+                                <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Contact Phone</span>
+                                <span className="font-extrabold text-teal-700">+91 {enq.senderPhone}</span>
+                              </div>
+                              <div className="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-3">
+                                <span className="text-slate-400 block text-[9px] uppercase font-bold mb-1">Inquiry Message</span>
+                                <p className="text-slate-700 leading-relaxed text-xs">{enq.message}</p>
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-1.5 shrink-0 flex-wrap pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
-                              {b.status !== 'Cancelled' && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleTurfAttendance(b.id)}
-                                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border flex items-center justify-center gap-1 ${b.status === 'Attended / Visited'
-                                    ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
-                                    : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
-                                    }`}
-                                >
-                                  <Check className="w-3.5 h-3.5" />
-                                  <span>{b.status === 'Attended / Visited' ? 'Attended' : 'Mark Visited'}</span>
-                                </button>
-                              )}
-
+                            <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-200">
                               <button
-                                type="button"
-                                onClick={() => handleOpenEditBookingModal(b)}
-                                className="px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1"
-                                title="Edit Booking Details"
+                                onClick={() => alert(`Calling ${enq.senderName} at +91 ${enq.senderPhone}...`)}
+                                className="bg-teal-650 hover:bg-teal-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5"
                               >
-                                <Edit className="w-3.5 h-3.5" />
-                                <span>Edit</span>
+                                <Phone className="w-3.5 h-3.5" /> Call Buyer
                               </button>
-
-                              {b.status !== 'Cancelled' && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleCancelTurfBooking(b.id)}
-                                  className="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1"
-                                  title="Cancel Reservation"
-                                >
-                                  <span>Cancel</span>
-                                </button>
-                              )}
-
                               <button
-                                type="button"
-                                onClick={() => handleDeleteTurfBooking(b.id)}
-                                className="p-1.5 rounded-xl bg-white text-slate-400 hover:text-rose-600 transition-colors border border-slate-200 cursor-pointer"
-                                title="Delete Record"
+                                onClick={() => {
+                                  const msg = encodeURIComponent(`Hi ${enq.senderName}, regarding your inquiry for ${enq.propertyName}...`);
+                                  window.open(`https://wa.me/91${enq.senderPhone}?text=${msg}`, '_blank');
+                                }}
+                                className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Message
                               </button>
                             </div>
                           </div>
@@ -8238,309 +8833,481 @@ return (
                       })()}
                     </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Subtab Content: Lead Pipeline */}
-              {activeSubTab === 'leads' && (() => {
-                const bizCatLower = (business?.category || '').toLowerCase();
-                const bizNameLower = (business?.name || '').toLowerCase();
-                const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
-                const isHotelBusiness = !isHospital && (
-                  bizCatLower === 'hotel' ||
-                  bizCatLower === 'hotels' ||
-                  bizCatLower === 'resort' ||
-                  bizCatLower === 'resorts' ||
-                  bizCatLower.includes('hotel') ||
-                  bizCatLower.includes('resort') ||
-                  bizCatLower.includes('guest house') ||
-                  bizCatLower.includes('lodge') ||
-                  bizCatLower.includes('villa') ||
-                  bizCatLower.includes('homestay') ||
-                  bizNameLower.includes('hotel') ||
-                  bizNameLower.includes('resort')
-                );
-
-                // Only hotel businesses can see hotel bookings, and only their own bookings
-                const relevantHotelBookings = isHotelBusiness
-                  ? hotelBookingsList.filter(b => {
-                    if (!b) return false;
-                    if (b.hotelId && (String(b.hotelId) === String(business.id) || String(b.hotelId).toLowerCase().includes(String(business.id).toLowerCase()))) return true;
-                    if (b.hotelName && business.name && (b.hotelName.toLowerCase().includes(business.name.toLowerCase()) || business.name.toLowerCase().includes(b.hotelName.toLowerCase()))) return true;
-                    return false;
-                  })
-                  : [];
-
-                // Filter out any accidental hotel leads if this business is not a hotel
-                const filteredBizLeads = (business.leads || []).filter((lead: any) => {
-                  if (!isHotelBusiness && (lead.hotelId || (lead.query && lead.query.includes('Hotel Room Booking')))) {
-                    return false;
-                  }
-                  return true;
-                });
-
-                return (
-                  <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-sm space-y-4">
-                    {/* Leads Header */}
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2 text-left">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Customer Leads</h3>
-                        <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <span>✓ Direct</span>
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => {
-                            alert(`Compiling spreadsheet...\n\nSuccessfully generated: ${business.name}-leads-report.csv`);
-                          }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition-all cursor-pointer"
-                        >
-                          <ArrowUpRight className="w-3.5 h-3.5 text-slate-700" />
-                          <span>Export CSV</span>
-                        </button>
-                      </div>
+                {/* Subtab Content: Reviews Responder */}
+                {activeSubTab === 'reviews' && (
+                  <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
+                    <div>
+                      <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Customer Reviews</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">View all customer feedback. <strong className="text-teal-700">Reply</strong> requires Pro plan.</p>
                     </div>
 
-                    {/* Hotel Bookings Quick Link ONLY IF hotel business */}
-                    {isHotelBusiness && relevantHotelBookings.length > 0 && (
-                      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-left">
-                        <div className="flex items-center gap-2">
-                          <span className="text-base">🏨</span>
-                          <div>
-                            <h4 className="text-xs font-bold text-slate-900">
-                              {relevantHotelBookings.length} Hotel Bookings Received
-                            </h4>
-                            <p className="text-[10px] text-slate-500 font-medium">Manage check-ins, room assignment &amp; tariffs.</p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setActiveSubTab('hotel_bookings')}
-                          className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition-all shadow-2xs cursor-pointer shrink-0"
-                        >
-                          Open Register →
-                        </button>
-                      </div>
+                    {!canRespondToReviews && (
+                      <UpgradeNudge feature="Respond to Customer Reviews" requiredPlan="Pro (₹149/mo)" />
                     )}
 
-                    {filteredBizLeads.length === 0 && relevantHotelBookings.length === 0 ? (
-                      <div className="text-center py-8 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200">
-                        <ClipboardCheck className="w-8 h-8 text-slate-400 mx-auto mb-1.5" />
-                        <p className="text-xs font-bold text-slate-600">No leads yet</p>
+                    {business.reviews.length === 0 ? (
+                      <div className="text-center py-12">
+                        <MessageSquare className="w-10 h-10 text-slate-350 mx-auto mb-3" />
+                        <p className="text-xs text-slate-455">No customer reviews posted yet for this listing.</p>
                       </div>
                     ) : (
-                      <div className="space-y-3 text-left">
-                        {/* Render Hotel Booking Summary cards ONLY for hotel businesses */}
-                        {isHotelBusiness && relevantHotelBookings.map((hBooking) => (
-                          <div key={hBooking.id} className="bg-white border border-slate-200 p-3 rounded-2xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h4 className="font-bold text-slate-900 text-xs">{hBooking.guestName}</h4>
-                                <span className="px-1.5 py-0.5 rounded text-[8.5px] font-bold bg-purple-50 text-purple-900 border border-purple-200 font-mono">
-                                  #{hBooking.id}
-                                </span>
-                                <span className="text-[10px] text-slate-400 font-medium">{hBooking.createdAt ? hBooking.createdAt.split(',')[0] : 'Today'}</span>
-                              </div>
-
-                              <div className="flex items-center gap-2 text-slate-600 text-[11px] flex-wrap">
-                                <span className="font-mono text-slate-800 font-bold">+91 {hBooking.guestPhone}</span>
-                                <span className="text-slate-300">•</span>
-                                <span>{hBooking.roomCategory || 'AC Room'} ({hBooking.timeSlot || '3h'})</span>
-                                <span className="text-slate-300">•</span>
-                                <span className="text-emerald-700 font-bold">₹{hBooking.totalAmount} (Pay on Arrival)</span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <a
-                                href={`tel:${hBooking.guestPhone}`}
-                                className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-[10px]"
-                              >
-                                <Phone className="w-3 h-3" /> Call
-                              </a>
-                              <a
-                                href={`https://wa.me/91${hBooking.guestPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${hBooking.guestName}, this is regarding your booking #${hBooking.id} at ${hBooking.hotelName}.`)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="px-2.5 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-[10px]"
-                              >
-                                <MessageSquare className="w-3 h-3 fill-white" /> WhatsApp
-                              </a>
-                            </div>
-                          </div>
-                        ))}
-
-                        {/* Customer Inquiries / Business Leads */}
-                        {filteredBizLeads.map((lead) => (
-                          <div key={lead.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3 text-left hover:border-slate-300 transition-colors">
-                            <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="space-y-4">
+                        {business.reviews.map((rev) => (
+                          <div key={rev.id} className="bg-slate-50 border border-slate-200 p-4.5 rounded-xl text-xs space-y-3.5 shadow-sm">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
                               <div className="flex items-center gap-2">
-                                <h4 className="font-extrabold text-sm text-slate-900">{lead.customerName}</h4>
-                                <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${lead.status === 'Won'
-                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                    : lead.status === 'Lost'
-                                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                      : 'bg-teal-50 text-teal-700 border border-teal-200'
-                                  }`}>
-                                  {lead.status || 'New'}
-                                </span>
+                                <strong className="text-slate-800 text-sm">{rev.userName}</strong>
+                                <div className="flex items-center gap-0.5">
+                                  {Array.from({ length: 5 }).map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      className={`w-3.5 h-3.5 ${i < rev.rating ? 'fill-amber-400 text-amber-405' : 'text-slate-202'
+                                        }`}
+                                    />
+                                  ))}
+                                </div>
                               </div>
-                              <span className="text-[10px] text-slate-400 font-bold">{new Date(lead.createdAt).toLocaleDateString()}</span>
+                              <span className="text-[10px] text-slate-400 font-bold uppercase">{new Date(rev.createdAt).toLocaleDateString()}</span>
                             </div>
 
-                            <div className="space-y-1.5 text-xs">
-                              <div className="flex items-center gap-3 text-slate-600 flex-wrap">
-                                <p><strong className="font-bold text-slate-700">Phone:</strong> {lead.customerPhone || '+91 Not provided'}</p>
-                                {lead.customerEmail && <p><strong className="font-bold text-slate-700">Email:</strong> {lead.customerEmail}</p>}
-                              </div>
+                            <p className="text-slate-655 font-light leading-relaxed italic">"{rev.comment}"</p>
 
-                              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-slate-700 leading-relaxed text-xs">
-                                <strong className="font-bold text-slate-500 block mb-0.5 text-[9px] uppercase tracking-wider">Customer Requirement:</strong>
-                                "{lead.query}"
-                              </div>
-                            </div>
+                            {/* Reply Field — Pro only */}
+                            {canRespondToReviews && (
+                              <div className="border-t border-slate-105 pt-3.5 space-y-2">
 
-                            {/* Direct Call & WhatsApp & Pipeline Actions */}
-                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
-                              <div className="flex items-center gap-2">
-                                {lead.customerPhone && (
-                                  <>
-                                    <a
-                                      href={`tel:${lead.customerPhone}`}
-                                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-xs active:scale-95"
+                                {reviewReplies[rev.id] ? (
+                                  <div className="bg-teal-50/50 border-l-2 border-teal-500 p-3 rounded-r-xl">
+                                    <p className="font-extrabold text-teal-700 text-[10px] uppercase tracking-wide">Your Published Response</p>
+                                    <p className="text-slate-705 mt-1">"{reviewReplies[rev.id]}"</p>
+                                    <button
+                                      onClick={() => {
+                                        setActiveReplyId(rev.id);
+                                        setReplyText(reviewReplies[rev.id]);
+                                      }}
+                                      className="text-[10px] font-bold text-teal-655 hover:underline mt-2 cursor-pointer"
                                     >
-                                      <Phone className="w-3.5 h-3.5" /> Call Customer
-                                    </a>
-                                    <a
-                                      href={`https://wa.me/91${lead.customerPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${lead.customerName}, this is regarding your inquiry with ${business.name} on Majh Boisar.`)}`}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="px-3 py-1.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl font-bold transition-all cursor-pointer shadow-2xs flex items-center gap-1 text-xs active:scale-95"
-                                    >
-                                      <MessageSquare className="w-3.5 h-3.5 fill-white" /> WhatsApp
-                                    </a>
-                                  </>
+                                      Edit Response
+                                    </button>
+                                  </div>
+                                ) : activeReplyId === rev.id ? (
+                                  <div className="space-y-2">
+                                    <label className="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Write response</label>
+                                    <textarea
+                                      value={replyText}
+                                      onChange={(e) => setReplyText(e.target.value)}
+                                      placeholder="Thank the customer, clarify queries, or log business updates..."
+                                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 text-slate-800"
+                                      rows={2}
+                                    />
+                                    <div className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => handlePostReply(rev.id)}
+                                        className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-705 text-white font-bold rounded-lg cursor-pointer text-[10px]"
+                                      >
+                                        Submit Reply
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setActiveReplyId(null);
+                                          setReplyText('');
+                                        }}
+                                        className="px-3.5 py-1.5 border border-slate-250 bg-white text-slate-500 rounded-lg cursor-pointer text-[10px]"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <button
+                                    onClick={() => {
+                                      setActiveReplyId(rev.id);
+                                      setReplyText('');
+                                    }}
+                                    className="text-xs font-bold text-teal-605 hover:underline cursor-pointer"
+                                  >
+                                    + Respond to customer review
+                                  </button>
                                 )}
                               </div>
-
-                              <div className="flex items-center gap-1.5">
-                                <button
-                                  onClick={() => handleUpdateLeadStatus(lead.id, 'Won')}
-                                  className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-bold text-[11px] transition-all cursor-pointer"
-                                >
-                                  Mark Won
-                                </button>
-                                <button
-                                  onClick={() => handleUpdateLeadStatus(lead.id, 'Lost')}
-                                  className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold text-[11px] transition-all cursor-pointer"
-                                >
-                                  Mark Lost
-                                </button>
-                              </div>
-                            </div>
+                            )}
                           </div>
                         ))}
                       </div>
                     )}
                   </div>
-                );
-              })()}
+                )}
 
-              {/* Subtab Content: Catalog Manager */}
-              {activeSubTab === 'catalog' && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-                  {/* Products */}
+                {/* Subtab Content: Profile Settings Editor */}
+                {activeSubTab === 'settings' && (
                   <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <span>Product Inventory Catalog</span>
-                        <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-655 font-bold">{(business.products || []).length} listed</span>
-                      </h3>
-                      <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
-                        Plan limit: {(business.products || []).length}/{catalogLimit} products
-                      </span>
+                    {/* ⚠️ Deletion Request Banner if Pending */}
+                    {pendingDeletionReq && (
+                      <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                        <div className="space-y-1">
+                          <span className="text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white px-2.5 py-0.5 rounded-full inline-block">
+                            ⚠️ Deletion Request Pending Admin Approval
+                          </span>
+                          <h5 className="text-sm font-black text-rose-950">
+                            You requested to delete {business?.name || 'this listing'}
+                          </h5>
+                          <p className="text-xs text-rose-800 font-medium">
+                            Submitted on {pendingDeletionReq.requestedAt} · Reason: &quot;{pendingDeletionReq.reason}&quot;
+                          </p>
+                          <p className="text-[11px] text-rose-700 font-medium">
+                            Our admin team is reviewing this request. Once approved, this listing will be permanently removed.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleCancelDeletionRequest}
+                          className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer shrink-0 shadow-2xs"
+                        >
+                          Cancel Deletion Request
+                        </button>
+                      </div>
+                    )}
+
+                    <div>
+                      <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Edit Business Profile Details</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">Update listing name, category, cover images, contact details, and locations visible to customers.</p>
                     </div>
 
-                    {/* Add Product Form — gated by catalog limit */}
-                    {(business.products || []).length >= catalogLimit ? (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-                        <span className="text-lg shrink-0">🔒</span>
-                        <div>
-                          <p className="text-xs font-black text-amber-800">Product limit reached ({catalogLimit} max on {currentPlan} plan)</p>
-                          <p className="text-[10px] text-amber-600 mt-0.5">
-                            {currentPlan === 'Free' ? 'Upgrade to Starter (₹149) for 25 products.' :
-                              currentPlan === 'Starter' ? 'Upgrade to Pro (₹349) for unlimited products & delivery cart.' : ''}
-                          </p>
-                          {currentPlan !== 'Pro' && (
-                            <button onClick={() => setActiveSubTab('subscription')} className="mt-2 text-[10px] font-black text-teal-600 hover:underline cursor-pointer">View Plans →</button>
-                          )}
-                        </div>
+                    {updateProfileSuccess && (
+                      <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 flex items-center gap-2">
+                        <Check className="w-4 h-4 text-emerald-500" />
+                        <span>Business Profile updated successfully!</span>
                       </div>
-                    ) : (
-                      <form onSubmit={handleAddProduct} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
-                        <p className="font-extrabold text-[10px] text-slate-550 uppercase tracking-wider">Add New Product</p>
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Product Name</label>
-                            <input
-                              type="text"
-                              required
-                              value={prodName}
-                              onChange={(e) => setProdName(e.target.value)}
-                              placeholder="e.g. Copper Pipe"
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Price (INR)</label>
-                            <input
-                              type="number"
-                              required
-                              value={prodPrice}
-                              onChange={(e) => setProdPrice(e.target.value)}
-                              placeholder="e.g. 1500"
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
-                            />
-                          </div>
-                        </div>
+                    )}
+
+                    {updateProfileError && (
+                      <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-650 flex items-center gap-2">
+                        <ShieldAlert className="w-4 h-4 text-red-500" />
+                        <span>{updateProfileError}</span>
+                      </div>
+                    )}
+
+                    <form onSubmit={handleUpdateProfileSubmit} className="space-y-4 text-xs text-slate-700">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description (Optional)</label>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Business Name *</label>
                           <input
                             type="text"
-                            value={prodDesc}
-                            onChange={(e) => setProdDesc(e.target.value)}
-                            placeholder="e.g. Durable 1/2 inch copper coil tubing"
-                            className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                            required
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
-                        {/* Product Image Attachment */}
-                        <div className="bg-white p-2.5 rounded-lg border border-slate-200 flex items-center gap-3">
-                          <div className="w-10 h-10 rounded bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                            {prodImage ? (
-                              <img src={prodImage} alt="Product" className="w-full h-full object-cover" />
-                            ) : (
-                              <span className="text-lg">📸</span>
-                            )}
+                        <div className="relative">
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Category *</label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              placeholder="🔍 Search category (e.g. Gym, Salon, Doctor)..."
+                              value={isSettingsCatDropdownOpen ? settingsCatSearch : editCategory}
+                              onFocus={() => { setIsSettingsCatDropdownOpen(true); setSettingsCatSearch(''); }}
+                              onChange={(e) => { setSettingsCatSearch(e.target.value); setIsSettingsCatDropdownOpen(true); }}
+                              onBlur={() => setTimeout(() => setIsSettingsCatDropdownOpen(false), 180)}
+                              className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 pr-8"
+                              readOnly={false}
+                            />
+                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs">▾</span>
                           </div>
-                          <div className="flex-1">
+                          {isSettingsCatDropdownOpen && (
+                            <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto">
+                              {(() => {
+                                const q = settingsCatSearch.toLowerCase().trim();
+                                // Custom DB category: show at top if not in predefined list
+                                const baseList = editCategory && !allAvailableCategories.includes(editCategory)
+                                  ? [editCategory, ...allAvailableCategories]
+                                  : allAvailableCategories;
+                                const filtered = baseList.filter(c => !q || c.toLowerCase().includes(q));
+                                return filtered.length > 0 ? filtered.map(cat => (
+                                  <div
+                                    key={cat}
+                                    onMouseDown={() => { setEditCategory(cat); setSettingsCatSearch(''); setIsSettingsCatDropdownOpen(false); }}
+                                    className={`px-3.5 py-2 text-xs cursor-pointer hover:bg-teal-50 hover:text-teal-700 transition-colors ${editCategory === cat ? 'bg-teal-50 text-teal-700 font-bold' : 'text-slate-700'}`}
+                                  >
+                                    {cat}
+                                  </div>
+                                )) : (
+                                  <div className="px-3.5 py-3 text-xs text-slate-400 text-center">No category found</div>
+                                );
+                              })()}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description *</label>
+                        <textarea
+                          required
+                          rows={3}
+                          value={editDescription}
+                          onChange={(e) => setEditDescription(e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Address *</label>
+                          <input
+                            type="text"
+                            required
+                            value={editAddress}
+                            onChange={(e) => setEditAddress(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Location Area *</label>
+                          <select
+                            value={editLocation}
+                            onChange={(e) => setEditLocation(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-teal-500 cursor-pointer"
+                          >
+                            {locationsList.map((loc) => (
+                              <option key={loc} value={loc}>
+                                {loc}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Phone Number *</label>
+                          <input
+                            type="text"
+                            required
+                            value={editPhone}
+                            onChange={(e) => setEditPhone(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">WhatsApp Number *</label>
+                          <input
+                            type="text"
+                            required
+                            value={editWhatsapp}
+                            onChange={(e) => setEditWhatsapp(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Email Address</label>
+                          <input
+                            type="email"
+                            value={editEmail}
+                            onChange={(e) => setEditEmail(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Website URL</label>
+                          <input
+                            type="text"
+                            value={editWebsite}
+                            onChange={(e) => setEditWebsite(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Google Maps Link</label>
+                          <input
+                            type="text"
+                            value={editGoogleMaps}
+                            onChange={(e) => setEditGoogleMaps(e.target.value)}
+                            placeholder="https://maps.google.com/..."
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Instagram URL</label>
+                          <input
+                            type="url"
+                            value={editInstagram}
+                            onChange={(e) => setEditInstagram(e.target.value)}
+                            placeholder="https://instagram.com/..."
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Facebook URL</label>
+                          <input
+                            type="url"
+                            value={editFacebook}
+                            onChange={(e) => setEditFacebook(e.target.value)}
+                            placeholder="https://facebook.com/..."
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">YouTube URL</label>
+                          <input
+                            type="url"
+                            value={editYoutube}
+                            onChange={(e) => setEditYoutube(e.target.value)}
+                            placeholder="https://youtube.com/..."
+                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Working Hours Day Builder */}
+                      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-4 space-y-2.5 overflow-hidden">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1 border-b border-slate-200/80">
+                          <div>
+                            <label className="text-[11px] sm:text-xs text-slate-800 font-extrabold uppercase tracking-wider block">
+                              🕐 Working Hours (per day)
+                            </label>
+                            <span className="text-[9.5px] text-slate-400 font-medium">Set daily opening &amp; closing timings</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const mon = editSchedule['Mon'];
+                                if (!mon) return;
+                                setEditSchedule(prev => ({
+                                  ...prev,
+                                  Tue: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Wed: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Thu: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Fri: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Sat: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Sun: { open: mon.open, close: mon.close, closed: mon.closed },
+                                }));
+                                showToast('⚡ Applied Monday timing to All 7 Days!', 'success');
+                              }}
+                              className="text-[9.5px] font-black text-teal-800 bg-teal-100 hover:bg-teal-200 border border-teal-300 px-2.5 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
+                              title="Copy Monday's timing to all 7 days"
+                            >
+                              ⚡ Apply Mon to All Days
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const mon = editSchedule['Mon'];
+                                if (!mon) return;
+                                setEditSchedule(prev => ({
+                                  ...prev,
+                                  Tue: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Wed: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Thu: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Fri: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Sat: { open: mon.open, close: mon.close, closed: mon.closed },
+                                  Sun: { open: mon.open, close: mon.close, closed: true },
+                                }));
+                                showToast('⚡ Mon–Sat same timing (Sun Closed)!', 'success');
+                              }}
+                              className="text-[9.5px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-250 px-2 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
+                              title="Set Mon-Sat same timing and Sunday Closed"
+                            >
+                              Mon–Sat (Sun Off)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditSchedule(defaultEditSchedule())}
+                              className="text-[9px] text-slate-400 hover:text-rose-600 font-bold cursor-pointer px-1 py-1"
+                            >
+                              Reset
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          {Object.entries(editSchedule).map(([day, slot]) => (
+                            <div
+                              key={day}
+                              className="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl p-2 sm:p-2.5 shadow-2xs"
+                            >
+                              <span className="text-xs font-black text-slate-800 w-9 shrink-0">{day}</span>
+                              {slot.closed ? (
+                                <div className="flex-1 text-center py-1.5 text-xs font-bold text-rose-600 bg-rose-50/90 border border-rose-200/80 rounded-lg">
+                                  Closed All Day
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                  <input
+                                    type="time"
+                                    value={slot.open}
+                                    onChange={(e) => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], open: e.target.value } }))}
+                                    className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-black text-slate-800 text-center focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
+                                  />
+                                  <span className="text-[11px] text-slate-400 font-bold shrink-0">to</span>
+                                  <input
+                                    type="time"
+                                    value={slot.close}
+                                    onChange={(e) => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], close: e.target.value } }))}
+                                    className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-black text-slate-800 text-center focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
+                                  />
+                                </div>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], closed: !prev[day].closed } }))}
+                                className={`text-[10px] font-black px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer shrink-0 active:scale-95 ${slot.closed
+                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-slate-100 hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-600'
+                                  }`}
+                              >
+                                {slot.closed ? 'Open' : 'Close'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                        <p className="text-[9px] text-slate-400 font-semibold pt-1 leading-relaxed">
+                          Current saved: <span className="text-slate-600 font-bold">{editWorkingHours || 'Not set'}</span>
+                        </p>
+                      </div>
+
+                      {/* Cover Image Uploader */}
+                      <div className="space-y-2 text-left">
+                        <label className="block text-[10px] text-slate-455 font-bold uppercase tracking-wider mb-1.5">Cover Image</label>
+                        <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                          {editImage && (
+                            <div className="h-16 w-28 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                              <img loading="lazy" decoding="async" src={editImage} alt="Cover Preview" className="w-full h-full object-cover" />
+                            </div>
+                          )}
+                          <div className="flex-1 w-full">
                             <input
                               type="file"
                               accept="image/*"
-                              id="catalog-prod-img-upload"
+                              id="edit-profile-cover-upload"
                               onChange={async (e) => {
                                 const file = e.target.files?.[0];
                                 if (!file) return;
                                 try {
-                                  const compressed = await compressImage(file, 800, 800, 0.75);
-                                  if (compressed) setProdImage(compressed);
-                                } catch {
+                                  const compressed = await compressImage(file, 1200, 1200, 0.8);
+                                  if (compressed) setEditImage(compressed);
+                                } catch (err) {
+                                  console.error('Cover compression error, falling back to FileReader:', err);
                                   const reader = new FileReader();
                                   reader.onloadend = () => {
-                                    if (reader.result) setProdImage(reader.result as string);
+                                    const base64 = reader.result as string;
+                                    if (base64) setEditImage(base64);
                                   };
                                   reader.readAsDataURL(file);
                                 }
@@ -8548,2485 +9315,1735 @@ return (
                               }}
                               className="hidden"
                             />
-                            <div className="flex items-center gap-2">
-                              <label
-                                htmlFor="catalog-prod-img-upload"
-                                className="text-[10px] font-black text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded cursor-pointer border border-teal-200 transition-colors inline-block"
-                              >
-                                {prodImage ? '✓ Change Photo' : '📁 Upload Product Photo'}
-                              </label>
-                              {prodImage && (
-                                <button
-                                  type="button"
-                                  onClick={() => setProdImage('')}
-                                  className="text-[9px] font-bold text-rose-600 hover:underline cursor-pointer"
-                                >
-                                  Remove
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={addingProduct}
-                          className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        >
-                          <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
-                          <span>{addingProduct ? 'Adding...' : 'Insert Product'}</span>
-                        </button>
-                      </form>
-                    )}
-
-                    {/* Products list */}
-                    <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                      {(business.products || []).length === 0 ? (
-                        <p className="text-xs text-slate-455 py-4 text-center">No products listed.</p>
-                      ) : (
-                        (business.products || []).map((prod) => (
-                          <div key={prod.id} className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
-                            <div className="flex items-center gap-3">
-                              {prod.image && (
-                                <img src={prod.image} alt={prod.name} className="w-10 h-10 rounded-lg object-cover border border-slate-200 shrink-0" />
-                              )}
-                              <div>
-                                <h4 className="font-bold text-slate-800">{prod.name}</h4>
-                                {prod.description && <p className="text-[10px] text-slate-500 leading-relaxed truncate max-w-sm mt-0.5">{prod.description}</p>}
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-extrabold text-teal-605">₹{prod.price}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditProduct(prod)}
-                                className="p-1.5 rounded bg-white text-slate-500 hover:text-teal-600 transition-colors border border-slate-200 cursor-pointer shadow-sm hover:border-teal-300"
-                                title="Edit Product"
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteProduct(prod.id)}
-                                className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
-                                title="Delete Product"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Services */}
-                  <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <span>Services Catalog</span>
-                        <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-650 font-bold">{(business.services || []).length} active</span>
-                      </h3>
-                      <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
-                        Plan limit: {(business.services || []).length}/{catalogLimit} services
-                      </span>
-                    </div>
-
-                    {/* Add Service Form — gated by catalog limit */}
-                    {(business.services || []).length >= catalogLimit ? (
-                      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
-                        <span className="text-lg shrink-0">🔒</span>
-                        <div>
-                          <p className="text-xs font-black text-amber-800">Service limit reached ({catalogLimit} max on {currentPlan} plan)</p>
-                          <p className="text-[10px] text-amber-600 mt-0.5">
-                            {currentPlan === 'Free' ? 'Upgrade to Starter (₹149) for 25 services.' :
-                              currentPlan === 'Starter' ? 'Upgrade to Pro (₹349) for unlimited services.' : ''}
-                          </p>
-                          {currentPlan !== 'Pro' && (
-                            <button onClick={() => setActiveSubTab('subscription')} className="mt-2 text-[10px] font-black text-teal-600 hover:underline cursor-pointer">View Plans →</button>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <form onSubmit={handleAddService} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
-                        <p className="font-extrabold text-[10px] text-slate-555 uppercase tracking-wider">Add New Service</p>
-                        <div>
-                          <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Name</label>
-                          <input
-                            type="text"
-                            required
-                            value={srvName}
-                            onChange={(e) => setSrvName(e.target.value)}
-                            placeholder="e.g. General leakage consulting"
-                            className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Consultation / Service Price (Optional)</label>
-                          <input
-                            type="number"
-                            value={srvPrice}
-                            onChange={(e) => setSrvPrice(e.target.value)}
-                            placeholder="e.g. 500 (Leave blank for Price on Request)"
-                            className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Description (Optional)</label>
-                          <textarea
-                            rows={2}
-                            value={srvDesc}
-                            onChange={(e) => setSrvDesc(e.target.value)}
-                            placeholder="Describe what is included in this service (scope, terms, deliverables)..."
-                            className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none resize-none"
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={addingService}
-                          className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                        >
-                          <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
-                          <span>{addingService ? 'Adding...' : 'Insert Service'}</span>
-                        </button>
-                      </form>
-                    )}
-
-                    {/* Services List */}
-                    <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                      {(business.services || []).length === 0 ? (
-                        <p className="text-xs text-slate-455 py-4 text-center">No services listed.</p>
-                      ) : (
-                        (business.services || []).map((srv) => (
-                          <div key={srv.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
-                            <div>
-                              <h4 className="font-bold text-slate-800">{srv.name}</h4>
-                              {srv.description && (
-                                <p className="text-[10px] text-slate-500 leading-relaxed truncate max-w-sm mt-0.5">{srv.description}</p>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              <span className="font-bold text-slate-600">{srv.price ? `₹${srv.price}` : 'Free/Ask'}</span>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditService(srv)}
-                                className="p-1.5 rounded bg-white text-slate-500 hover:text-teal-600 transition-colors border border-slate-200 cursor-pointer shadow-sm hover:border-teal-300"
-                                title="Edit Service"
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteService(srv.id)}
-                                className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
-                                title="Delete Service"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-
-                </div>
-              )}
-
-              {/* Subtab Content: Property Enquiries */}
-              {activeSubTab === 'property_leads' && (
-                <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4 text-left">
-                  <div>
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-teal-650" />
-                      <span>Real Estate Property Leads & Inquiries</span>
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1">Direct inquiries submitted by buyers looking to purchase or rent properties.</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    {(() => {
-                      const rawEnquiries = JSON.parse(typeof window !== 'undefined' ? localStorage.getItem('majh_boisar_property_enquiries') || '[]' : '[]');
-                      const myPropIds = new Set(userPropertyList.map((p: any) => p.id));
-                      const list = rawEnquiries.filter((enq: any) => {
-                        if (currentRole === 'Admin') return true;
-                        if (myPropIds.has(enq.propertyId)) return true;
-                        if (userPhoneDigits && enq.ownerPhone) {
-                          const enqOwnerDigits = enq.ownerPhone.replace(/\D/g, '');
-                          if (enqOwnerDigits && (enqOwnerDigits.endsWith(userPhoneDigits) || userPhoneDigits.endsWith(enqOwnerDigits))) return true;
-                        }
-                        return false;
-                      });
-
-                      if (list.length === 0) {
-                        return (
-                          <div className="py-12 flex flex-col items-center justify-center text-center bg-slate-50 rounded-2xl border border-slate-200">
-                            <Mail className="w-8 h-8 text-slate-300 mb-2" />
-                            <p className="text-sm font-bold text-slate-700">No Property Enquiries Received Yet</p>
-                            <p className="text-xs text-slate-400 mt-1">When buyers click "Send Enquiry" on listed properties, inquiries will appear here.</p>
-                          </div>
-                        );
-                      }
-
-                      return list.map((enq: any) => (
-                        <div key={enq.id} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-sm hover:border-teal-300 transition-colors">
-                          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 pb-2.5 mb-2.5">
-                            <div>
-                              <span className="bg-teal-100 text-teal-800 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">
-                                {enq.propertyName}
-                              </span>
-                              <p className="text-xs font-black text-teal-700 mt-1">{enq.propertyPrice}</p>
-                            </div>
-                            <span className="text-[10px] text-slate-400 font-bold">{enq.createdAt}</span>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-medium">
-                            <div>
-                              <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Name</span>
-                              <span className="font-extrabold text-slate-800">{enq.senderName}</span>
-                            </div>
-                            <div>
-                              <span className="text-slate-400 block text-[9px] uppercase font-bold">Buyer Contact Phone</span>
-                              <span className="font-extrabold text-teal-700">+91 {enq.senderPhone}</span>
-                            </div>
-                            <div className="sm:col-span-2 bg-white border border-slate-200 rounded-xl p-3">
-                              <span className="text-slate-400 block text-[9px] uppercase font-bold mb-1">Inquiry Message</span>
-                              <p className="text-slate-700 leading-relaxed text-xs">{enq.message}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 mt-3 pt-2.5 border-t border-slate-200">
-                            <button
-                              onClick={() => alert(`Calling ${enq.senderName} at +91 ${enq.senderPhone}...`)}
-                              className="bg-teal-650 hover:bg-teal-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                            <label
+                              htmlFor="edit-profile-cover-upload"
+                              className="inline-block bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer shadow-sm text-slate-700"
                             >
-                              <Phone className="w-3.5 h-3.5" /> Call Buyer
-                            </button>
-                            <button
-                              onClick={() => {
-                                const msg = encodeURIComponent(`Hi ${enq.senderName}, regarding your inquiry for ${enq.propertyName}...`);
-                                window.open(`https://wa.me/91${enq.senderPhone}?text=${msg}`, '_blank');
-                              }}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-4 py-2 rounded-xl transition-all shadow-sm flex items-center gap-1.5"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" /> WhatsApp Message
-                            </button>
+                              📁 Choose Cover File
+                            </label>
+                            <p className="text-[9px] text-slate-400 font-semibold mt-1">Accepts local PNG/JPG images.</p>
                           </div>
                         </div>
-                      ));
-                    })()}
-                  </div>
-                </div>
-              )}
+                      </div>
 
-              {/* Subtab Content: Reviews Responder */}
-              {activeSubTab === 'reviews' && (
-                <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
-                  <div>
-                    <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Customer Reviews</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">View all customer feedback. <strong className="text-teal-700">Reply</strong> requires Pro plan.</p>
-                  </div>
-
-                  {!canRespondToReviews && (
-                    <UpgradeNudge feature="Respond to Customer Reviews" requiredPlan="Pro (₹149/mo)" />
-                  )}
-
-                  {business.reviews.length === 0 ? (
-                    <div className="text-center py-12">
-                      <MessageSquare className="w-10 h-10 text-slate-350 mx-auto mb-3" />
-                      <p className="text-xs text-slate-455">No customer reviews posted yet for this listing.</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {business.reviews.map((rev) => (
-                        <div key={rev.id} className="bg-slate-50 border border-slate-200 p-4.5 rounded-xl text-xs space-y-3.5 shadow-sm">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-2">
-                              <strong className="text-slate-800 text-sm">{rev.userName}</strong>
-                              <div className="flex items-center gap-0.5">
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    className={`w-3.5 h-3.5 ${i < rev.rating ? 'fill-amber-400 text-amber-405' : 'text-slate-202'
-                                      }`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                            <span className="text-[10px] text-slate-400 font-bold uppercase">{new Date(rev.createdAt).toLocaleDateString()}</span>
+                      {/* Gallery Photos Uploader & Viewer */}
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-left">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">📷 Gallery Photos</label>
+                            <p className="text-[9px] text-slate-405 font-semibold mt-0.5">Showcase your shop inside profile view. Limit based on plan.</p>
                           </div>
-
-                          <p className="text-slate-655 font-light leading-relaxed italic">"{rev.comment}"</p>
-
-                          {/* Reply Field — Pro only */}
-                          {canRespondToReviews && (
-                            <div className="border-t border-slate-105 pt-3.5 space-y-2">
-
-                              {reviewReplies[rev.id] ? (
-                                <div className="bg-teal-50/50 border-l-2 border-teal-500 p-3 rounded-r-xl">
-                                  <p className="font-extrabold text-teal-700 text-[10px] uppercase tracking-wide">Your Published Response</p>
-                                  <p className="text-slate-705 mt-1">"{reviewReplies[rev.id]}"</p>
-                                  <button
-                                    onClick={() => {
-                                      setActiveReplyId(rev.id);
-                                      setReplyText(reviewReplies[rev.id]);
-                                    }}
-                                    className="text-[10px] font-bold text-teal-655 hover:underline mt-2 cursor-pointer"
-                                  >
-                                    Edit Response
-                                  </button>
-                                </div>
-                              ) : activeReplyId === rev.id ? (
-                                <div className="space-y-2">
-                                  <label className="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Write response</label>
-                                  <textarea
-                                    value={replyText}
-                                    onChange={(e) => setReplyText(e.target.value)}
-                                    placeholder="Thank the customer, clarify queries, or log business updates..."
-                                    className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 text-slate-800"
-                                    rows={2}
-                                  />
-                                  <div className="flex gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => handlePostReply(rev.id)}
-                                      className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-705 text-white font-bold rounded-lg cursor-pointer text-[10px]"
-                                    >
-                                      Submit Reply
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActiveReplyId(null);
-                                        setReplyText('');
-                                      }}
-                                      className="px-3.5 py-1.5 border border-slate-250 bg-white text-slate-500 rounded-lg cursor-pointer text-[10px]"
-                                    >
-                                      Cancel
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    setActiveReplyId(rev.id);
-                                    setReplyText('');
-                                  }}
-                                  className="text-xs font-bold text-teal-605 hover:underline cursor-pointer"
-                                >
-                                  + Respond to customer review
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[9px] font-black px-2 py-0.5 rounded-full">
+                            {editGalleryPhotos.length} / {planLimits[currentPlan]?.photos ?? 3} Uploaded
+                          </span>
                         </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
 
-              {/* Subtab Content: Profile Settings Editor */}
-              {activeSubTab === 'settings' && (
-                <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
-                  {/* ⚠️ Deletion Request Banner if Pending */}
-                  {pendingDeletionReq && (
-                    <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white px-2.5 py-0.5 rounded-full inline-block">
-                          ⚠️ Deletion Request Pending Admin Approval
-                        </span>
-                        <h5 className="text-sm font-black text-rose-950">
-                          You requested to delete {business?.name || 'this listing'}
-                        </h5>
-                        <p className="text-xs text-rose-800 font-medium">
-                          Submitted on {pendingDeletionReq.requestedAt} · Reason: &quot;{pendingDeletionReq.reason}&quot;
-                        </p>
-                        <p className="text-[11px] text-rose-700 font-medium">
-                          Our admin team is reviewing this request. Once approved, this listing will be permanently removed.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleCancelDeletionRequest}
-                        className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer shrink-0 shadow-2xs"
-                      >
-                        Cancel Deletion Request
-                      </button>
-                    </div>
-                  )}
-
-                  <div>
-                    <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Edit Business Profile Details</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Update listing name, category, cover images, contact details, and locations visible to customers.</p>
-                  </div>
-
-                  {updateProfileSuccess && (
-                    <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" />
-                      <span>Business Profile updated successfully!</span>
-                    </div>
-                  )}
-
-                  {updateProfileError && (
-                    <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-650 flex items-center gap-2">
-                      <ShieldAlert className="w-4 h-4 text-red-500" />
-                      <span>{updateProfileError}</span>
-                    </div>
-                  )}
-
-                  <form onSubmit={handleUpdateProfileSubmit} className="space-y-4 text-xs text-slate-700">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Business Name *</label>
                         <input
-                          type="text"
-                          required
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-
-                      <div className="relative">
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Category *</label>
-                        <div className="relative">
-                          <input
-                            type="text"
-                            placeholder="🔍 Search category (e.g. Gym, Salon, Doctor)..."
-                            value={isSettingsCatDropdownOpen ? settingsCatSearch : editCategory}
-                            onFocus={() => { setIsSettingsCatDropdownOpen(true); setSettingsCatSearch(''); }}
-                            onChange={(e) => { setSettingsCatSearch(e.target.value); setIsSettingsCatDropdownOpen(true); }}
-                            onBlur={() => setTimeout(() => setIsSettingsCatDropdownOpen(false), 180)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 pr-8"
-                            readOnly={false}
-                          />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs">▾</span>
-                        </div>
-                        {isSettingsCatDropdownOpen && (
-                          <div className="absolute z-50 left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-56 overflow-y-auto">
-                            {(() => {
-                              const q = settingsCatSearch.toLowerCase().trim();
-                              // Custom DB category: show at top if not in predefined list
-                              const baseList = editCategory && !allAvailableCategories.includes(editCategory)
-                                ? [editCategory, ...allAvailableCategories]
-                                : allAvailableCategories;
-                              const filtered = baseList.filter(c => !q || c.toLowerCase().includes(q));
-                              return filtered.length > 0 ? filtered.map(cat => (
-                                <div
-                                  key={cat}
-                                  onMouseDown={() => { setEditCategory(cat); setSettingsCatSearch(''); setIsSettingsCatDropdownOpen(false); }}
-                                  className={`px-3.5 py-2 text-xs cursor-pointer hover:bg-teal-50 hover:text-teal-700 transition-colors ${editCategory === cat ? 'bg-teal-50 text-teal-700 font-bold' : 'text-slate-700'}`}
-                                >
-                                  {cat}
-                                </div>
-                              )) : (
-                                <div className="px-3.5 py-3 text-xs text-slate-400 text-center">No category found</div>
-                              );
-                            })()}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description *</label>
-                      <textarea
-                        required
-                        rows={3}
-                        value={editDescription}
-                        onChange={(e) => setEditDescription(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Address *</label>
-                        <input
-                          type="text"
-                          required
-                          value={editAddress}
-                          onChange={(e) => setEditAddress(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Location Area *</label>
-                        <select
-                          value={editLocation}
-                          onChange={(e) => setEditLocation(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-teal-500 cursor-pointer"
-                        >
-                          {locationsList.map((loc) => (
-                            <option key={loc} value={loc}>
-                              {loc}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Phone Number *</label>
-                        <input
-                          type="text"
-                          required
-                          value={editPhone}
-                          onChange={(e) => setEditPhone(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">WhatsApp Number *</label>
-                        <input
-                          type="text"
-                          required
-                          value={editWhatsapp}
-                          onChange={(e) => setEditWhatsapp(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Email Address</label>
-                        <input
-                          type="email"
-                          value={editEmail}
-                          onChange={(e) => setEditEmail(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Website URL</label>
-                        <input
-                          type="text"
-                          value={editWebsite}
-                          onChange={(e) => setEditWebsite(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Google Maps Link</label>
-                        <input
-                          type="text"
-                          value={editGoogleMaps}
-                          onChange={(e) => setEditGoogleMaps(e.target.value)}
-                          placeholder="https://maps.google.com/..."
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Instagram URL</label>
-                        <input
-                          type="url"
-                          value={editInstagram}
-                          onChange={(e) => setEditInstagram(e.target.value)}
-                          placeholder="https://instagram.com/..."
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Facebook URL</label>
-                        <input
-                          type="url"
-                          value={editFacebook}
-                          onChange={(e) => setEditFacebook(e.target.value)}
-                          placeholder="https://facebook.com/..."
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">YouTube URL</label>
-                        <input
-                          type="url"
-                          value={editYoutube}
-                          onChange={(e) => setEditYoutube(e.target.value)}
-                          placeholder="https://youtube.com/..."
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Working Hours Day Builder */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 sm:p-4 space-y-2.5 overflow-hidden">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-1 border-b border-slate-200/80">
-                        <div>
-                          <label className="text-[11px] sm:text-xs text-slate-800 font-extrabold uppercase tracking-wider block">
-                            🕐 Working Hours (per day)
-                          </label>
-                          <span className="text-[9.5px] text-slate-400 font-medium">Set daily opening &amp; closing timings</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const mon = editSchedule['Mon'];
-                              if (!mon) return;
-                              setEditSchedule(prev => ({
-                                ...prev,
-                                Tue: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Wed: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Thu: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Fri: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Sat: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Sun: { open: mon.open, close: mon.close, closed: mon.closed },
-                              }));
-                              showToast('⚡ Applied Monday timing to All 7 Days!', 'success');
-                            }}
-                            className="text-[9.5px] font-black text-teal-800 bg-teal-100 hover:bg-teal-200 border border-teal-300 px-2.5 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
-                            title="Copy Monday's timing to all 7 days"
-                          >
-                            ⚡ Apply Mon to All Days
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const mon = editSchedule['Mon'];
-                              if (!mon) return;
-                              setEditSchedule(prev => ({
-                                ...prev,
-                                Tue: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Wed: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Thu: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Fri: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Sat: { open: mon.open, close: mon.close, closed: mon.closed },
-                                Sun: { open: mon.open, close: mon.close, closed: true },
-                              }));
-                              showToast('⚡ Mon–Sat same timing (Sun Closed)!', 'success');
-                            }}
-                            className="text-[9.5px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-250 px-2 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
-                            title="Set Mon-Sat same timing and Sunday Closed"
-                          >
-                            Mon–Sat (Sun Off)
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditSchedule(defaultEditSchedule())}
-                            className="text-[9px] text-slate-400 hover:text-rose-600 font-bold cursor-pointer px-1 py-1"
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        {Object.entries(editSchedule).map(([day, slot]) => (
-                          <div
-                            key={day}
-                            className="flex items-center gap-2 bg-white border border-slate-200/90 rounded-xl p-2 sm:p-2.5 shadow-2xs"
-                          >
-                            <span className="text-xs font-black text-slate-800 w-9 shrink-0">{day}</span>
-                            {slot.closed ? (
-                              <div className="flex-1 text-center py-1.5 text-xs font-bold text-rose-600 bg-rose-50/90 border border-rose-200/80 rounded-lg">
-                                Closed All Day
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2 flex-1 min-w-0">
-                                <input
-                                  type="time"
-                                  value={slot.open}
-                                  onChange={(e) => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], open: e.target.value } }))}
-                                  className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-black text-slate-800 text-center focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
-                                />
-                                <span className="text-[11px] text-slate-400 font-bold shrink-0">to</span>
-                                <input
-                                  type="time"
-                                  value={slot.close}
-                                  onChange={(e) => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], close: e.target.value } }))}
-                                  className="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-black text-slate-800 text-center focus:outline-none focus:border-teal-500 focus:bg-white transition-colors"
-                                />
-                              </div>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => setEditSchedule(prev => ({ ...prev, [day]: { ...prev[day], closed: !prev[day].closed } }))}
-                              className={`text-[10px] font-black px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer shrink-0 active:scale-95 ${slot.closed
-                                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
-                                  : 'bg-slate-100 hover:bg-rose-50 border-slate-200 hover:border-rose-200 text-slate-600 hover:text-rose-600'
-                                }`}
-                            >
-                              {slot.closed ? 'Open' : 'Close'}
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-[9px] text-slate-400 font-semibold pt-1 leading-relaxed">
-                        Current saved: <span className="text-slate-600 font-bold">{editWorkingHours || 'Not set'}</span>
-                      </p>
-                    </div>
-
-                    {/* Cover Image Uploader */}
-                    <div className="space-y-2 text-left">
-                      <label className="block text-[10px] text-slate-455 font-bold uppercase tracking-wider mb-1.5">Cover Image</label>
-                      <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 p-4 rounded-xl">
-                        {editImage && (
-                          <div className="h-16 w-28 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                            <img loading="lazy" decoding="async" src={editImage} alt="Cover Preview" className="w-full h-full object-cover" />
-                          </div>
-                        )}
-                        <div className="flex-1 w-full">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            id="edit-profile-cover-upload"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              try {
-                                const compressed = await compressImage(file, 1200, 1200, 0.8);
-                                if (compressed) setEditImage(compressed);
-                              } catch (err) {
-                                console.error('Cover compression error, falling back to FileReader:', err);
-                                const reader = new FileReader();
-                                reader.onloadend = () => {
-                                  const base64 = reader.result as string;
-                                  if (base64) setEditImage(base64);
-                                };
-                                reader.readAsDataURL(file);
-                              }
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          id="edit-profile-gallery-upload"
+                          onChange={async (e) => {
+                            const files = Array.from(e.target.files || []);
+                            if (files.length === 0) return;
+                            const photosLimit = planLimits[currentPlan]?.photos ?? 3;
+                            const availableSlots = photosLimit - editGalleryPhotos.length;
+                            if (availableSlots <= 0) {
+                              alert(`Gallery photo limit reached! Your ${currentPlan} Plan only allows up to ${photosLimit} photos. Please upgrade to Pro for more space.`);
                               e.target.value = '';
-                            }}
-                            className="hidden"
-                          />
-                          <label
-                            htmlFor="edit-profile-cover-upload"
-                            className="inline-block bg-white hover:bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer shadow-sm text-slate-700"
-                          >
-                            📁 Choose Cover File
-                          </label>
-                          <p className="text-[9px] text-slate-400 font-semibold mt-1">Accepts local PNG/JPG images.</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Gallery Photos Uploader & Viewer */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-left">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">📷 Gallery Photos</label>
-                          <p className="text-[9px] text-slate-405 font-semibold mt-0.5">Showcase your shop inside profile view. Limit based on plan.</p>
-                        </div>
-                        <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[9px] font-black px-2 py-0.5 rounded-full">
-                          {editGalleryPhotos.length} / {planLimits[currentPlan]?.photos ?? 3} Uploaded
-                        </span>
-                      </div>
-
-                      <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        id="edit-profile-gallery-upload"
-                        onChange={async (e) => {
-                          const files = Array.from(e.target.files || []);
-                          if (files.length === 0) return;
-                          const photosLimit = planLimits[currentPlan]?.photos ?? 3;
-                          const availableSlots = photosLimit - editGalleryPhotos.length;
-                          if (availableSlots <= 0) {
-                            alert(`Gallery photo limit reached! Your ${currentPlan} Plan only allows up to ${photosLimit} photos. Please upgrade to Pro for more space.`);
-                            e.target.value = '';
-                            return;
-                          }
-                          const filesToProcess = files.slice(0, availableSlots);
-                          const compressedList: string[] = [];
-                          for (const file of filesToProcess) {
-                            try {
-                              const compressed = await compressImage(file, 1200, 1200, 0.8);
-                              if (compressed && !editGalleryPhotos.includes(compressed)) {
-                                compressedList.push(compressed);
-                              }
-                            } catch (err) {
-                              console.error('Gallery compression error:', err);
-                            }
-                          }
-                          if (compressedList.length > 0) {
-                            setEditGalleryPhotos(prev => [...prev, ...compressedList]);
-                          }
-                          e.target.value = '';
-                        }}
-                        className="hidden"
-                      />
-                      <label
-                        htmlFor="edit-profile-gallery-upload"
-                        className="flex border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-3 flex-col items-center justify-center cursor-pointer bg-white transition-colors text-center"
-                      >
-                        <span className="text-[10px] font-black text-slate-600 uppercase">📁 Add Photo to Gallery</span>
-                      </label>
-
-                      {editGalleryPhotos.length > 0 && (
-                        <div className="grid grid-cols-4 gap-2 pt-2">
-                          {editGalleryPhotos.map((url, idx) => (
-                            <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video">
-                              <img loading="lazy" decoding="async" src={url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditGalleryPhotos(prev => prev.filter((_, i) => i !== idx));
-                                }}
-                                className="absolute top-1 right-1 h-5 w-5 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-xs"
-                              >
-                                ×
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Home Delivery Switch */}
-                    <div className="bg-emerald-50/70 border border-emerald-200/80 p-3.5 rounded-2xl flex items-center justify-between gap-3 text-left">
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5 font-bold text-xs text-emerald-950">
-                          <span>🛵</span>
-                          <span>Home Delivery</span>
-                        </div>
-                        <p className="text-[11px] text-emerald-700 font-medium">
-                          Enable WhatsApp orders &amp; delivery badge
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEditHasHomeDelivery(!editHasHomeDelivery)}
-                        className={`px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer shrink-0 ${editHasHomeDelivery
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
-                          }`}
-                      >
-                        {editHasHomeDelivery ? '✓ Available' : 'Pickup Only'}
-                      </button>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={updatingProfile}
-                      className="btn-teal text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-50"
-                    >
-                      {updatingProfile ? 'Saving Changes...' : 'Save Profile Changes'}
-                    </button>
-                  </form>
-
-                  {/* 🔑 Admin Only: Assign Owner Phone */}
-                  {isAdminAuth && (
-                    <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5 sm:p-4 text-left mt-4">
-                      <h5 className="text-xs font-black text-amber-900 flex items-center gap-1.5 mb-2">
-                        <span>🔑</span> Assign Business Owner (Admin Only)
-                      </h5>
-                      <p className="text-[11px] text-amber-700 font-medium mb-3">
-                        Set the phone number that can login and manage this business dashboard.
-                      </p>
-                      <div className="flex gap-2">
-                        <input
-                          id="admin-owner-phone-input"
-                          type="tel"
-                          maxLength={10}
-                          placeholder="Enter 10-digit owner phone..."
-                          defaultValue={(business as any)?.createdBy || ''}
-                          className="flex-1 bg-white border border-amber-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-500 font-mono"
-                        />
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const input = document.getElementById('admin-owner-phone-input') as HTMLInputElement;
-                            const phone = (input?.value || '').replace(/\D/g, '').slice(-10);
-                            if (!phone || phone.length !== 10) {
-                              alert('Please enter a valid 10-digit phone number.');
                               return;
                             }
-                            try {
-                              const res = await fetch(`/api/businesses/${selectedId}`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ createdBy: phone })
-                              });
-                              if (!res.ok) throw new Error('Failed');
-                              alert(`✅ Business transferred & owner set to ${phone}. User A can no longer access this business, and ${phone} is now the exclusive owner.`);
-                              await fetchBusinessesList();
-                              await fetchBusinessData();
-                            } catch {
-                              alert('❌ Failed to assign owner phone. Try again.');
+                            const filesToProcess = files.slice(0, availableSlots);
+                            const compressedList: string[] = [];
+                            for (const file of filesToProcess) {
+                              try {
+                                const compressed = await compressImage(file, 1200, 1200, 0.8);
+                                if (compressed && !editGalleryPhotos.includes(compressed)) {
+                                  compressedList.push(compressed);
+                                }
+                              } catch (err) {
+                                console.error('Gallery compression error:', err);
+                              }
                             }
+                            if (compressedList.length > 0) {
+                              setEditGalleryPhotos(prev => [...prev, ...compressedList]);
+                            }
+                            e.target.value = '';
                           }}
-                          className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 active:scale-95"
+                          className="hidden"
+                        />
+                        <label
+                          htmlFor="edit-profile-gallery-upload"
+                          className="flex border-2 border-dashed border-slate-300 hover:border-teal-500 rounded-xl p-3 flex-col items-center justify-center cursor-pointer bg-white transition-colors text-center"
                         >
-                          Assign
-                        </button>
-                      </div>
-                      {(business as any)?.createdBy && (
-                        <p className="text-[10px] text-amber-600 font-semibold mt-2">
-                          Current owner: <span className="font-mono font-black">{(business as any).createdBy}</span>
-                        </p>
-                      )}
-                    </div>
-                  )}
+                          <span className="text-[10px] font-black text-slate-600 uppercase">📁 Add Photo to Gallery</span>
+                        </label>
 
-                  {/* 🚨 Delete Business Listing */}
-                  {!pendingDeletionReq && (
-                    <div className="bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3.5 sm:p-4 text-left mt-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div className="space-y-0.5">
-                          <h5 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
-                          </h5>
-                          <p className="text-[11px] text-rose-600 font-medium">
-                            Permanently remove this business listing from directory.
+                        {editGalleryPhotos.length > 0 && (
+                          <div className="grid grid-cols-4 gap-2 pt-2">
+                            {editGalleryPhotos.map((url, idx) => (
+                              <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video">
+                                <img loading="lazy" decoding="async" src={url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditGalleryPhotos(prev => prev.filter((_, i) => i !== idx));
+                                  }}
+                                  className="absolute top-1 right-1 h-5 w-5 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer text-xs"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Home Delivery Switch */}
+                      <div className="bg-emerald-50/70 border border-emerald-200/80 p-3.5 rounded-2xl flex items-center justify-between gap-3 text-left">
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex items-center gap-1.5 font-bold text-xs text-emerald-950">
+                            <span>🛵</span>
+                            <span>Home Delivery</span>
+                          </div>
+                          <p className="text-[11px] text-emerald-700 font-medium">
+                            Enable WhatsApp orders &amp; delivery badge
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => setIsDeleteDialogOpen(true)}
-                          className="self-start sm:self-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shrink-0"
+                          onClick={() => setEditHasHomeDelivery(!editHasHomeDelivery)}
+                          className={`px-3.5 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer shrink-0 ${editHasHomeDelivery
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+                            }`}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          <span>Delete Business</span>
+                          {editHasHomeDelivery ? '✓ Available' : 'Pickup Only'}
                         </button>
                       </div>
-                    </div>
-                  )}
-                </div>
-              )}
 
-              {/* Subtab Content: Subscription Manager */}
-              {activeSubTab === 'subscription' && (
-                <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xs space-y-5">
+                      <button
+                        type="submit"
+                        disabled={updatingProfile}
+                        className="btn-teal text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-50"
+                      >
+                        {updatingProfile ? 'Saving Changes...' : 'Save Profile Changes'}
+                      </button>
+                    </form>
 
-                  {/* Clean & Simple Header */}
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-3">
-                    <div>
-                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Your Listing Plan</h3>
-                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Simple pricing. Instant online activation via Cashfree.</p>
-                    </div>
-                    <div className="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
-                      <span className="text-[10px] text-emerald-700 uppercase tracking-wider font-bold block">Active Plan</span>
-                      <strong className="text-emerald-900 font-extrabold text-sm">{business.subscription || 'Free'}</strong>
-                    </div>
+                    {/* 🔑 Admin Only: Assign Owner Phone */}
+                    {isAdminAuth && (
+                      <div className="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-3.5 sm:p-4 text-left mt-4">
+                        <h5 className="text-xs font-black text-amber-900 flex items-center gap-1.5 mb-2">
+                          <span>🔑</span> Assign Business Owner (Admin Only)
+                        </h5>
+                        <p className="text-[11px] text-amber-700 font-medium mb-3">
+                          Set the phone number that can login and manage this business dashboard.
+                        </p>
+                        <div className="flex gap-2">
+                          <input
+                            id="admin-owner-phone-input"
+                            type="tel"
+                            maxLength={10}
+                            placeholder="Enter 10-digit owner phone..."
+                            defaultValue={(business as any)?.createdBy || ''}
+                            className="flex-1 bg-white border border-amber-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-amber-500 font-mono"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const input = document.getElementById('admin-owner-phone-input') as HTMLInputElement;
+                              const phone = (input?.value || '').replace(/\D/g, '').slice(-10);
+                              if (!phone || phone.length !== 10) {
+                                alert('Please enter a valid 10-digit phone number.');
+                                return;
+                              }
+                              try {
+                                const res = await fetch(`/api/businesses/${selectedId}`, {
+                                  method: 'PUT',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ createdBy: phone })
+                                });
+                                if (!res.ok) throw new Error('Failed');
+                                alert(`✅ Business transferred & owner set to ${phone}. User A can no longer access this business, and ${phone} is now the exclusive owner.`);
+                                await fetchBusinessesList();
+                                await fetchBusinessData();
+                              } catch {
+                                alert('❌ Failed to assign owner phone. Try again.');
+                              }
+                            }}
+                            className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 active:scale-95"
+                          >
+                            Assign
+                          </button>
+                        </div>
+                        {(business as any)?.createdBy && (
+                          <p className="text-[10px] text-amber-600 font-semibold mt-2">
+                            Current owner: <span className="font-mono font-black">{(business as any).createdBy}</span>
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* 🚨 Delete Business Listing */}
+                    {!pendingDeletionReq && (
+                      <div className="bg-rose-50/50 border border-rose-200/70 rounded-2xl p-3.5 sm:p-4 text-left mt-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-0.5">
+                            <h5 className="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                            </h5>
+                            <p className="text-[11px] text-rose-600 font-medium">
+                              Permanently remove this business listing from directory.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsDeleteDialogOpen(true)}
+                            className="self-start sm:self-auto bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete Business</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                )}
 
-                  {/* Plan comparison table style */}
-                  {(() => {
-                    const bizCatLower = (business?.category || '').toLowerCase();
-                    const bizNameLower = (business?.name || '').toLowerCase();
-                    const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
-                    const isHotel = !isHospital && (
-                      bizCatLower === 'hotel' ||
-                      bizCatLower === 'hotels' ||
-                      bizCatLower === 'resort' ||
-                      bizCatLower === 'resorts' ||
-                      bizCatLower.includes('hotel') ||
-                      bizCatLower.includes('resort') ||
-                      bizCatLower.includes('guest house') ||
-                      bizCatLower.includes('lodge') ||
-                      bizCatLower.includes('villa') ||
-                      bizCatLower.includes('homestay') ||
-                      bizNameLower.includes('hotel') ||
-                      bizNameLower.includes('resort')
-                    );
+                {/* Subtab Content: Subscription Manager */}
+                {activeSubTab === 'subscription' && (
+                  <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xs space-y-5">
 
-                    const hotelPlans = [
-                      {
-                        tier: 'Free',
-                        price: '₹0',
-                        sub: 'Always free',
-                        highlight: false,
-                        badge: null,
-                        perks: [
-                          { icon: '🏨', text: '3 Room & Property Photos' },
-                          { icon: '🗺️', text: 'Listed in Boisar Hotels & Resorts' },
-                          { icon: '📞', text: 'Direct Call & WhatsApp phone leads' },
-                          { icon: '📊', text: 'Basic Views & Analytics' },
-                          { icon: '🕐', text: 'Check-in / Check-out timing display' },
-                          { icon: '🪪', text: 'Verified Hotel badge (via KYC)' },
-                        ],
-                        locked: [
-                          'Direct Room Booking Engine',
-                          'Hourly Stay / Couple Friendly badge',
-                          '#1 Top Ranking in Hotels Search'
-                        ]
-                      },
-                      {
-                        tier: 'Starter',
-                        price: '₹299',
-                        sub: 'per month',
-                        highlight: false,
-                        badge: '✔️ Verified Hotel Partner',
-                        perks: [
-                          { icon: '📸', text: '15 HD Room, Pool & Amenities Photos' },
-                          { icon: '🛎️', text: 'Direct Room Booking Engine (0% Commission)' },
-                          { icon: '📱', text: 'Instant WhatsApp Booking Alerts' },
-                          { icon: '💑', text: 'Hourly Stay / Couple Friendly Tag' },
-                          { icon: '🗺️', text: 'Priority Ranking in Hotels & Resorts Search' },
-                          { icon: '🍽️', text: 'Custom Room Tariffs & Restaurant Menu' },
-                          { icon: '🪪', text: 'Verified Hotel Partner Badge' },
-                        ],
-                        locked: [
-                          '#1 Top Gold Placement',
-                          'Homepage Featured Spotlight Banner'
-                        ]
-                      },
-                      {
-                        tier: 'Pro',
-                        price: '₹999',
-                        sub: 'per month',
-                        highlight: true,
-                        badge: '⭐ Gold VIP Resort Badge',
-                        perks: [
-                          { icon: '🏨', text: '⭐ Featured Partner Placement on Hotels Page' },
-                          { icon: '📸', text: 'Unlimited HD Gallery, Room Types & Tariffs' },
-                          { icon: '🕐', text: 'Custom Hourly Slot & Day-Pass Booking Manager' },
-                          { icon: '💬', text: 'Unlimited Direct WhatsApp & Instant Bookings' },
-                          { icon: '🏠', text: 'Homepage Featured Spotlight Card (5 Lakh+ Views)' },
-                          { icon: '⭐', text: 'Respond to Guest Reviews & Rating Badges' },
-                          { icon: '⚡', text: '0% Commission & VIP Dedicated Account Manager' },
-                          { icon: '🎉', text: 'Free Weekend / Pool Party Promotion Banner' },
-                        ],
-                        locked: []
-                      }
-                    ];
+                    {/* Clean & Simple Header */}
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-3">
+                      <div>
+                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Your Listing Plan</h3>
+                        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Simple pricing. Instant online activation via Cashfree.</p>
+                      </div>
+                      <div className="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
+                        <span className="text-[10px] text-emerald-700 uppercase tracking-wider font-bold block">Active Plan</span>
+                        <strong className="text-emerald-900 font-extrabold text-sm">{business.subscription || 'Free'}</strong>
+                      </div>
+                    </div>
 
-                    const merchantPlans = [
-                      {
-                        tier: 'Free',
-                        price: '₹0',
-                        sub: 'Always free',
-                        highlight: false,
-                        badge: 'MajhBoisar Only',
-                        perks: [
-                          { icon: '🗺️', text: 'Show Only on MajhBoisar Directory' },
-                          { icon: '📞', text: 'Direct Call & WhatsApp Customer Leads' },
-                          { icon: '📸', text: '5 Gallery Photos & 5 Catalog Items' },
-                          { icon: '🪪', text: 'Verified Boisar Directory Badge' },
-                        ],
-                        locked: [
-                          'Google Search Indexing & SEO Boost',
-                          'Featured in Top Suggestions',
-                          'Unlimited Catalog & Review Replies'
-                        ]
-                      },
-                      {
-                        tier: 'Starter',
-                        price: '₹499',
-                        sub: '1 month',
-                        highlight: false,
-                        badge: 'Google + Suggestions',
-                        perks: [
-                          { icon: '🌐', text: 'Listed on MajhBoisar + Google Search' },
-                          { icon: '✨', text: 'Featured in Top Suggestions & Recommendations' },
-                          { icon: '🔍', text: 'Priority Listing in Category Search' },
-                          { icon: '🪪', text: 'Official Verified Partner Badge' },
-                          { icon: '📬', text: 'Direct Customer Lead Inbox & Analytics' },
-                        ],
-                        locked: [
-                          'Homepage Featured Spotlight',
-                          'Unlimited Inventory Catalog'
-                        ]
-                      },
-                      {
-                        tier: 'Pro',
-                        price: '₹2,500',
-                        sub: '6 months',
-                        highlight: true,
-                        badge: '⭐ Best Value (6 Months)',
-                        perks: [
-                          { icon: '🌐', text: '6 Months Google Search + MajhBoisar Top Rank' },
-                          { icon: '✨', text: 'Priority Placement in Smart Suggestions' },
-                          { icon: '🛒', text: 'Unlimited Products, Services & HD Photos' },
-                          { icon: '💬', text: 'Customer Review Management & Replies' },
-                          { icon: '⭐', text: 'Gold Featured Partner Badge' },
-                        ],
-                        locked: []
-                      },
-                      {
-                        tier: 'Enterprise',
-                        price: '₹5,000',
-                        sub: '12 + 1 month FREE',
-                        highlight: false,
-                        badge: '👑 13 Months Total',
-                        perks: [
-                          { icon: '🎁', text: '12 Months + 1 Month Extra FREE (13 Months)' },
-                          { icon: '🚀', text: '#1 Top Placement on Google SEO & Suggestions' },
-                          { icon: '🏆', text: 'Homepage Featured Spotlight & VIP Badge' },
-                          { icon: '🛒', text: 'Unlimited Catalog, Photos & Order System' },
-                          { icon: '🎯', text: 'Dedicated Priority WhatsApp Support' },
-                        ],
-                        locked: []
-                      }
-                    ];
+                    {/* Plan comparison table style */}
+                    {(() => {
+                      const bizCatLower = (business?.category || '').toLowerCase();
+                      const bizNameLower = (business?.name || '').toLowerCase();
+                      const isHospital = bizCatLower.includes('hospital') || bizCatLower.includes('clinic') || bizCatLower.includes('doctor') || bizCatLower.includes('medical') || bizNameLower.includes('hospital') || bizNameLower.includes('clinic');
+                      const isHotel = !isHospital && (
+                        bizCatLower === 'hotel' ||
+                        bizCatLower === 'hotels' ||
+                        bizCatLower === 'resort' ||
+                        bizCatLower === 'resorts' ||
+                        bizCatLower.includes('hotel') ||
+                        bizCatLower.includes('resort') ||
+                        bizCatLower.includes('guest house') ||
+                        bizCatLower.includes('lodge') ||
+                        bizCatLower.includes('villa') ||
+                        bizCatLower.includes('homestay') ||
+                        bizNameLower.includes('hotel') ||
+                        bizNameLower.includes('resort')
+                      );
 
-                    const plansList = isHotel ? hotelPlans : merchantPlans;
+                      const hotelPlans = [
+                        {
+                          tier: 'Free',
+                          price: '₹0',
+                          sub: 'Always free',
+                          highlight: false,
+                          badge: null,
+                          perks: [
+                            { icon: '🏨', text: '3 Room & Property Photos' },
+                            { icon: '🗺️', text: 'Listed in Boisar Hotels & Resorts' },
+                            { icon: '📞', text: 'Direct Call & WhatsApp phone leads' },
+                            { icon: '📊', text: 'Basic Views & Analytics' },
+                            { icon: '🕐', text: 'Check-in / Check-out timing display' },
+                            { icon: '🪪', text: 'Verified Hotel badge (via KYC)' },
+                          ],
+                          locked: [
+                            'Direct Room Booking Engine',
+                            'Hourly Stay / Couple Friendly badge',
+                            '#1 Top Ranking in Hotels Search'
+                          ]
+                        },
+                        {
+                          tier: 'Starter',
+                          price: '₹299',
+                          sub: 'per month',
+                          highlight: false,
+                          badge: '✔️ Verified Hotel Partner',
+                          perks: [
+                            { icon: '📸', text: '15 HD Room, Pool & Amenities Photos' },
+                            { icon: '🛎️', text: 'Direct Room Booking Engine (0% Commission)' },
+                            { icon: '📱', text: 'Instant WhatsApp Booking Alerts' },
+                            { icon: '💑', text: 'Hourly Stay / Couple Friendly Tag' },
+                            { icon: '🗺️', text: 'Priority Ranking in Hotels & Resorts Search' },
+                            { icon: '🍽️', text: 'Custom Room Tariffs & Restaurant Menu' },
+                            { icon: '🪪', text: 'Verified Hotel Partner Badge' },
+                          ],
+                          locked: [
+                            '#1 Top Gold Placement',
+                            'Homepage Featured Spotlight Banner'
+                          ]
+                        },
+                        {
+                          tier: 'Pro',
+                          price: '₹999',
+                          sub: 'per month',
+                          highlight: true,
+                          badge: '⭐ Gold VIP Resort Badge',
+                          perks: [
+                            { icon: '🏨', text: '⭐ Featured Partner Placement on Hotels Page' },
+                            { icon: '📸', text: 'Unlimited HD Gallery, Room Types & Tariffs' },
+                            { icon: '🕐', text: 'Custom Hourly Slot & Day-Pass Booking Manager' },
+                            { icon: '💬', text: 'Unlimited Direct WhatsApp & Instant Bookings' },
+                            { icon: '🏠', text: 'Homepage Featured Spotlight Card (5 Lakh+ Views)' },
+                            { icon: '⭐', text: 'Respond to Guest Reviews & Rating Badges' },
+                            { icon: '⚡', text: '0% Commission & VIP Dedicated Account Manager' },
+                            { icon: '🎉', text: 'Free Weekend / Pool Party Promotion Banner' },
+                          ],
+                          locked: []
+                        }
+                      ];
 
-                    return (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {plansList.map((plan) => {
-                          const isActive = business.subscription === plan.tier || (plan.tier === 'Free' && (!business.subscription || business.subscription === 'Free'));
-                          const displayTitle =
-                            plan.tier === 'Free' ? 'Free Listing'
-                            : plan.tier === 'Starter' ? '1 Month Growth Plan'
-                            : plan.tier === 'Pro' ? '6 Months Pro Plan'
-                            : '12 + 1 Month Free Plan';
+                      const merchantPlans = [
+                        {
+                          tier: 'Free',
+                          price: '₹0',
+                          sub: 'Always free',
+                          highlight: false,
+                          badge: 'MajhBoisar Only',
+                          perks: [
+                            { icon: '🗺️', text: 'Show Only on MajhBoisar Directory' },
+                            { icon: '📞', text: 'Direct Call & WhatsApp Customer Leads' },
+                            { icon: '📸', text: '5 Gallery Photos & 5 Catalog Items' },
+                            { icon: '🪪', text: 'Verified Boisar Directory Badge' },
+                          ],
+                          locked: [
+                            'Google Search Indexing & SEO Boost',
+                            'Featured in Top Suggestions',
+                            'Unlimited Catalog & Review Replies'
+                          ]
+                        },
+                        {
+                          tier: 'Starter',
+                          price: '₹499',
+                          sub: '1 month',
+                          highlight: false,
+                          badge: 'Google + Suggestions',
+                          perks: [
+                            { icon: '🌐', text: 'Listed on MajhBoisar + Google Search' },
+                            { icon: '✨', text: 'Featured in Top Suggestions & Recommendations' },
+                            { icon: '🔍', text: 'Priority Listing in Category Search' },
+                            { icon: '🪪', text: 'Official Verified Partner Badge' },
+                            { icon: '📬', text: 'Direct Customer Lead Inbox & Analytics' },
+                          ],
+                          locked: [
+                            'Homepage Featured Spotlight',
+                            'Unlimited Inventory Catalog'
+                          ]
+                        },
+                        {
+                          tier: 'Pro',
+                          price: '₹2,500',
+                          sub: '6 months',
+                          highlight: true,
+                          badge: '⭐ Best Value (6 Months)',
+                          perks: [
+                            { icon: '🌐', text: '6 Months Google Search + MajhBoisar Top Rank' },
+                            { icon: '✨', text: 'Priority Placement in Smart Suggestions' },
+                            { icon: '🛒', text: 'Unlimited Products, Services & HD Photos' },
+                            { icon: '💬', text: 'Customer Review Management & Replies' },
+                            { icon: '⭐', text: 'Gold Featured Partner Badge' },
+                          ],
+                          locked: []
+                        },
+                        {
+                          tier: 'Enterprise',
+                          price: '₹5,000',
+                          sub: '12 + 1 month FREE',
+                          highlight: false,
+                          badge: '👑 13 Months Total',
+                          perks: [
+                            { icon: '🎁', text: '12 Months + 1 Month Extra FREE (13 Months)' },
+                            { icon: '🚀', text: '#1 Top Placement on Google SEO & Suggestions' },
+                            { icon: '🏆', text: 'Homepage Featured Spotlight & VIP Badge' },
+                            { icon: '🛒', text: 'Unlimited Catalog, Photos & Order System' },
+                            { icon: '🎯', text: 'Dedicated Priority WhatsApp Support' },
+                          ],
+                          locked: []
+                        }
+                      ];
 
-                          return (
-                            <div
-                              key={plan.tier}
-                              className={`rounded-2xl border-2 p-5 flex flex-col justify-between gap-4 transition-all ${
-                                isActive
+                      const plansList = isHotel ? hotelPlans : merchantPlans;
+
+                      return (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {plansList.map((plan) => {
+                            const isActive = business.subscription === plan.tier || (plan.tier === 'Free' && (!business.subscription || business.subscription === 'Free'));
+                            const displayTitle =
+                              plan.tier === 'Free' ? 'Free Listing'
+                                : plan.tier === 'Starter' ? '1 Month Growth Plan'
+                                  : plan.tier === 'Pro' ? '6 Months Pro Plan'
+                                    : '12 + 1 Month Free Plan';
+
+                            return (
+                              <div
+                                key={plan.tier}
+                                className={`rounded-2xl border-2 p-5 flex flex-col justify-between gap-4 transition-all ${isActive
                                   ? 'border-emerald-600 bg-emerald-50/30 shadow-sm'
                                   : plan.highlight
                                     ? 'border-teal-500 bg-white shadow-md'
                                     : 'border-slate-200 bg-white hover:border-slate-300'
-                              }`}
-                            >
-                              <div className="space-y-3">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div>
-                                    <h4 className="text-base font-extrabold text-slate-900">{displayTitle}</h4>
-                                    <div className="flex items-baseline gap-1.5 mt-1">
-                                      <span className="text-2xl font-black text-slate-900">{plan.price}</span>
-                                      <span className="text-xs font-semibold text-slate-500">/ {plan.sub}</span>
+                                  }`}
+                              >
+                                <div className="space-y-3">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                      <h4 className="text-base font-extrabold text-slate-900">{displayTitle}</h4>
+                                      <div className="flex items-baseline gap-1.5 mt-1">
+                                        <span className="text-2xl font-black text-slate-900">{plan.price}</span>
+                                        <span className="text-xs font-semibold text-slate-500">/ {plan.sub}</span>
+                                      </div>
                                     </div>
-                                  </div>
-                                  {plan.badge && (
-                                    <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
-                                      plan.tier === 'Free'
+                                    {plan.badge && (
+                                      <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${plan.tier === 'Free'
                                         ? 'bg-slate-100 text-slate-700'
                                         : plan.highlight
                                           ? 'bg-teal-600 text-white'
                                           : 'bg-amber-100 text-amber-800'
-                                    }`}>
-                                      {plan.badge}
-                                    </span>
-                                  )}
+                                        }`}>
+                                        {plan.badge}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <ul className="space-y-2 border-t border-slate-100 pt-3">
+                                    {plan.perks.map((p, k) => (
+                                      <li key={k} className="text-xs sm:text-[13px] text-slate-700 flex items-center gap-2 font-medium">
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                                        <span>{p.text}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
                                 </div>
 
-                                <ul className="space-y-2 border-t border-slate-100 pt-3">
-                                  {plan.perks.map((p, k) => (
-                                    <li key={k} className="text-xs sm:text-[13px] text-slate-700 flex items-center gap-2 font-medium">
-                                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                                      <span>{p.text}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </div>
-
-                              {plan.tier === 'Free' ? (
-                                <div className="w-full py-2.5 rounded-xl text-xs font-extrabold text-center bg-slate-100 text-slate-600">
-                                  {isActive ? '✓ Current Plan' : 'Free Default'}
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={async () => {
-                                    if (isAdminAuth || currentRole === 'Admin') {
-                                      await handleUpgradeSubscription(plan.tier as any);
-                                      return;
-                                    }
-                                    setCheckoutPlan(plan.tier as any);
-                                    setCheckoutModalOpen(true);
-                                  }}
-                                  disabled={isActive}
-                                  className={`w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-                                    isActive
-                                      ? 'bg-emerald-100 text-emerald-800 cursor-not-allowed'
-                                      : 'bg-[#0d7b74] hover:bg-[#09645e] text-white shadow-xs'
-                                  }`}
-                                >
-                                  {isActive
-                                    ? '✓ Active Plan'
-                                    : (isAdminAuth || currentRole === 'Admin')
-                                      ? `Activate ${displayTitle} (Admin Free)`
-                                      : `Choose Plan — ${plan.price}`}
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })()}
-
-                  {/* 📜 Previous Orders & Billing Invoices History */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 mt-6">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div>
-                        <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                          <span>📜 Order & Subscription Invoices</span>
-                          <span className="text-[10px] bg-teal-50 text-teal-700 font-bold px-2 py-0.5 rounded-full border border-teal-200">
-                            {billingHistory.length} Recorded
-                          </span>
-                        </h4>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Your past plan upgrades, receipts and active billing cycles.</p>
-                      </div>
-                    </div>
-
-                    {billingHistory.length === 0 ? (
-                      <div className="text-center py-8 bg-white rounded-xl border border-dashed border-slate-200">
-                        <Receipt className="w-8 h-8 text-slate-350 mx-auto mb-2" />
-                        <p className="text-xs font-bold text-slate-600">No previous purchase records found.</p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Your invoices and payment receipts will appear here automatically upon plan upgrades.</p>
-                      </div>
-                    ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs bg-white rounded-xl border border-slate-200 overflow-hidden">
-                          <thead className="bg-slate-100/80 text-[10px] font-black uppercase text-slate-600 tracking-wider border-b border-slate-200">
-                            <tr>
-                              <th className="p-3">Invoice Ref</th>
-                              <th className="p-3">Plan / Item</th>
-                              <th className="p-3">Amount</th>
-                              <th className="p-3">Billing Date</th>
-                              <th className="p-3">Expiry</th>
-                              <th className="p-3">Status</th>
-                              <th className="p-3 text-right">Receipt</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            {billingHistory.map((inv, idx) => (
-                              <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
-                                <td className="p-3 font-mono font-bold text-teal-700">{inv.id}</td>
-                                <td className="p-3 font-extrabold text-slate-800">{inv.plan}</td>
-                                <td className="p-3 font-black text-emerald-700">{inv.amount}</td>
-                                <td className="p-3 text-slate-500 font-medium">{inv.date}</td>
-                                <td className="p-3 text-slate-500 font-medium">{inv.expiry || '30 Days'}</td>
-                                <td className="p-3">
-                                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">
-                                    ✓ {inv.status || 'Active'}
-                                  </span>
-                                </td>
-                                <td className="p-3 text-right">
+                                {plan.tier === 'Free' ? (
+                                  <div className="w-full py-2.5 rounded-xl text-xs font-extrabold text-center bg-slate-100 text-slate-600">
+                                    {isActive ? '✓ Current Plan' : 'Free Default'}
+                                  </div>
+                                ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setSelectedInvoice(inv)}
-                                    className="bg-slate-900 hover:bg-black text-white text-[10px] font-black px-2.5 py-1 rounded-lg transition-all shadow-xs cursor-pointer inline-flex items-center gap-1"
+                                    onClick={async () => {
+                                      if (isAdminAuth || currentRole === 'Admin') {
+                                        await handleUpgradeSubscription(plan.tier as any);
+                                        return;
+                                      }
+                                      setCheckoutPlan(plan.tier as any);
+                                      setCheckoutModalOpen(true);
+                                    }}
+                                    disabled={isActive}
+                                    className={`w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${isActive
+                                      ? 'bg-emerald-100 text-emerald-800 cursor-not-allowed'
+                                      : 'bg-[#0d7b74] hover:bg-[#09645e] text-white shadow-xs'
+                                      }`}
                                   >
-                                    <span>📄 View</span>
+                                    {isActive
+                                      ? '✓ Active Plan'
+                                      : (isAdminAuth || currentRole === 'Admin')
+                                        ? `Activate ${displayTitle} (Admin Free)`
+                                        : `Choose Plan — ${plan.price}`}
                                   </button>
-                                </td>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
+
+                    {/* 📜 Previous Orders & Billing Invoices History */}
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 mt-6">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                          <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                            <span>📜 Order & Subscription Invoices</span>
+                            <span className="text-[10px] bg-teal-50 text-teal-700 font-bold px-2 py-0.5 rounded-full border border-teal-200">
+                              {billingHistory.length} Recorded
+                            </span>
+                          </h4>
+                          <p className="text-[11px] text-slate-500 mt-0.5">Your past plan upgrades, receipts and active billing cycles.</p>
+                        </div>
+                      </div>
+
+                      {billingHistory.length === 0 ? (
+                        <div className="text-center py-8 bg-white rounded-xl border border-dashed border-slate-200">
+                          <Receipt className="w-8 h-8 text-slate-350 mx-auto mb-2" />
+                          <p className="text-xs font-bold text-slate-600">No previous purchase records found.</p>
+                          <p className="text-[10px] text-slate-400 mt-0.5">Your invoices and payment receipts will appear here automatically upon plan upgrades.</p>
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left text-xs bg-white rounded-xl border border-slate-200 overflow-hidden">
+                            <thead className="bg-slate-100/80 text-[10px] font-black uppercase text-slate-600 tracking-wider border-b border-slate-200">
+                              <tr>
+                                <th className="p-3">Invoice Ref</th>
+                                <th className="p-3">Plan / Item</th>
+                                <th className="p-3">Amount</th>
+                                <th className="p-3">Billing Date</th>
+                                <th className="p-3">Expiry</th>
+                                <th className="p-3">Status</th>
+                                <th className="p-3 text-right">Receipt</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {billingHistory.map((inv, idx) => (
+                                <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
+                                  <td className="p-3 font-mono font-bold text-teal-700">{inv.id}</td>
+                                  <td className="p-3 font-extrabold text-slate-800">{inv.plan}</td>
+                                  <td className="p-3 font-black text-emerald-700">{inv.amount}</td>
+                                  <td className="p-3 text-slate-500 font-medium">{inv.date}</td>
+                                  <td className="p-3 text-slate-500 font-medium">{inv.expiry || '30 Days'}</td>
+                                  <td className="p-3">
+                                    <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase">
+                                      ✓ {inv.status || 'Active'}
+                                    </span>
+                                  </td>
+                                  <td className="p-3 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedInvoice(inv)}
+                                      className="bg-slate-900 hover:bg-black text-white text-[10px] font-black px-2.5 py-1 rounded-lg transition-all shadow-xs cursor-pointer inline-flex items-center gap-1"
+                                    >
+                                      <span>📄 View</span>
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                )}
+
+                {/* Subtab Content: Careers & Jobs */}
+                {activeSubTab === 'jobs' && (
+                  <div className="space-y-6 animate-in fade-in duration-200">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <Briefcase className="w-4 h-4 text-teal-600" /> Jobs Management
+                      </h3>
+                      <Link href="/jobs/onboarding" className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-sm">
+                        Post New Job
+                      </Link>
+                    </div>
+
+                    {loadingJobs ? (
+                      <div className="text-center py-10 text-xs text-slate-500 font-bold">Loading jobs...</div>
+                    ) : jobs.length === 0 ? (
+                      <div className="text-center py-12 bg-slate-50 border border-slate-200 rounded-2xl">
+                        <p className="text-slate-500 font-semibold mb-2">You haven't posted any jobs yet.</p>
+                        <Link href="/jobs/onboarding" className="text-teal-600 font-bold hover:underline">Create your first job posting</Link>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {jobs.map(job => (
+                          <div key={job.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-slate-50 p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start gap-4">
+                              <div>
+                                <h4 className="font-black text-slate-800">{job.title}</h4>
+                                <div className="flex flex-wrap gap-3 text-[10px] text-slate-500 font-semibold mt-1">
+                                  <span>Posted: {new Date(job.createdAt).toLocaleDateString()}</span>
+                                  <span>Type: {job.type}</span>
+                                  <span className={`uppercase ${job.status === 'Open' ? 'text-emerald-600' : 'text-rose-600'}`}>Status: {job.status}</span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {job.status === 'Open' ? (
+                                  <button
+                                    onClick={() => handleUpdateJobStatus(job.id, 'Closed')}
+                                    className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                  >
+                                    Stop Accepting Applications
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={() => handleUpdateJobStatus(job.id, 'Open')}
+                                    className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
+                                  >
+                                    Re-open Job
+                                  </button>
+                                )}
+                                {pendingJobDeletions.includes(job.id) ? (
+                                  <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[10px] px-3 py-1.5 rounded-lg">
+                                    <Clock className="w-3 h-3" /> Deletion Pending Admin
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={requestingJobDeleteId === job.id}
+                                    onClick={() => handleRequestJobDeletion(job)}
+                                    className="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer disabled:opacity-50"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                    {requestingJobDeleteId === job.id ? 'Requesting...' : 'Request Delete'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <div className="p-4">
+                              <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Applicants ({job.applications?.length || 0})</h5>
+                              {job.applications?.length === 0 ? (
+                                <p className="text-xs text-slate-500 italic">No applications received yet.</p>
+                              ) : (
+                                <div className="space-y-3">
+                                  {job.applications?.map((app: any) => (
+                                    <div key={app.id} className="flex justify-between items-center bg-white border border-slate-100 p-3 rounded-xl shadow-sm hover:border-slate-300 transition-colors gap-2">
+                                      <div>
+                                        <p className="font-bold text-xs text-slate-800">{app.applicantName}</p>
+                                        <div className="text-[10px] text-slate-500 space-x-2 mt-0.5">
+                                          <span>Applied: {new Date(app.createdAt).toLocaleDateString()}</span>
+                                          {app.resumeUrl && <a href={app.resumeUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">View Resume</a>}
+                                        </div>
+                                        {app.coverLetter && <p className="text-[10px] text-slate-600 mt-1 italic border-l-2 border-slate-200 pl-2">"{app.coverLetter}"</p>}
+                                      </div>
+                                      <a href={`tel:${app.applicantPhone}`} className="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 font-bold text-[10px] px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0 transition-all cursor-pointer">
+                                        <Phone className="w-3 h-3" /> Call
+                                      </a>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
-
-                </div>
-              )}
-
-              {/* Subtab Content: Careers & Jobs */}
-              {activeSubTab === 'jobs' && (
-                <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-                    <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                      <Briefcase className="w-4 h-4 text-teal-600" /> Jobs Management
-                    </h3>
-                    <Link href="/jobs/onboarding" className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all shadow-sm">
-                      Post New Job
-                    </Link>
-                  </div>
-
-                  {loadingJobs ? (
-                    <div className="text-center py-10 text-xs text-slate-500 font-bold">Loading jobs...</div>
-                  ) : jobs.length === 0 ? (
-                    <div className="text-center py-12 bg-slate-50 border border-slate-200 rounded-2xl">
-                      <p className="text-slate-500 font-semibold mb-2">You haven't posted any jobs yet.</p>
-                      <Link href="/jobs/onboarding" className="text-teal-600 font-bold hover:underline">Create your first job posting</Link>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {jobs.map(job => (
-                        <div key={job.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                          <div className="bg-slate-50 p-4 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start gap-4">
-                            <div>
-                              <h4 className="font-black text-slate-800">{job.title}</h4>
-                              <div className="flex flex-wrap gap-3 text-[10px] text-slate-500 font-semibold mt-1">
-                                <span>Posted: {new Date(job.createdAt).toLocaleDateString()}</span>
-                                <span>Type: {job.type}</span>
-                                <span className={`uppercase ${job.status === 'Open' ? 'text-emerald-600' : 'text-rose-600'}`}>Status: {job.status}</span>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0">
-                              {job.status === 'Open' ? (
-                                <button
-                                  onClick={() => handleUpdateJobStatus(job.id, 'Closed')}
-                                  className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
-                                >
-                                  Stop Accepting Applications
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => handleUpdateJobStatus(job.id, 'Open')}
-                                  className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer"
-                                >
-                                  Re-open Job
-                                </button>
-                              )}
-                              {pendingJobDeletions.includes(job.id) ? (
-                                <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 font-bold text-[10px] px-3 py-1.5 rounded-lg">
-                                  <Clock className="w-3 h-3" /> Deletion Pending Admin
-                                </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled={requestingJobDeleteId === job.id}
-                                  onClick={() => handleRequestJobDeletion(job)}
-                                  className="inline-flex items-center gap-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-3 py-1.5 rounded-lg transition-all cursor-pointer disabled:opacity-50"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                  {requestingJobDeleteId === job.id ? 'Requesting...' : 'Request Delete'}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                          <div className="p-4">
-                            <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Applicants ({job.applications?.length || 0})</h5>
-                            {job.applications?.length === 0 ? (
-                              <p className="text-xs text-slate-500 italic">No applications received yet.</p>
-                            ) : (
-                              <div className="space-y-3">
-                                {job.applications?.map((app: any) => (
-                                  <div key={app.id} className="flex justify-between items-center bg-white border border-slate-100 p-3 rounded-xl shadow-sm hover:border-slate-300 transition-colors gap-2">
-                                    <div>
-                                      <p className="font-bold text-xs text-slate-800">{app.applicantName}</p>
-                                      <div className="text-[10px] text-slate-500 space-x-2 mt-0.5">
-                                        <span>Applied: {new Date(app.createdAt).toLocaleDateString()}</span>
-                                        {app.resumeUrl && <a href={app.resumeUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">View Resume</a>}
-                                      </div>
-                                      {app.coverLetter && <p className="text-[10px] text-slate-600 mt-1 italic border-l-2 border-slate-200 pl-2">"{app.coverLetter}"</p>}
-                                    </div>
-                                    <a href={`tel:${app.applicantPhone}`} className="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 font-bold text-[10px] px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0 transition-all cursor-pointer">
-                                      <Phone className="w-3 h-3" /> Call
-                                    </a>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-
-    {/* ==================== CHECKOUT / SUBSCRIPTION PAYMENT MODAL ==================== */}
-    {checkoutModalOpen && checkoutPlan && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4">
-        <div
-          className="fixed inset-0"
-          onClick={() => setCheckoutModalOpen(false)}
-        />
-
-        <div className="relative w-[95%] sm:w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 p-3.5 sm:p-5 z-10 flex flex-col max-h-[75dvh] sm:max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
-
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
-            <div className="flex items-center gap-1.5">
-              <Coins className="w-4 h-4 text-teal-655" />
-              <h3 className="font-extrabold text-[11px] sm:text-xs text-slate-900 uppercase tracking-wider">Secure Checkout</h3>
-            </div>
-            <button
-              onClick={() => setCheckoutModalOpen(false)}
-              className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
-            </button>
-          </div>
-
-          {/* Plan summary card */}
-          {(() => {
-            const getCheckoutDetails = (plan: string) => {
-              if (plan === 'Starter') {
-                return {
-                  name: '1 Month Growth Plan',
-                  price: '₹499',
-                  amountNum: 499,
-                  desc: 'MajhBoisar + Google Search Indexing + Featured in Suggestions (1 Month)'
-                };
-              }
-              if (plan === 'Pro') {
-                return {
-                  name: '6 Months Pro Plan',
-                  price: '₹2,500',
-                  amountNum: 2500,
-                  desc: '6 Months Google Search + Smart Suggestions + Unlimited Catalog & Photos'
-                };
-              }
-              if (plan === 'Enterprise') {
-                return {
-                  name: '12 + 1 Month Free Plan',
-                  price: '₹5,000',
-                  amountNum: 5000,
-                  desc: '12 Months + 1 Month FREE (13 Months) • #1 Google SEO, Suggestions & Spotlight'
-                };
-              }
-              if (plan === 'Basic') {
-                return {
-                  name: 'Basic Plan',
-                  price: '₹99',
-                  amountNum: 99,
-                  desc: '5 Gallery Photos + 10 Catalog Items'
-                };
-              }
-              if (plan === 'StarterPass_1499' || plan === 'OwnerPass') {
-                return {
-                  name: '₹1,499 Package (2 Properties)',
-                  price: '₹1,499',
-                  amountNum: 1499,
-                  desc: '2 Property Listings Allowed + Google Map Location + Direct Calling (Standard 30 Days Validity: 1 Month)'
-                };
-              }
-              if (plan === 'ProAgent_2999' || plan === 'ProAgent') {
-                return {
-                  name: '₹2,999 Package (3 Properties)',
-                  price: '₹2,999',
-                  amountNum: 2999,
-                  desc: '3 Property Listings Allowed + Google Map Location + Direct Calling (1st Month Offer: 50 Days - 30d + 20 Days Free Bonus)'
-                };
-              }
-              if (plan === 'BuilderVIP_4999' || plan === 'BuilderPass') {
-                return {
-                  name: '₹4,999 Package (5 Properties + 2 Featured)',
-                  price: '₹4,999',
-                  amountNum: 4999,
-                  desc: '5 Property Listings Allowed + 2 Category Featured Listings + Google Map Location + Direct Calling (1st Month Offer: 50 Days - 30d + 20 Days Free Bonus)'
-                };
-              }
-              return {
-                name: `${plan} Plan`,
-                price: '₹149',
-                amountNum: 149,
-                desc: 'Boisar Local Business Promotion'
-              };
-            };
-
-            const planInfo = getCheckoutDetails(checkoutPlan);
-
-            return (
-              <>
-                <div className="bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 mb-2.5">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <span className="text-[9px] font-black uppercase text-teal-700 bg-teal-50 border border-teal-150 px-2 py-0.5 rounded-full">
-                        {planInfo.name}
-                      </span>
-                      <p className="text-[11px] sm:text-xs font-black text-slate-800 mt-1">
-                        {planInfo.desc}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 ml-2">
-                      <span className="text-base sm:text-lg font-black text-slate-800">
-                        {planInfo.price}
-                      </span>
-                      <span className="text-[9px] text-slate-405 font-semibold block">/ month</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Admin Master Notice (Free Bypass) */}
-                {(isAdminAuth || currentRole === 'Admin') && (
-                  <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl sm:rounded-2xl p-3 mb-2.5 text-xs font-bold leading-relaxed flex items-center gap-2">
-                    <span className="text-base">⚡</span>
-                    <div>
-                      <p className="font-extrabold uppercase text-[9.5px]">Admin Master Access Active</p>
-                      <p className="text-[10px] text-emerald-700 font-medium">As Admin, this package will be activated instantly with 100% free bypass.</p>
-                    </div>
-                  </div>
                 )}
-
-                {/* Bill Details */}
-                <div className="space-y-1 text-[11px] text-slate-600 mb-2.5 border-b border-slate-100 pb-2 font-semibold">
-                  <div className="flex justify-between font-bold">
-                    <span>Plan Charge</span>
-                    <span>{planInfo.price}.00</span>
-                  </div>
-                  {(isAdminAuth || currentRole === 'Admin') && (
-                    <div className="flex justify-between text-emerald-650 font-black">
-                      <span>Admin Master Waiver</span>
-                      <span>-{planInfo.price}.00</span>
-                    </div>
-                  )}
-                  <hr className="border-slate-100" />
-                  <div className="flex justify-between text-slate-850 text-xs sm:text-sm font-black">
-                    <span>Total Amount Due</span>
-                    <span>
-                      {(isAdminAuth || currentRole === 'Admin') ? '₹0.00' : `${planInfo.price}.00`}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Payment Details (Hidden for Admin) */}
-                {(isAdminAuth || currentRole === 'Admin') ? null : (
-                  <div className="space-y-2 mb-3">
-                    {/* Razorpay Online Payment Button */}
-                    <RazorpayCheckoutButton
-                      amountInRupees={planInfo.amountNum}
-                      name="Majh Boisar"
-                      description={`${planInfo.name} Upgrade`}
-                      notes={checkoutPlan ? { plan: checkoutPlan } : {}}
-                      prefill={{
-                        name: loggedInUser?.name || '',
-                        email: loggedInUser?.email || '',
-                        contact: loggedInUser?.phone || '',
-                      }}
-                      buttonText={`⚡ Pay ₹${planInfo.amountNum.toLocaleString('en-IN')} Online (Cards, UPI, NetBanking)`}
-                      onSuccess={async (res) => {
-                        setCheckoutModalOpen(false);
-                        showToast(`Payment of ₹${planInfo.amountNum} verified via Cashfree! 🎉`, 'success');
-                        const isPropPlan = checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'BuilderVIP_4999' || checkoutPlan === 'OwnerPass' || checkoutPlan === 'ProAgent' || checkoutPlan === 'BuilderPass';
-                        if (isPropPlan) {
-                          const normalizedPlanId = (checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'OwnerPass')
-                            ? 'StarterPass_1499'
-                            : (checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'ProAgent')
-                              ? 'ProAgent_2999'
-                              : 'BuilderVIP_4999';
-                          handleActivatePropertyPlan(normalizedPlanId as any);
-                        } else if (checkoutPlan) {
-                          await handleUpgradeSubscription(checkoutPlan as any);
-                        }
-                      }}
-                    />
-
-                  </div>
-                )}
-              </>
-            );
-          })()}
-
-          {/* Checkout Action Buttons */}
-          <div className="flex gap-2 mt-auto">
-            <button
-              type="button"
-              onClick={() => setCheckoutModalOpen(false)}
-              className="flex-1 py-2 sm:py-2.5 rounded-xl border border-slate-250 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs cursor-pointer text-center"
-            >
-              Go Back
-            </button>
-            {(isAdminAuth || currentRole === 'Admin' || couponApplied) && (
-            <button
-              type="button"
-              onClick={async () => {
-                setCheckoutModalOpen(false);
-                const isPropPlan = checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'BuilderVIP_4999' || checkoutPlan === 'OwnerPass' || checkoutPlan === 'ProAgent' || checkoutPlan === 'BuilderPass';
-
-                if (isPropPlan) {
-                  const normalizedPlanId = (checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'OwnerPass')
-                    ? 'StarterPass_1499'
-                    : (checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'ProAgent')
-                      ? 'ProAgent_2999'
-                      : 'BuilderVIP_4999';
-
-                  const planDetailsMap: Record<string, any> = {
-                    'StarterPass_1499': {
-                      name: '₹1,499 Package (2 Properties)',
-                      priceNum: 1499,
-                      propLimit: 2,
-                      featuredCount: 0
-                    },
-                    'ProAgent_2999': {
-                      name: '₹2,999 Package (3 Properties)',
-                      priceNum: 2999,
-                      propLimit: 3,
-                      featuredCount: 0
-                    },
-                    'BuilderVIP_4999': {
-                      name: '₹4,999 Package (5 Properties + 2 Featured)',
-                      priceNum: 4999,
-                      propLimit: 5,
-                      featuredCount: 2
-                    }
-                  };
-
-                  const meta = planDetailsMap[normalizedPlanId];
-                  const phone = loggedInUser?.phone || '9820123456';
-                  const ownerName = loggedInUser?.name || 'Property Owner';
-                  const startDate = new Date().toISOString();
-                  const is1499 = normalizedPlanId === 'StarterPass_1499';
-                  const validityDays = is1499 ? 30 : 50;
-                  const bonusDays = is1499 ? 0 : 20;
-                  const expiryDate = new Date(Date.now() + validityDays * 24 * 60 * 60 * 1000).toISOString();
-
-                  const newSub = {
-                    id: `prop_sub_${Date.now()}`,
-                    phone,
-                    ownerName,
-                    planId: normalizedPlanId,
-                    planName: meta.name,
-                    priceNum: meta.priceNum,
-                    propLimit: meta.propLimit,
-                    featuredCount: meta.featuredCount,
-                    startDate,
-                    validityDays,
-                    bonusDays,
-                    expiryDate,
-                    status: 'Active',
-                    hasDirectCall: true,
-                    hasGoogleMap: true,
-                    createdAt: startDate
-                  };
-
-                  if (typeof window !== 'undefined') {
-                    localStorage.setItem(`majh_boisar_property_plan_${phone}`, normalizedPlanId);
-
-                    try {
-                      const existingSubsRaw = localStorage.getItem('majh_boisar_property_subscriptions');
-                      let subsList: any[] = existingSubsRaw ? JSON.parse(existingSubsRaw) : [];
-                      if (!Array.isArray(subsList)) subsList = [];
-                      // Replace or prepend for this phone
-                      subsList = subsList.filter((s: any) => s.phone !== phone);
-                      subsList.unshift(newSub);
-                      localStorage.setItem('majh_boisar_property_subscriptions', JSON.stringify(subsList));
-                      window.dispatchEvent(new Event('storage'));
-                      window.dispatchEvent(new Event('majh_boisar_property_subscriptions_updated'));
-                    } catch (e) {
-                      console.error('Error saving property subscription:', e);
-                    }
-                  }
-
-                  if (is1499) {
-                    alert(`🎉 Congratulations! Your ${meta.name} has been activated successfully!\n\n• Validity: 30 Days (Standard 1 Month)\n• Property Limit: ${meta.propLimit} Properties\n• Direct Call: Enabled (Buyers can call directly without consuming their free quota)\n• Google Map Location: Enabled`);
-                  } else {
-                    alert(`🎉 Congratulations! Your ${meta.name} has been activated successfully!\n\n• Validity: 50 Days (1st Month Offer: 30 Days + 20 Days Free Bonus)\n• Property Limit: ${meta.propLimit} Properties\n• Direct Call: Enabled (Buyers can call directly without consuming their free quota)\n• Google Map Location: Enabled`);
-                  }
-                  window.location.reload();
-                } else if (checkoutPlan) {
-                  await handleUpgradeSubscription(checkoutPlan as any);
-                  if (couponApplied) {
-                    alert('🎉 Welcome! Your 1-Month Free Trial has been activated successfully!');
-                  } else {
-                    alert('💳 Subscription successfully activated! Payment simulation complete.');
-                  }
-                }
-              }}
-              className="flex-1 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all hover:scale-[1.01] cursor-pointer text-center"
-            >
-              {(isAdminAuth || currentRole === 'Admin') ? '⚡ Confirm & Activate (Admin Bypass)' : '🎉 Activate Free Trial'}
-            </button>
+              </div>
             )}
-          </div>
-
-        </div>
+          </>
+        )}
       </div>
-    )}
 
-    {/* ==================== MULTI-STEP ADD NEW BUSINESS WIZARD OVERLAY ==================== */}
-    {newBizModalOpen && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
-        <div
-          className="fixed inset-0"
-          onClick={() => setNewBizModalOpen(false)}
-        />
-
-        <div className="relative w-full max-w-5xl bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 p-4 sm:p-6 z-10 flex flex-col max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
-          <BusinessRegistrationWizard
-            isModal={true}
-            isAdminMode={isAnyAdmin}
-            onSuccess={(created) => {
-              if (created && created.id) {
-                setBusinessesList((prev) => [created, ...prev]);
-                setSelectedId(created.id);
-                setHasRegisteredBusiness(true);
-              }
-              setNewBizModalOpen(false);
-            }}
-            onCancel={() => setNewBizModalOpen(false)}
+      {/* ==================== CHECKOUT / SUBSCRIPTION PAYMENT MODAL ==================== */}
+      {checkoutModalOpen && checkoutPlan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-2 sm:p-4">
+          <div
+            className="fixed inset-0"
+            onClick={() => setCheckoutModalOpen(false)}
           />
-        </div>
-      </div>
-    )}
 
-    {/* Edit Property Details Modal */}
-    {editingProperty && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-        <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border border-slate-200 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 text-left">
-          <button
-            onClick={() => setEditingProperty(null)}
-            className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="relative w-[95%] sm:w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 p-3.5 sm:p-5 z-10 flex flex-col max-h-[75dvh] sm:max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 text-left">
 
-          <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-2xl bg-teal-50 text-teal-650 flex items-center justify-center font-black border border-teal-200">
-              <Building className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-black text-slate-900 leading-tight">Edit Property Details</h3>
-              <p className="text-xs text-slate-400 font-bold">Update title, pricing, location, area size & contact info</p>
-            </div>
-          </div>
-
-          <form onSubmit={handleSaveProperty} className="space-y-4">
-            <div>
-              <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Property Title *</label>
-              <input
-                type="text"
-                required
-                value={editPropTitle}
-                onChange={(e) => setEditPropTitle(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-              />
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+              <div className="flex items-center gap-1.5">
+                <Coins className="w-4 h-4 text-teal-655" />
+                <h3 className="font-extrabold text-[11px] sm:text-xs text-slate-900 uppercase tracking-wider">Secure Checkout</h3>
+              </div>
+              <button
+                onClick={() => setCheckoutModalOpen(false)}
+                className="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Price *</label>
-                <input
-                  type="text"
-                  required
-                  value={editPropPrice}
-                  onChange={(e) => setEditPropPrice(e.target.value)}
-                  placeholder="e.g. ₹35.5 Lakhs"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-                />
-              </div>
+            {/* Plan summary card */}
+            {(() => {
+              const getCheckoutDetails = (plan: string) => {
+                if (plan === 'Starter') {
+                  return {
+                    name: '1 Month Growth Plan',
+                    price: '₹499',
+                    amountNum: 499,
+                    desc: 'MajhBoisar + Google Search Indexing + Featured in Suggestions (1 Month)'
+                  };
+                }
+                if (plan === 'Pro') {
+                  return {
+                    name: '6 Months Pro Plan',
+                    price: '₹2,500',
+                    amountNum: 2500,
+                    desc: '6 Months Google Search + Smart Suggestions + Unlimited Catalog & Photos'
+                  };
+                }
+                if (plan === 'Enterprise') {
+                  return {
+                    name: '12 + 1 Month Free Plan',
+                    price: '₹5,000',
+                    amountNum: 5000,
+                    desc: '12 Months + 1 Month FREE (13 Months) • #1 Google SEO, Suggestions & Spotlight'
+                  };
+                }
+                if (plan === 'Basic') {
+                  return {
+                    name: 'Basic Plan',
+                    price: '₹99',
+                    amountNum: 99,
+                    desc: '5 Gallery Photos + 10 Catalog Items'
+                  };
+                }
+                if (plan === 'StarterPass_1499' || plan === 'OwnerPass') {
+                  return {
+                    name: '₹1,499 Package (2 Properties)',
+                    price: '₹1,499',
+                    amountNum: 1499,
+                    desc: '2 Property Listings Allowed + Google Map Location + Direct Calling (Standard 30 Days Validity: 1 Month)'
+                  };
+                }
+                if (plan === 'ProAgent_2999' || plan === 'ProAgent') {
+                  return {
+                    name: '₹2,999 Package (3 Properties)',
+                    price: '₹2,999',
+                    amountNum: 2999,
+                    desc: '3 Property Listings Allowed + Google Map Location + Direct Calling (1st Month Offer: 50 Days - 30d + 20 Days Free Bonus)'
+                  };
+                }
+                if (plan === 'BuilderVIP_4999' || plan === 'BuilderPass') {
+                  return {
+                    name: '₹4,999 Package (5 Properties + 2 Featured)',
+                    price: '₹4,999',
+                    amountNum: 4999,
+                    desc: '5 Property Listings Allowed + 2 Category Featured Listings + Google Map Location + Direct Calling (1st Month Offer: 50 Days - 30d + 20 Days Free Bonus)'
+                  };
+                }
+                return {
+                  name: `${plan} Plan`,
+                  price: '₹149',
+                  amountNum: 149,
+                  desc: 'Boisar Local Business Promotion'
+                };
+              };
 
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Carpet Area *</label>
-                <input
-                  type="text"
-                  required
-                  value={editPropArea}
-                  onChange={(e) => setEditPropArea(e.target.value)}
-                  placeholder="e.g. 720 sq.ft"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-                />
-              </div>
-            </div>
+              const planInfo = getCheckoutDetails(checkoutPlan);
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Area Location *</label>
-                <select
-                  value={editPropLocation}
-                  onChange={(e) => setEditPropLocation(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
-                >
-                  <option value="Boisar West">Boisar West</option>
-                  <option value="Boisar East">Boisar East</option>
-                  <option value="Ostwal Empire">Ostwal Empire</option>
-                  <option value="Tarapur MIDC">Tarapur MIDC</option>
-                </select>
-              </div>
+              return (
+                <>
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-3.5 mb-2.5">
+                    <div className="flex justify-between items-center">
+                      <div>
+                        <span className="text-[9px] font-black uppercase text-teal-700 bg-teal-50 border border-teal-150 px-2 py-0.5 rounded-full">
+                          {planInfo.name}
+                        </span>
+                        <p className="text-[11px] sm:text-xs font-black text-slate-800 mt-1">
+                          {planInfo.desc}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0 ml-2">
+                        <span className="text-base sm:text-lg font-black text-slate-800">
+                          {planInfo.price}
+                        </span>
+                        <span className="text-[9px] text-slate-405 font-semibold block">/ month</span>
+                      </div>
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Construction Status *</label>
-                <select
-                  value={editPropStatus}
-                  onChange={(e) => setEditPropStatus(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
-                >
-                  <option value="Ready to Move">Ready to Move</option>
-                  <option value="Under Construction">Under Construction</option>
-                  <option value="Rented Out / Sold">Rented Out / Sold</option>
-                </select>
-              </div>
-            </div>
+                  {/* Admin Master Notice (Free Bypass) */}
+                  {(isAdminAuth || currentRole === 'Admin') && (
+                    <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl sm:rounded-2xl p-3 mb-2.5 text-xs font-bold leading-relaxed flex items-center gap-2">
+                      <span className="text-base">⚡</span>
+                      <div>
+                        <p className="font-extrabold uppercase text-[9.5px]">Admin Master Access Active</p>
+                        <p className="text-[10px] text-emerald-700 font-medium">As Admin, this package will be activated instantly with 100% free bypass.</p>
+                      </div>
+                    </div>
+                  )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Contact Person Name</label>
-                <input
-                  type="text"
-                  value={editPropContactName}
-                  onChange={(e) => setEditPropContactName(e.target.value)}
-                  placeholder="Owner / Agent Name"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-                />
-              </div>
+                  {/* Bill Details */}
+                  <div className="space-y-1 text-[11px] text-slate-600 mb-2.5 border-b border-slate-100 pb-2 font-semibold">
+                    <div className="flex justify-between font-bold">
+                      <span>Plan Charge</span>
+                      <span>{planInfo.price}.00</span>
+                    </div>
+                    {(isAdminAuth || currentRole === 'Admin') && (
+                      <div className="flex justify-between text-emerald-650 font-black">
+                        <span>Admin Master Waiver</span>
+                        <span>-{planInfo.price}.00</span>
+                      </div>
+                    )}
+                    <hr className="border-slate-100" />
+                    <div className="flex justify-between text-slate-850 text-xs sm:text-sm font-black">
+                      <span>Total Amount Due</span>
+                      <span>
+                        {(isAdminAuth || currentRole === 'Admin') ? '₹0.00' : `${planInfo.price}.00`}
+                      </span>
+                    </div>
+                  </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Contact Phone Number</label>
-                <input
-                  type="text"
-                  value={editPropContactPhone}
-                  onChange={(e) => setEditPropContactPhone(e.target.value)}
-                  placeholder="10-digit Mobile Number"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
-                />
-              </div>
-            </div>
+                  {/* Payment Details (Hidden for Admin) */}
+                  {(isAdminAuth || currentRole === 'Admin') ? null : (
+                    <div className="space-y-2 mb-3">
+                      {/* Razorpay Online Payment Button */}
+                      <RazorpayCheckoutButton
+                        amountInRupees={planInfo.amountNum}
+                        name="Majh Boisar"
+                        description={`${planInfo.name} Upgrade`}
+                        notes={checkoutPlan ? { plan: checkoutPlan } : {}}
+                        prefill={{
+                          name: loggedInUser?.name || '',
+                          email: loggedInUser?.email || '',
+                          contact: loggedInUser?.phone || '',
+                        }}
+                        className="w-full bg-[#0d7b74] hover:bg-[#09645e] text-white py-3 px-4 text-xs sm:text-sm font-black shadow-md"
+                        buttonText={`⚡ Pay ₹${planInfo.amountNum.toLocaleString('en-IN')} Online (Cards, UPI, NetBanking)`}
+                        onError={(err) => {
+                          showToast(err?.message || 'Cashfree payment page could not open. Please try again.', 'error', 5000);
+                        }}
+                        onSuccess={async (res) => {
+                          setCheckoutModalOpen(false);
+                          showToast(`Payment of ₹${planInfo.amountNum} verified via Cashfree! 🎉`, 'success');
+                          const isPropPlan = checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'BuilderVIP_4999' || checkoutPlan === 'OwnerPass' || checkoutPlan === 'ProAgent' || checkoutPlan === 'BuilderPass';
+                          if (isPropPlan) {
+                            const normalizedPlanId = (checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'OwnerPass')
+                              ? 'StarterPass_1499'
+                              : (checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'ProAgent')
+                                ? 'ProAgent_2999'
+                                : 'BuilderVIP_4999';
+                            handleActivatePropertyPlan(normalizedPlanId as any);
+                          } else if (checkoutPlan) {
+                            await handleUpgradeSubscription(checkoutPlan as any);
+                          }
+                        }}
+                      />
 
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+
+            {/* Checkout Action Buttons */}
+            <div className="flex gap-2 mt-auto">
               <button
                 type="button"
-                onClick={() => setEditingProperty(null)}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50"
+                onClick={() => setCheckoutModalOpen(false)}
+                className="flex-1 py-2 sm:py-2.5 rounded-xl border border-slate-250 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs cursor-pointer text-center"
               >
-                Cancel
+                Go Back
               </button>
-              <button
-                type="submit"
-                className="bg-teal-650 hover:bg-teal-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all"
-              >
-                Save Property Changes
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    )}
+              {(isAdminAuth || currentRole === 'Admin' || couponApplied) && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setCheckoutModalOpen(false);
+                    const isPropPlan = checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'BuilderVIP_4999' || checkoutPlan === 'OwnerPass' || checkoutPlan === 'ProAgent' || checkoutPlan === 'BuilderPass';
 
-    {/* ✂️ IMAGE CROPPER & ADJUSTMENT MODAL */}
-    {cropperOpen && (
-      <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
-        <div className="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                <span>✂️ Crop &amp; Adjust Shop Cover Photo</span>
-              </h3>
-              <p className="text-[10px] text-slate-500 font-bold mt-0.5">Zoom, rotate, and select banner frame size before saving.</p>
+                    if (isPropPlan) {
+                      const normalizedPlanId = (checkoutPlan === 'StarterPass_1499' || checkoutPlan === 'OwnerPass')
+                        ? 'StarterPass_1499'
+                        : (checkoutPlan === 'ProAgent_2999' || checkoutPlan === 'ProAgent')
+                          ? 'ProAgent_2999'
+                          : 'BuilderVIP_4999';
+
+                      const planDetailsMap: Record<string, any> = {
+                        'StarterPass_1499': {
+                          name: '₹1,499 Package (2 Properties)',
+                          priceNum: 1499,
+                          propLimit: 2,
+                          featuredCount: 0
+                        },
+                        'ProAgent_2999': {
+                          name: '₹2,999 Package (3 Properties)',
+                          priceNum: 2999,
+                          propLimit: 3,
+                          featuredCount: 0
+                        },
+                        'BuilderVIP_4999': {
+                          name: '₹4,999 Package (5 Properties + 2 Featured)',
+                          priceNum: 4999,
+                          propLimit: 5,
+                          featuredCount: 2
+                        }
+                      };
+
+                      const meta = planDetailsMap[normalizedPlanId];
+                      const phone = loggedInUser?.phone || '9820123456';
+                      const ownerName = loggedInUser?.name || 'Property Owner';
+                      const startDate = new Date().toISOString();
+                      const is1499 = normalizedPlanId === 'StarterPass_1499';
+                      const validityDays = is1499 ? 30 : 50;
+                      const bonusDays = is1499 ? 0 : 20;
+                      const expiryDate = new Date(Date.now() + validityDays * 24 * 60 * 60 * 1000).toISOString();
+
+                      const newSub = {
+                        id: `prop_sub_${Date.now()}`,
+                        phone,
+                        ownerName,
+                        planId: normalizedPlanId,
+                        planName: meta.name,
+                        priceNum: meta.priceNum,
+                        propLimit: meta.propLimit,
+                        featuredCount: meta.featuredCount,
+                        startDate,
+                        validityDays,
+                        bonusDays,
+                        expiryDate,
+                        status: 'Active',
+                        hasDirectCall: true,
+                        hasGoogleMap: true,
+                        createdAt: startDate
+                      };
+
+                      if (typeof window !== 'undefined') {
+                        localStorage.setItem(`majh_boisar_property_plan_${phone}`, normalizedPlanId);
+
+                        try {
+                          const existingSubsRaw = localStorage.getItem('majh_boisar_property_subscriptions');
+                          let subsList: any[] = existingSubsRaw ? JSON.parse(existingSubsRaw) : [];
+                          if (!Array.isArray(subsList)) subsList = [];
+                          // Replace or prepend for this phone
+                          subsList = subsList.filter((s: any) => s.phone !== phone);
+                          subsList.unshift(newSub);
+                          localStorage.setItem('majh_boisar_property_subscriptions', JSON.stringify(subsList));
+                          window.dispatchEvent(new Event('storage'));
+                          window.dispatchEvent(new Event('majh_boisar_property_subscriptions_updated'));
+                        } catch (e) {
+                          console.error('Error saving property subscription:', e);
+                        }
+                      }
+
+                      if (is1499) {
+                        alert(`🎉 Congratulations! Your ${meta.name} has been activated successfully!\n\n• Validity: 30 Days (Standard 1 Month)\n• Property Limit: ${meta.propLimit} Properties\n• Direct Call: Enabled (Buyers can call directly without consuming their free quota)\n• Google Map Location: Enabled`);
+                      } else {
+                        alert(`🎉 Congratulations! Your ${meta.name} has been activated successfully!\n\n• Validity: 50 Days (1st Month Offer: 30 Days + 20 Days Free Bonus)\n• Property Limit: ${meta.propLimit} Properties\n• Direct Call: Enabled (Buyers can call directly without consuming their free quota)\n• Google Map Location: Enabled`);
+                      }
+                      window.location.reload();
+                    } else if (checkoutPlan) {
+                      await handleUpgradeSubscription(checkoutPlan as any);
+                      if (couponApplied) {
+                        alert('🎉 Welcome! Your 1-Month Free Trial has been activated successfully!');
+                      } else {
+                        alert('💳 Subscription successfully activated! Payment simulation complete.');
+                      }
+                    }
+                  }}
+                  className="flex-1 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-extrabold text-xs shadow-md hover:shadow-lg transition-all hover:scale-[1.01] cursor-pointer text-center"
+                >
+                  {(isAdminAuth || currentRole === 'Admin') ? '⚡ Confirm & Activate (Admin Bypass)' : '🎉 Activate Free Trial'}
+                </button>
+              )}
             </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* ==================== MULTI-STEP ADD NEW BUSINESS WIZARD OVERLAY ==================== */}
+      {newBizModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div
+            className="fixed inset-0"
+            onClick={() => setNewBizModalOpen(false)}
+          />
+
+          <div className="relative w-full max-w-5xl bg-slate-50 rounded-3xl shadow-2xl border border-slate-200 p-4 sm:p-6 z-10 flex flex-col max-h-[92vh] overflow-y-auto animate-in zoom-in-95 duration-200">
+            <BusinessRegistrationWizard
+              isModal={true}
+              isAdminMode={isAnyAdmin}
+              onSuccess={(created) => {
+                if (created && created.id) {
+                  setBusinessesList((prev) => [created, ...prev]);
+                  setSelectedId(created.id);
+                  setHasRegisteredBusiness(true);
+                }
+                setNewBizModalOpen(false);
+              }}
+              onCancel={() => setNewBizModalOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Edit Property Details Modal */}
+      {editingProperty && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl relative border border-slate-200 max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200 text-left">
             <button
-              type="button"
-              onClick={() => setCropperOpen(false)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              onClick={() => setEditingProperty(null)}
+              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
-          </div>
 
-          {/* Interactive Preview Container */}
-          <div className="bg-slate-900 rounded-2xl overflow-hidden relative flex items-center justify-center min-h-[220px] max-h-[300px] border border-slate-800 p-2 shadow-inner">
-            <div
-              className={`w-full transition-all duration-150 overflow-hidden rounded-xl relative flex items-center justify-center bg-black/40 border-2 border-dashed border-amber-400/80 shadow-lg ${cropAspect === '16:9' ? 'aspect-video' : cropAspect === '4:3' ? 'aspect-4/3 max-w-[320px]' : 'aspect-square max-w-[240px]'
-                }`}
-            >
-              <img
-                src={cropperSrc}
-                alt="Crop Preview"
-                className="w-full h-full object-cover transition-transform duration-100"
-                style={{
-                  transform: `scale(${cropZoom}) rotate(${cropRotate}deg)`
-                }}
-              />
-              <div className="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded shadow-sm">
-                CROP FRAME ({cropAspect})
+            <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100">
+              <div className="w-9 h-9 rounded-2xl bg-teal-50 text-teal-650 flex items-center justify-center font-black border border-teal-200">
+                <Building className="w-5 h-5" />
               </div>
-            </div>
-          </div>
-
-          {/* Cropper Controls Grid */}
-          <div className="space-y-3 bg-slate-50 border border-slate-200 p-3.5 rounded-2xl text-xs">
-            {/* Aspect Ratio Selector */}
-            <div>
-              <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Banner Frame Ratio</label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['16:9', '4:3', '1:1'] as const).map(asp => (
-                  <button
-                    type="button"
-                    key={asp}
-                    onClick={() => setCropAspect(asp)}
-                    className={`py-1.5 rounded-xl font-black text-[11px] border transition-all cursor-pointer ${cropAspect === asp ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
-                  >
-                    {asp === '16:9' ? '📐 Banner (16:9)' : asp === '4:3' ? '🖼️ Standard (4:3)' : '⏹️ Square (1:1)'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Zoom & Rotate Sliders */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
               <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase tracking-wider">🔍 Zoom ({cropZoom.toFixed(1)}x)</label>
-                  <button type="button" onClick={() => setCropZoom(1)} className="text-[9px] text-teal-600 font-bold hover:underline">Reset</button>
-                </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="3"
-                  step="0.1"
-                  value={cropZoom}
-                  onChange={e => setCropZoom(parseFloat(e.target.value))}
-                  className="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-[9px] font-black text-slate-500 uppercase tracking-wider">🔄 Rotation ({cropRotate}°)</label>
-                  <button type="button" onClick={() => setCropRotate((prev) => (prev + 90) % 360)} className="text-[9px] text-teal-600 font-bold hover:underline">+90°</button>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="270"
-                  step="90"
-                  value={cropRotate}
-                  onChange={e => setCropRotate(parseInt(e.target.value))}
-                  className="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
-                />
+                <h3 className="text-base font-black text-slate-900 leading-tight">Edit Property Details</h3>
+                <p className="text-xs text-slate-400 font-bold">Update title, pricing, location, area size & contact info</p>
               </div>
             </div>
-          </div>
 
-          {/* Modal Actions */}
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => setCropperOpen(false)}
-              className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer"
-            >
-              Use As-Is
-            </button>
-            <button
-              type="button"
-              onClick={handleApplyCrop}
-              className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5"
-            >
-              <span>✂️ Crop &amp; Save</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
-
-    {/* ✏️ EDIT BOOKING MODAL */}
-    {editingBooking && (
-      <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
-        <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                <span>✏️ Edit Slot Booking Record</span>
-              </h3>
-              <p className="text-[10px] text-slate-500 font-bold mt-0.5">Ref: {editingBooking.refCode}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditingBooking(null)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <form onSubmit={handleSaveBookingEdits} className="space-y-3 text-xs">
-            <div>
-              <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Customer / Player Name *</label>
-              <input
-                type="text"
-                required
-                value={editBookingName}
-                onChange={e => setEditBookingName(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Mobile Phone *</label>
-              <input
-                type="text"
-                required
-                value={editBookingPhone}
-                onChange={e => setEditBookingPhone(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleSaveProperty} className="space-y-4">
               <div>
-                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">PS5 Station / Court</label>
+                <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Property Title *</label>
                 <input
                   type="text"
-                  value={editBookingStation}
-                  onChange={e => setEditBookingStation(e.target.value)}
+                  required
+                  value={editPropTitle}
+                  onChange={(e) => setEditPropTitle(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Price *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editPropPrice}
+                    onChange={(e) => setEditPropPrice(e.target.value)}
+                    placeholder="e.g. ₹35.5 Lakhs"
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Carpet Area *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editPropArea}
+                    onChange={(e) => setEditPropArea(e.target.value)}
+                    placeholder="e.g. 720 sq.ft"
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Area Location *</label>
+                  <select
+                    value={editPropLocation}
+                    onChange={(e) => setEditPropLocation(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
+                  >
+                    <option value="Boisar West">Boisar West</option>
+                    <option value="Boisar East">Boisar East</option>
+                    <option value="Ostwal Empire">Ostwal Empire</option>
+                    <option value="Tarapur MIDC">Tarapur MIDC</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Construction Status *</label>
+                  <select
+                    value={editPropStatus}
+                    onChange={(e) => setEditPropStatus(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
+                  >
+                    <option value="Ready to Move">Ready to Move</option>
+                    <option value="Under Construction">Under Construction</option>
+                    <option value="Rented Out / Sold">Rented Out / Sold</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Contact Person Name</label>
+                  <input
+                    type="text"
+                    value={editPropContactName}
+                    onChange={(e) => setEditPropContactName(e.target.value)}
+                    placeholder="Owner / Agent Name"
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-400 font-extrabold uppercase tracking-wider mb-1">Contact Phone Number</label>
+                  <input
+                    type="text"
+                    value={editPropContactPhone}
+                    onChange={(e) => setEditPropContactPhone(e.target.value)}
+                    placeholder="10-digit Mobile Number"
+                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingProperty(null)}
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="bg-teal-650 hover:bg-teal-700 text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-md transition-all"
+                >
+                  Save Property Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ✂️ IMAGE CROPPER & ADJUSTMENT MODAL */}
+      {cropperOpen && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                  <span>✂️ Crop &amp; Adjust Shop Cover Photo</span>
+                </h3>
+                <p className="text-[10px] text-slate-500 font-bold mt-0.5">Zoom, rotate, and select banner frame size before saving.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCropperOpen(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Interactive Preview Container */}
+            <div className="bg-slate-900 rounded-2xl overflow-hidden relative flex items-center justify-center min-h-[220px] max-h-[300px] border border-slate-800 p-2 shadow-inner">
+              <div
+                className={`w-full transition-all duration-150 overflow-hidden rounded-xl relative flex items-center justify-center bg-black/40 border-2 border-dashed border-amber-400/80 shadow-lg ${cropAspect === '16:9' ? 'aspect-video' : cropAspect === '4:3' ? 'aspect-4/3 max-w-[320px]' : 'aspect-square max-w-[240px]'
+                  }`}
+              >
+                <img
+                  src={cropperSrc}
+                  alt="Crop Preview"
+                  className="w-full h-full object-cover transition-transform duration-100"
+                  style={{
+                    transform: `scale(${cropZoom}) rotate(${cropRotate}deg)`
+                  }}
+                />
+                <div className="absolute top-2 left-2 bg-amber-500 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded shadow-sm">
+                  CROP FRAME ({cropAspect})
+                </div>
+              </div>
+            </div>
+
+            {/* Cropper Controls Grid */}
+            <div className="space-y-3 bg-slate-50 border border-slate-200 p-3.5 rounded-2xl text-xs">
+              {/* Aspect Ratio Selector */}
+              <div>
+                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Banner Frame Ratio</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['16:9', '4:3', '1:1'] as const).map(asp => (
+                    <button
+                      type="button"
+                      key={asp}
+                      onClick={() => setCropAspect(asp)}
+                      className={`py-1.5 rounded-xl font-black text-[11px] border transition-all cursor-pointer ${cropAspect === asp ? 'bg-slate-900 text-white border-slate-900 shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                        }`}
+                    >
+                      {asp === '16:9' ? '📐 Banner (16:9)' : asp === '4:3' ? '🖼️ Standard (4:3)' : '⏹️ Square (1:1)'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Zoom & Rotate Sliders */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-wider">🔍 Zoom ({cropZoom.toFixed(1)}x)</label>
+                    <button type="button" onClick={() => setCropZoom(1)} className="text-[9px] text-teal-600 font-bold hover:underline">Reset</button>
+                  </div>
+                  <input
+                    type="range"
+                    min="1"
+                    max="3"
+                    step="0.1"
+                    value={cropZoom}
+                    onChange={e => setCropZoom(parseFloat(e.target.value))}
+                    className="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center mb-1">
+                    <label className="text-[9px] font-black text-slate-500 uppercase tracking-wider">🔄 Rotation ({cropRotate}°)</label>
+                    <button type="button" onClick={() => setCropRotate((prev) => (prev + 90) % 360)} className="text-[9px] text-teal-600 font-bold hover:underline">+90°</button>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="270"
+                    step="90"
+                    value={cropRotate}
+                    onChange={e => setCropRotate(parseInt(e.target.value))}
+                    className="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setCropperOpen(false)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+              >
+                Use As-Is
+              </button>
+              <button
+                type="button"
+                onClick={handleApplyCrop}
+                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5"
+              >
+                <span>✂️ Crop &amp; Save</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ✏️ EDIT BOOKING MODAL */}
+      {editingBooking && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                  <span>✏️ Edit Slot Booking Record</span>
+                </h3>
+                <p className="text-[10px] text-slate-500 font-bold mt-0.5">Ref: {editingBooking.refCode}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingBooking(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBookingEdits} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Customer / Player Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editBookingName}
+                  onChange={e => setEditBookingName(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
                 />
               </div>
 
               <div>
-                <label className="block text-[9px] font-black text-purple-900 uppercase tracking-wider mb-1">Final Amount (INR) *</label>
+                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Mobile Phone *</label>
                 <input
                   type="text"
                   required
-                  value={editBookingRate}
-                  onChange={e => setEditBookingRate(e.target.value)}
-                  className="w-full bg-purple-50 border border-purple-300 rounded-xl px-3 py-2 text-xs font-black text-purple-900 outline-none focus:border-purple-600"
+                  value={editBookingPhone}
+                  onChange={e => setEditBookingPhone(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">PS5 Station / Court</label>
+                  <input
+                    type="text"
+                    value={editBookingStation}
+                    onChange={e => setEditBookingStation(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[9px] font-black text-purple-900 uppercase tracking-wider mb-1">Final Amount (INR) *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editBookingRate}
+                    onChange={e => setEditBookingRate(e.target.value)}
+                    className="w-full bg-purple-50 border border-purple-300 rounded-xl px-3 py-2 text-xs font-black text-purple-900 outline-none focus:border-purple-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Time Slot</label>
+                <input
+                  type="text"
+                  value={editBookingSlot}
+                  onChange={e => setEditBookingSlot(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Booking Status</label>
+                <select
+                  value={editBookingStatus}
+                  onChange={e => setEditBookingStatus(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
+                >
+                  <option value="Confirmed">⏳ Confirmed / Upcoming</option>
+                  <option value="Attended / Visited">✓ Attended / Visited</option>
+                  <option value="Cancelled">🚫 Cancelled</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingBooking(null)}
+                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 40% OFF Lead Purchase Checkout Modal */}
+      {leadToBuy && (
+        <div className="fixed inset-0 z-[1300] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-left relative animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-sm">
+                  ⚡
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-slate-900">Buy Verified Customer Lead</h3>
+                  <p className="text-[10px] text-slate-500 font-medium">Instant direct contact unlock</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLeadToBuy(null)}
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Lead Summary */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5 text-xs">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Customer Lead Details</span>
+              <p className="font-black text-slate-900 text-sm">{leadToBuy.customerName}</p>
+              <p className="text-slate-600 text-xs italic line-clamp-2">"{leadToBuy.query}"</p>
+            </div>
+
+            {/* Pricing Breakdown with 40% Discount */}
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs">
+              <div className="flex items-center justify-between text-slate-600 font-semibold">
+                <span>Standard Market Lead Price</span>
+                <span className="line-through text-slate-400">₹49.00</span>
+              </div>
+              <div className="flex items-center justify-between text-emerald-700 font-bold">
+                <span>Majh Boisar Local Discount (40% OFF)</span>
+                <span>- ₹20.00</span>
+              </div>
+              <div className="border-t border-emerald-200 pt-2 flex items-center justify-between text-sm font-black text-slate-900">
+                <span>Total Amount Payable</span>
+                <span className="text-base text-emerald-800">₹29.00</span>
+              </div>
+            </div>
+
+            {/* Instant UPI Details & Quick Pay */}
+            <div className="space-y-3">
+              <div className="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs">
+                <div>
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block">Direct UPI ID</span>
+                  <strong className="font-mono text-xs sm:text-sm text-teal-300">9307294733@okbizaxis</strong>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText('9307294733@okbizaxis');
+                    showToast('UPI ID Copied to clipboard!', 'info', 3000);
+                  }}
+                  className="bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg border border-slate-700 transition-colors"
+                >
+                  Copy UPI
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  UPI Transaction / Reference ID (Optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. 402918274619 or UPI App Name"
+                  value={leadUpiRef}
+                  onChange={(e) => setLeadUpiRef(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
-            <div>
-              <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Time Slot</label>
-              <input
-                type="text"
-                value={editBookingSlot}
-                onChange={e => setEditBookingSlot(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-1">Booking Status</label>
-              <select
-                value={editBookingStatus}
-                onChange={e => setEditBookingStatus(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-purple-500 cursor-pointer"
-              >
-                <option value="Confirmed">⏳ Confirmed / Upcoming</option>
-                <option value="Attended / Visited">✓ Attended / Visited</option>
-                <option value="Cancelled">🚫 Cancelled</option>
-              </select>
-            </div>
-
             <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setEditingBooking(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                onClick={() => setLeadToBuy(null)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button
-                type="submit"
-                className="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
+                type="button"
+                disabled={buyingLead}
+                onClick={handleConfirmLeadPurchase}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-50"
               >
-                Save Changes
+                {buyingLead ? (
+                  <span>Unlocking...</span>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Pay ₹29 &amp; Unlock</span>
+                  </>
+                )}
               </button>
             </div>
-          </form>
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    {/* 40% OFF Lead Purchase Checkout Modal */}
-    {leadToBuy && (
-      <div className="fixed inset-0 z-[1300] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-left relative animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black text-sm">
-                ⚡
-              </div>
-              <div>
-                <h3 className="text-sm font-black text-slate-900">Buy Verified Customer Lead</h3>
-                <p className="text-[10px] text-slate-500 font-medium">Instant direct contact unlock</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setLeadToBuy(null)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Lead Summary */}
-          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-1.5 text-xs">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Customer Lead Details</span>
-            <p className="font-black text-slate-900 text-sm">{leadToBuy.customerName}</p>
-            <p className="text-slate-600 text-xs italic line-clamp-2">"{leadToBuy.query}"</p>
-          </div>
-
-          {/* Pricing Breakdown with 40% Discount */}
-          <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-slate-600 font-semibold">
-              <span>Standard Market Lead Price</span>
-              <span className="line-through text-slate-400">₹49.00</span>
-            </div>
-            <div className="flex items-center justify-between text-emerald-700 font-bold">
-              <span>Majh Boisar Local Discount (40% OFF)</span>
-              <span>- ₹20.00</span>
-            </div>
-            <div className="border-t border-emerald-200 pt-2 flex items-center justify-between text-sm font-black text-slate-900">
-              <span>Total Amount Payable</span>
-              <span className="text-base text-emerald-800">₹29.00</span>
-            </div>
-          </div>
-
-          {/* Instant UPI Details & Quick Pay */}
-          <div className="space-y-3">
-            <div className="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs">
-              <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase block">Direct UPI ID</span>
-                <strong className="font-mono text-xs sm:text-sm text-teal-300">9307294733@okbizaxis</strong>
+      {/* 🚨 Confirmation Modal: Request Listing Deletion */}
+      {isDeleteDialogOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 p-5 sm:p-6 shadow-2xl space-y-4 text-left">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
+                    Request Listing Deletion
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {isCurrentEntityHotel ? hotelProfileName : (business?.name || 'My Listing')}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  navigator.clipboard?.writeText('9307294733@okbizaxis');
-                  showToast('UPI ID Copied to clipboard!', 'info', 3000);
-                }}
-                className="bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-black px-2.5 py-1.5 rounded-lg border border-slate-700 transition-colors"
+                onClick={() => setIsDeleteDialogOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-black transition-colors cursor-pointer"
               >
-                Copy UPI
+                ✕
               </button>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-                UPI Transaction / Reference ID (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. 402918274619 or UPI App Name"
-                value={leadUpiRef}
-                onChange={(e) => setLeadUpiRef(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"
-              />
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1">
+              <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1">
+                <span>⚠️</span> Admin Approval Required
+              </span>
+              <p className="text-xs text-amber-800 font-medium leading-relaxed">
+                To prevent accidental loss of bookings, customer reviews, and verified data, deletion requests must be reviewed and approved by the Majh Boisar Admin team. Once approved, all data will be permanently wiped.
+              </p>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => setLeadToBuy(null)}
-              className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs py-3 rounded-xl transition-all cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={buyingLead}
-              onClick={handleConfirmLeadPurchase}
-              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs py-3 rounded-xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-50"
-            >
-              {buyingLead ? (
-                <span>Unlocking...</span>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Pay ₹29 &amp; Unlock</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
-
-    {/* 🚨 Confirmation Modal: Request Listing Deletion */}
-    {isDeleteDialogOpen && (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-        <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 p-5 sm:p-6 shadow-2xl space-y-4 text-left">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-2xl bg-rose-100 flex items-center justify-center text-rose-600 shrink-0">
-                <Trash2 className="w-5 h-5" />
-              </div>
+            <form onSubmit={handleSubmitDeletionRequest} className="space-y-3.5">
               <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
-                  Request Listing Deletion
-                </h3>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  {isCurrentEntityHotel ? hotelProfileName : (business?.name || 'My Listing')}
-                </p>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Reason for Deletion *
+                </label>
+                <select
+                  value={deletionReason}
+                  onChange={(e) => setDeletionReason(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-900 cursor-pointer"
+                >
+                  <option value="Business / Hotel has permanently closed">Business / Hotel has permanently closed</option>
+                  <option value="Ownership transferred or rebranding">Ownership transferred or rebranding</option>
+                  <option value="Relocated outside Boisar area">Relocated outside Boisar area</option>
+                  <option value="Temporarily pausing operations">Temporarily pausing operations</option>
+                  <option value="Duplicate or test listing">Duplicate or test listing</option>
+                  <option value="Other reason">Other reason</option>
+                </select>
               </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsDeleteDialogOpen(false)}
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-sm font-black transition-colors cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-1">
-            <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1">
-              <span>⚠️</span> Admin Approval Required
-            </span>
-            <p className="text-xs text-amber-800 font-medium leading-relaxed">
-              To prevent accidental loss of bookings, customer reviews, and verified data, deletion requests must be reviewed and approved by the Majh Boisar Admin team. Once approved, all data will be permanently wiped.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmitDeletionRequest} className="space-y-3.5">
-            <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                Reason for Deletion *
-              </label>
-              <select
-                value={deletionReason}
-                onChange={(e) => setDeletionReason(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 outline-none focus:border-slate-900 cursor-pointer"
-              >
-                <option value="Business / Hotel has permanently closed">Business / Hotel has permanently closed</option>
-                <option value="Ownership transferred or rebranding">Ownership transferred or rebranding</option>
-                <option value="Relocated outside Boisar area">Relocated outside Boisar area</option>
-                <option value="Temporarily pausing operations">Temporarily pausing operations</option>
-                <option value="Duplicate or test listing">Duplicate or test listing</option>
-                <option value="Other reason">Other reason</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                Additional Notes (Optional)
-              </label>
-              <textarea
-                rows={2}
-                value={deletionCustomNotes}
-                onChange={(e) => setDeletionCustomNotes(e.target.value)}
-                placeholder="Provide any details for the admin team (optional)..."
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-slate-900"
-              />
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2">
-              {isAdminAuth && (
-                <button
-                  type="button"
-                  onClick={handleAdminImmediateDelete}
-                  className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 text-xs font-black px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
-                  title="SuperAdmin immediate delete without waiting for approval"
-                >
-                  ⚡ Instant Admin Delete
-                </button>
-              )}
-
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end ml-auto">
-                <button
-                  type="button"
-                  onClick={() => setIsDeleteDialogOpen(false)}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
-                >
-                  Keep Listing
-                </button>
-                <button
-                  type="submit"
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-xs active:scale-98 flex items-center justify-center gap-1.5"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Submit Deletion Request</span>
-                </button>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  Additional Notes (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={deletionCustomNotes}
+                  onChange={(e) => setDeletionCustomNotes(e.target.value)}
+                  placeholder="Provide any details for the admin team (optional)..."
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 outline-none focus:border-slate-900"
+                />
               </div>
-            </div>
-          </form>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-2">
+                {isAdminAuth && (
+                  <button
+                    type="button"
+                    onClick={handleAdminImmediateDelete}
+                    className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 text-xs font-black px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-xs"
+                    title="SuperAdmin immediate delete without waiting for approval"
+                  >
+                    ⚡ Instant Admin Delete
+                  </button>
+                )}
+
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end ml-auto">
+                  <button
+                    type="button"
+                    onClick={() => setIsDeleteDialogOpen(false)}
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
+                  >
+                    Keep Listing
+                  </button>
+                  <button
+                    type="submit"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition-all cursor-pointer shadow-xs active:scale-98 flex items-center justify-center gap-1.5"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Submit Deletion Request</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
-    {/* ✏️ EDIT PRODUCT MODAL */}
-    {editingProduct && (
-      <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
-        <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
-          <div className="flex items-center justify-between border-b pb-3 border-slate-100">
-            <div>
-              <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Edit className="w-4 h-4 text-teal-600" />
-                <span>Edit Product</span>
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">Update pricing, title, description, or photo.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditingProduct(null)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <form onSubmit={handleUpdateProduct} className="space-y-3.5 text-xs">
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Product Name *</label>
-              <input
-                type="text"
-                required
-                value={editProdName}
-                onChange={(e) => setEditProdName(e.target.value)}
-                placeholder="e.g. Copper Pipe"
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Price (₹) *</label>
-              <input
-                type="number"
-                step="any"
-                required
-                value={editProdPrice}
-                onChange={(e) => setEditProdPrice(e.target.value)}
-                placeholder="e.g. 1500"
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Description (Optional)</label>
-              <textarea
-                rows={2}
-                value={editProdDesc}
-                onChange={(e) => setEditProdDesc(e.target.value)}
-                placeholder="e.g. Premium copper pipe, 1/2 inch thickness"
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            {/* Product Photo */}
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Product Photo</label>
-              <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                  {editProdImage ? (
-                    <img src={editProdImage} alt="Product" className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-xl">📸</span>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    id="edit-prod-img-upload"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      try {
-                        const compressed = await compressImage(file, 800, 800, 0.75);
-                        if (compressed) setEditProdImage(compressed);
-                      } catch {
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                          if (reader.result) setEditProdImage(reader.result as string);
-                        };
-                        reader.readAsDataURL(file);
-                      }
-                      e.target.value = '';
-                    }}
-                    className="hidden"
-                  />
-                  <div className="flex items-center gap-2">
-                    <label
-                      htmlFor="edit-prod-img-upload"
-                      className="text-[10px] font-black text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-lg cursor-pointer border border-teal-200 transition-colors inline-block"
-                    >
-                      {editProdImage ? '✓ Change Photo' : '📁 Upload Photo'}
-                    </label>
-                    {editProdImage && (
-                      <button
-                        type="button"
-                        onClick={() => setEditProdImage('')}
-                        className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                </div>
+      {/* ✏️ EDIT PRODUCT MODAL */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-100">
+              <div>
+                <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <Edit className="w-4 h-4 text-teal-600" />
+                  <span>Edit Product</span>
+                </h3>
+                <p className="text-[11px] text-slate-500 font-medium">Update pricing, title, description, or photo.</p>
               </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setEditingProduct(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingProduct}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50"
-              >
-                <Check className="w-3.5 h-3.5" />
-                <span>{savingProduct ? 'Saving...' : 'Save Changes'}</span>
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </form>
-        </div>
-      </div>
-    )}
 
-    {/* ✏️ EDIT SERVICE MODAL */}
-    {editingService && (
-      <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
-        <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
-          <div className="flex items-center justify-between border-b pb-3 border-slate-100">
-            <div>
-              <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Edit className="w-4 h-4 text-teal-600" />
-                <span>Edit Service</span>
-              </h3>
-              <p className="text-[11px] text-slate-500 font-medium">Update service title, consultation fee, or duration.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditingService(null)}
-              className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <form onSubmit={handleUpdateProduct} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Product Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editProdName}
+                  onChange={(e) => setEditProdName(e.target.value)}
+                  placeholder="e.g. Copper Pipe"
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Price (₹) *</label>
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={editProdPrice}
+                  onChange={(e) => setEditProdPrice(e.target.value)}
+                  placeholder="e.g. 1500"
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Description (Optional)</label>
+                <textarea
+                  rows={2}
+                  value={editProdDesc}
+                  onChange={(e) => setEditProdDesc(e.target.value)}
+                  placeholder="e.g. Premium copper pipe, 1/2 inch thickness"
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              {/* Product Photo */}
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Product Photo</label>
+                <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                    {editProdImage ? (
+                      <img src={editProdImage} alt="Product" className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-xl">📸</span>
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      id="edit-prod-img-upload"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        try {
+                          const compressed = await compressImage(file, 800, 800, 0.75);
+                          if (compressed) setEditProdImage(compressed);
+                        } catch {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            if (reader.result) setEditProdImage(reader.result as string);
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                        e.target.value = '';
+                      }}
+                      className="hidden"
+                    />
+                    <div className="flex items-center gap-2">
+                      <label
+                        htmlFor="edit-prod-img-upload"
+                        className="text-[10px] font-black text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-lg cursor-pointer border border-teal-200 transition-colors inline-block"
+                      >
+                        {editProdImage ? '✓ Change Photo' : '📁 Upload Photo'}
+                      </label>
+                      {editProdImage && (
+                        <button
+                          type="button"
+                          onClick={() => setEditProdImage('')}
+                          className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingProduct(null)}
+                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingProduct}
+                  className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{savingProduct ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
           </div>
+        </div>
+      )}
 
-          <form onSubmit={handleUpdateService} className="space-y-3.5 text-xs">
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Service Name *</label>
-              <input
-                type="text"
-                required
-                value={editSrvName}
-                onChange={(e) => setEditSrvName(e.target.value)}
-                placeholder="e.g. General leakage consulting"
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Price (₹) (Optional)</label>
-              <input
-                type="number"
-                step="any"
-                value={editSrvPrice}
-                onChange={(e) => setEditSrvPrice(e.target.value)}
-                placeholder="e.g. 500 (Leave blank for Price on Request)"
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Description (Optional)</label>
-              <textarea
-                rows={3}
-                value={editSrvDesc}
-                onChange={(e) => setEditSrvDesc(e.target.value)}
-                placeholder="Describe what is included in this service (scope, terms, deliverables)..."
-                className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500 resize-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+      {/* ✏️ EDIT SERVICE MODAL */}
+      {editingService && (
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200 text-left">
+          <div className="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 relative">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-100">
+              <div>
+                <h3 className="font-black text-sm text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                  <Edit className="w-4 h-4 text-teal-600" />
+                  <span>Edit Service</span>
+                </h3>
+                <p className="text-[11px] text-slate-500 font-medium">Update service title, consultation fee, or duration.</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditingService(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                className="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={savingService}
-                className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50"
-              >
-                <Check className="w-3.5 h-3.5" />
-                <span>{savingService ? 'Saving...' : 'Save Changes'}</span>
+                <X className="w-4 h-4" />
               </button>
             </div>
-          </form>
-        </div>
-      </div>
-    )}
 
-  </div>
-);
+            <form onSubmit={handleUpdateService} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Service Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={editSrvName}
+                  onChange={(e) => setEditSrvName(e.target.value)}
+                  placeholder="e.g. General leakage consulting"
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Price (₹) (Optional)</label>
+                <input
+                  type="number"
+                  step="any"
+                  value={editSrvPrice}
+                  onChange={(e) => setEditSrvPrice(e.target.value)}
+                  placeholder="e.g. 500 (Leave blank for Price on Request)"
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Description (Optional)</label>
+                <textarea
+                  rows={3}
+                  value={editSrvDesc}
+                  onChange={(e) => setEditSrvDesc(e.target.value)}
+                  placeholder="Describe what is included in this service (scope, terms, deliverables)..."
+                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500 resize-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setEditingService(null)}
+                  className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingService}
+                  className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-black text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{savingService ? 'Saving...' : 'Save Changes'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
 }
 
 export default function BusinessDashboardPage() {

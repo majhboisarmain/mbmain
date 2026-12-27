@@ -2724,28 +2724,27 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                   Explore Boisar&apos;s Best Stores &amp; Markets
                 </p>
               </div>
-              <Link
-                href="/shopping"
-                className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-full transition-colors"
-              >
-                Shop All <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <span className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
+                Coming Soon
+              </span>
             </div>
 
-            {/* MajhBoisar Shopping + Desktop Side-by-Side MajhBoisarAD Banner */}
+            {/* MajhBoisar Shopping (Coming Soon, Non-clickable) + Desktop Side-by-Side MajhBoisarAD Banner */}
             <div className="px-1 grid grid-cols-1 md:grid-cols-12 md:gap-5 items-stretch">
-              <Link
-                href="/shopping"
-                className="group block w-full md:col-span-8 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+              <div
+                className="relative block w-full md:col-span-8 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs select-none"
               >
+                <span className="absolute top-3 left-3 z-10 bg-slate-900/90 text-amber-300 text-[10px] sm:text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-md border border-white/15">
+                  Coming Soon
+                </span>
                 <img
                   src="/majhboisar-shopping-banner.jpg"
-                  alt="MajhBoisar Shopping - Groceries, Fruits & Daily Essentials"
+                  alt="MajhBoisar Shopping - Coming Soon"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-contain sm:object-cover bg-white group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                  className="w-full h-full object-contain sm:object-cover bg-white"
                 />
-              </Link>
+              </div>
 
               <Link
                 href="/advertise"
