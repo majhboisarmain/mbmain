@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { getCategorySlug } from '@/lib/categories';
 
 export const revalidate = 86400; // 24 hours
 
@@ -72,7 +74,24 @@ export async function GET() {
   const baseUrl = 'https://www.majhboisar.in';
   const now = new Date().toISOString();
 
-  const categoryUrls = CANONICAL_CATEGORY_SLUGS.map((slug) => `  <url>
+  const slugSet = new Set<string>(CANONICAL_CATEGORY_SLUGS);
+  try {
+    const dbCats = await prisma.business.findMany({
+      where: { verified: true },
+      select: { category: true },
+      distinct: ['category'],
+    });
+    dbCats.forEach((row) => {
+      if (row.category) {
+        const s = getCategorySlug(row.category);
+        if (s) slugSet.add(s);
+      }
+    });
+  } catch {
+    // Fallback to static canonical slugs
+  }
+
+  const categoryUrls = Array.from(slugSet).map((slug) => `  <url>
     <loc>${baseUrl}/category/${slug}</loc>
     <lastmod>${now}</lastmod>
     <changefreq>daily</changefreq>

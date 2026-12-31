@@ -619,7 +619,7 @@ export default function HotelDetailPage() {
         <Building2 className="w-12 h-12 text-slate-300 animate-bounce mb-3" />
         <h2 className="text-lg font-black text-slate-800">Finding Hotel Details...</h2>
         <p className="text-xs text-slate-500 mt-1">If page doesn't load, please return to hotel listings.</p>
-        <Link href="/hotels" className="mt-4 text-xs font-black text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-xl transition-colors">
+        <Link href="/hotels" className="mt-4 text-xs font-black text-white bg-purple-900 hover:bg-purple-950 px-4 py-2 rounded-xl transition-colors">
           ← Back to All Hotels
         </Link>
       </div>
@@ -630,387 +630,386 @@ export default function HotelDetailPage() {
   const starCount = Math.max(3, Math.min(5, Math.round(hotel.rating || 4)));
 
   return (
-    <div className="min-h-screen bg-[#f8f9fb] text-slate-800 font-sans pb-28 sm:pb-20 text-left">
-      
-      {/* 1. TOP STICKY TAB NAVIGATION (MakeMyTrip / Agoda style reference) */}
-      <div className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
-            <nav className="flex items-center gap-6 sm:gap-8 whitespace-nowrap text-xs sm:text-sm font-bold text-slate-600">
-              {[
-                { id: 'overview', label: 'Overview' },
-                { id: 'rooms', label: 'Rooms' },
-                { id: 'location', label: 'Location' },
-                { id: 'reviews', label: 'Reviews' },
-                { id: 'facilities', label: 'Facilities' },
-                { id: 'policies', label: 'Policies' },
-              ].map((tab) => (
-                <button
-                  type="button"
-                  key={tab.id}
-                  onClick={() => handleTabClick(tab.id as any)}
-                  className={`py-3.5 transition-all cursor-pointer relative font-bold ${
-                    activeTab === tab.id
-                      ? 'text-blue-600 font-extrabold'
-                      : 'hover:text-slate-900 text-slate-600'
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {activeTab === tab.id && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-blue-600 rounded-t-full" />
-                  )}
-                </button>
-              ))}
-            </nav>
+    <div className="min-h-screen bg-white text-slate-800 font-sans pb-28 sm:pb-20 text-left">
 
-            {/* Quick Actions (My Passes & Back Link & Owner Dashboard) */}
-            <div className="flex items-center gap-2 shrink-0 py-2">
-              <Link
-                href={`/dashboard?hotelId=${hotel.slug || hotel.id}`}
-                className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+      {/* 1. BREVISTAY-STYLE BREADCRUMB & ACTIONS ROW */}
+      <div className="border-b border-slate-100 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 min-w-0 truncate">
+            <Link href="/" className="hover:text-purple-900 font-medium shrink-0">Home</Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+            <Link href="/hotels" className="hover:text-purple-900 font-medium shrink-0">Hotels</Link>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
+            <span className="text-slate-900 font-semibold truncate">{hotel.name}</span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {userPassCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setIsMyPassesModalOpen(true)}
+                className="px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200 transition-all flex items-center gap-1 cursor-pointer"
               >
-                <span>⚙️ Owner Dashboard</span>
-              </Link>
-              {userPassCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsMyPassesModalOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
-                >
-                  <Ticket className="w-3.5 h-3.5 text-slate-950" />
-                  <span>My Passes ({userPassCount})</span>
-                </button>
-              )}
-              <Link
-                href="/hotels"
-                className="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
-              >
-                ← All Hotels
-              </Link>
-            </div>
+                <Ticket className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Passes ({userPassCount})</span>
+                <span className="sm:hidden">{userPassCount}</span>
+              </button>
+            )}
+            <Link
+              href={`/dashboard?hotelId=${hotel.slug || hotel.id}`}
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors"
+            >
+              Owner Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleToggleSave}
+              aria-label="Save Hotel"
+              className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+                isSaved ? 'bg-rose-50 border-rose-200 text-rose-600' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-600'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label="Share Hotel"
+              className="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition-all cursor-pointer"
+            >
+              <Share2 className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
-
-        {/* 2. HOTEL TITLE & META HEADER (Reference Matching) */}
-        <div id="overview" className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-2">
-          
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            {/* Title, Stars, & Best Price Guarantee */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-tight">
-                {hotel.name}
-              </h1>
-
-              {/* Star Rating Icons (Orange) */}
-              <div className="flex items-center text-amber-500 gap-0.5">
-                {[...Array(starCount)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                ))}
-              </div>
-
-              {/* Best Price Guarantee Badge (Dark Green Reference) */}
-              <span className="inline-flex items-center gap-1 bg-[#055b2e] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-2xs">
-                <span>₹</span>
-                <span>Best Price Guarantee</span>
-              </span>
-
-              {hotel.badge && (
-                <span className="bg-slate-900 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                  {hotel.badge.replace(/[♦★⭐⚡]/g, '').trim()}
-                </span>
-              )}
-            </div>
-
-            {/* Right Side: Save & Share Buttons (Reference Matching) */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleToggleSave}
-                className={`px-3 py-1.5 rounded-xl border transition-all flex items-center gap-1.5 text-xs font-bold cursor-pointer ${
-                  isSaved
-                    ? 'bg-rose-50 border-rose-200 text-rose-600'
-                    : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-700'
-                }`}
-                title={isSaved ? 'Saved in favorites' : 'Save Hotel'}
-              >
-                <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} />
-                <span>{isSaved ? 'Saved' : 'Save'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleShare}
-                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
-                title="Share Hotel Link"
-              >
-                <Share2 className="w-3.5 h-3.5 text-slate-600" />
-                <span>Share</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Location row with View on map link (Reference Matching) */}
-          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600 font-medium pt-0.5">
-            <span className="p-1 rounded-lg bg-amber-50 text-amber-600">
-              <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            </span>
-            <span className="text-slate-700 font-semibold">{hotel.address}</span>
-            <span className="text-slate-300">·</span>
-            <a
-              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.name} ${hotel.address} Boisar`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:text-blue-800 font-bold hover:underline inline-flex items-center gap-1"
-            >
-              <span>View on map</span>
-              <ArrowRight className="w-3 h-3" />
-            </a>
-          </div>
-
-        </div>
-
-        {/* 3. PHOTO SHOWCASE + RECOMMENDED DEAL CARD (Exact Visual Architecture from Reference Image) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          
-          {/* Photos Area (8 Cols on Desktop): Large Left Photo + 2 Stacked Center Photos */}
-          <div className="lg:col-span-8 flex flex-col sm:flex-row gap-2.5 h-[280px] sm:h-[340px] md:h-[360px]">
-            
-            {/* Left Box: Large Main Photo */}
-            <div 
-              onClick={() => {
-                setGalleryModalIdx(activePhotoIdx);
-                setIsGalleryModalOpen(true);
+      {/* 2. BREVISTAY-STYLE BENTO PHOTO GALLERY */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 h-[260px] sm:h-[340px] md:h-[400px] rounded-2xl overflow-hidden">
+          {/* Left Hero Photo (~60%) */}
+          <div
+            onClick={() => {
+              setGalleryModalIdx(activePhotoIdx);
+              setIsGalleryModalOpen(true);
+            }}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+            className="md:col-span-7 relative h-full bg-slate-900 overflow-hidden cursor-pointer group select-none"
+          >
+            <img
+              src={allPhotos[activePhotoIdx] || hotel.gallery[0]}
+              alt={hotel.name}
+              className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActivePhotoIdx((activePhotoIdx - 1 + allPhotos.length) % allPhotos.length);
               }}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
-              className="flex-1 h-full rounded-2xl overflow-hidden bg-slate-900 cursor-pointer group relative shadow-inner select-none"
-              title="Click to view full photo gallery"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-900 flex items-center justify-center shadow-sm cursor-pointer z-10"
             >
-              <img 
-                src={allPhotos[activePhotoIdx] || hotel.gallery[0]} 
-                alt={hotel.name} 
-                className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" 
-              />
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActivePhotoIdx((activePhotoIdx + 1) % allPhotos.length);
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-slate-900 flex items-center justify-center shadow-sm cursor-pointer z-10"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+            <div className="md:hidden absolute bottom-3 right-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+              {activePhotoIdx + 1} / {allPhotos.length} Photos
+            </div>
+          </div>
 
-              {/* Prev / Next Arrows */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActivePhotoIdx((activePhotoIdx - 1 + allPhotos.length) % allPhotos.length);
-                }}
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer transition-all z-10"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+          {/* Right 2x2 Bento Grid (Desktop) */}
+          <div className="hidden md:grid md:col-span-5 grid-cols-2 grid-rows-2 gap-2.5 h-full">
+            {[1, 2, 3, 4].map((offset) => {
+              const photoUrl = allPhotos[offset % allPhotos.length] || allPhotos[0];
+              const isLast = offset === 4;
+              return (
+                <div
+                  key={offset}
+                  onClick={() => {
+                    setGalleryModalIdx(offset % allPhotos.length);
+                    setIsGalleryModalOpen(true);
+                  }}
+                  className="relative w-full h-full bg-slate-900 overflow-hidden cursor-pointer group"
+                >
+                  <img
+                    src={photoUrl}
+                    alt={`${hotel.name} photo ${offset + 1}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  {isLast && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGalleryModalIdx(0);
+                        setIsGalleryModalOpen(true);
+                      }}
+                      className="absolute bottom-3 right-3 bg-white hover:bg-slate-50 text-slate-900 text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>View all</span>
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActivePhotoIdx((activePhotoIdx + 1) % allPhotos.length);
-                }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center cursor-pointer transition-all z-10"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+      {/* 3. STICKY SECTION TAB BAR (Brevistay Style) */}
+      <div className="sticky top-0 z-30 bg-white border-b border-slate-200 mt-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-6 sm:gap-8 overflow-x-auto scrollbar-none whitespace-nowrap text-xs sm:text-sm font-semibold text-slate-500">
+          {[
+            { id: 'overview', label: 'Basic Info' },
+            { id: 'rooms', label: 'Rooms' },
+            { id: 'facilities', label: 'Facilities & Amenities' },
+            { id: 'location', label: 'Property Location' },
+            { id: 'reviews', label: 'Ratings' },
+            { id: 'policies', label: 'Rules & Policies' },
+          ].map((tab) => (
+            <button
+              type="button"
+              key={tab.id}
+              onClick={() => handleTabClick(tab.id as any)}
+              className={`py-3.5 transition-all cursor-pointer relative ${
+                activeTab === tab.id ? 'text-slate-900 font-bold' : 'hover:text-slate-900'
+              }`}
+            >
+              <span>{tab.label}</span>
+              {activeTab === tab.id && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#5b14c9] rounded-t-full" />
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
 
-              {/* Photo Count badge on mobile */}
-              <div className="sm:hidden absolute bottom-3 right-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-                {activePhotoIdx + 1} / {allPhotos.length} Photos
+      {/* 4. ASYMMETRIC 2-COLUMN LAYOUT (Left 65% Details + Right 35% Sticky Booking Summary) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          {/* ── LEFT COLUMN (8 Cols): Hotel Details ── */}
+          <div className="lg:col-span-8 space-y-6">
+
+            {/* Hotel Title, Rating, Address & Perk Chips */}
+            <div id="overview" className="space-y-3 border-b border-slate-100 pb-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                  {hotel.name}
+                </h1>
+                {hotel.badge && (
+                  <span className="bg-purple-50 text-purple-900 border border-purple-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    {hotel.badge.replace(/[♦★⭐⚡]/g, '').trim()}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-600">
+                <span className="inline-flex items-center gap-1 font-bold text-slate-900">
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  <span>{hotel.rating}</span>
+                  <span className="text-slate-400 font-medium">({hotel.reviewsCount})</span>
+                </span>
+                <span className="text-slate-300">|</span>
+                <span className="text-slate-600 font-medium">{hotel.address || hotel.location}</span>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.name} ${hotel.address} Boisar`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0d9de8] hover:underline font-semibold ml-1"
+                >
+                  View on map
+                </a>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-nowrap overflow-x-auto scrollbar-none pt-1">
+                <span className="inline-flex items-center gap-1 border border-slate-200 bg-white text-slate-700 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-md whitespace-nowrap shrink-0">
+                  <Users className="w-3.5 h-3.5 text-[#5b14c9] shrink-0" />
+                  <span>Couple Friendly</span>
+                </span>
+                <span className="inline-flex items-center gap-1 border border-slate-200 bg-white text-slate-700 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-md whitespace-nowrap shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Accepts Local ID</span>
+                </span>
+                <span className="inline-flex items-center gap-1 border border-slate-200 bg-white text-slate-700 text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-md whitespace-nowrap shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Pay at Hotel</span>
+                </span>
               </div>
             </div>
 
-            {/* Center Box: Two Stacked Photos (Visible on sm & up) with "See All Property & Guest Photos >" */}
-            {allPhotos.length > 1 && (
-              <div className="hidden sm:flex flex-col gap-2.5 w-[210px] md:w-[240px] shrink-0 h-full">
-                
-                {/* Top Stacked Photo */}
-                <div 
-                  onClick={() => {
-                    setGalleryModalIdx(1 % allPhotos.length);
-                    setIsGalleryModalOpen(true);
-                  }}
-                  className="flex-1 rounded-2xl overflow-hidden bg-slate-900 relative cursor-pointer group shadow-inner"
-                >
-                  <img 
-                    src={allPhotos[1] || allPhotos[0]} 
-                    alt="Property Exterior" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-
-                {/* Bottom Stacked Photo with "See All Property & Guest Photos >" Button */}
-                <div 
-                  onClick={() => {
-                    setGalleryModalIdx(2 % allPhotos.length);
-                    setIsGalleryModalOpen(true);
-                  }}
-                  className="flex-1 rounded-2xl overflow-hidden bg-slate-900 relative cursor-pointer group shadow-inner"
-                >
-                  <img 
-                    src={allPhotos[2] || allPhotos[0]} 
-                    alt="Property Interior" 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-
-                  {/* Dark Pill Overlay (Exact Reference Matching) */}
-                  <div className="absolute bottom-2.5 right-2.5 bg-black/80 hover:bg-black text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-md transition-colors">
-                    <span>See All Property &amp; Guest Photos</span>
-                    <ChevronRight className="w-3 h-3 text-white" />
-                  </div>
-                </div>
-
-              </div>
-            )}
-
           </div>
 
-          {/* Right Box (4 Cols on Desktop): THE RECOMMENDED DEAL CARD (Exact Reference Matching) */}
-          <div className="lg:col-span-4 h-full">
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm h-full flex flex-col justify-between space-y-3.5">
-              
-              <div className="space-y-3">
-                {/* Header: Room Thumbnail + "Recommended Deal" + Room Name */}
-                <div className="flex items-center gap-3">
-                  <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                    <img 
-                      src={recommendedRoom.image || hotel.gallery[0]} 
-                      alt={recommendedRoom.name}
-                      className="w-full h-full object-cover"
+          {/* ── RIGHT COLUMN (4 Cols): BREVISTAY STICKY BOOKING SUMMARY CARD ── */}
+          <div className="lg:col-span-4 lg:sticky lg:top-16">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+              {/* Signature Purple-to-Orange Top Banner */}
+              <div className="bg-linear-to-r from-[#5b14c9] via-[#a21caf] to-[#f57c00] px-4 py-3 flex items-center justify-between gap-2 text-white">
+                <span className="text-xs font-bold leading-snug">Book with ₹0 Advance · Pay at Hotel</span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full border border-white/50 bg-white/15 shrink-0 whitespace-nowrap">
+                  Best Price
+                </span>
+              </div>
+
+              <div className="p-4 space-y-3">
+                <h3 className="text-sm font-bold text-slate-900">Quick Book Your Room</h3>
+
+                {/* 1. Simple Room Selector */}
+                {displayRooms.length > 0 && (
+                  <div className="border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/70">
+                    <label className="text-[10px] font-semibold text-slate-400 uppercase block">
+                      Select Room
+                    </label>
+                    <select
+                      value={selectedRoomName || recommendedRoom.name}
+                      onChange={(e) => {
+                        const chosen = displayRooms.find((r) => r.name === e.target.value);
+                        setSelectedRoomName(e.target.value);
+                        if (chosen && stayMode === 'night') {
+                          setSelectedRoomRate(chosen.nightRate || hotel.nightRate);
+                        }
+                      }}
+                      className="w-full text-xs sm:text-sm font-bold text-slate-900 bg-transparent outline-none mt-0.5 cursor-pointer"
+                    >
+                      {displayRooms.map((r, rIdx) => (
+                        <option key={r.id || rIdx} value={r.name}>
+                          {r.name} — ₹{r.nightRate || hotel.nightRate}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* 2. Check-in Date & Guests Split Box */}
+                <div className="grid grid-cols-2 border border-slate-200 rounded-xl divide-x divide-slate-200 overflow-hidden">
+                  <div className="p-2.5">
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase block">Check-in Date</span>
+                    <input
+                      type="date"
+                      value={checkInDate}
+                      onChange={(e) => setCheckInDate(e.target.value)}
+                      className="w-full text-xs font-bold text-slate-900 bg-transparent outline-none mt-0.5 cursor-pointer"
                     />
                   </div>
-
-                  <div className="space-y-0.5">
-                    <span className="inline-block bg-blue-50 text-blue-600 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                      Recommended Deal
+                  <div className="p-2.5">
+                    <span className="text-[10px] font-semibold text-slate-400 uppercase block">Guests &amp; Room</span>
+                    <span className="text-xs font-bold text-slate-900 block mt-0.5">
+                      {guestsCount} Guests, {roomsCount} Room
                     </span>
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
-                      {recommendedRoom.name}
-                    </h3>
                   </div>
                 </div>
 
-                {/* Bullet Perks (Exact Reference Checkmarks) */}
-                <div className="space-y-1.5 text-xs text-slate-700 font-medium pt-1">
-                  <div className="flex items-center gap-2 text-emerald-700 font-semibold">
-                    <span className="w-4 h-4 rounded-full border border-emerald-500 flex items-center justify-center text-[10px] text-emerald-600">✓</span>
-                    <span>Free Cancellation before check-in</span>
-                    <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[10px] text-slate-700">✓</span>
-                    <span>Free High-Speed WiFi</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-full border border-slate-400 flex items-center justify-center text-[10px] text-slate-700">✓</span>
-                    <span className="font-bold text-slate-900">Book with ₹0</span>
-                    <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">Pay on Arrival</span>
-                  </div>
+                {/* Duration Radio Selector (Brevistay Signature Soft Gray Track) */}
+                <div className="bg-[#f4f5f7] rounded-xl p-1.5 space-y-1">
+                  {hotel.offersHourly !== false ? (
+                    ([
+                      { id: '3h', label: '3 Hrs', price: hotel.hourlyRate3h, mode: 'hourly' as const },
+                      { id: '6h', label: '6 Hrs', price: hotel.hourlyRate6h, mode: 'hourly' as const },
+                      { id: '12h', label: '12 Hrs', price: hotel.hourlyRate12h, mode: 'hourly' as const },
+                      { id: 'night', label: 'Night Stay', price: recommendedRoom.nightRate || hotel.nightRate, mode: 'night' as const },
+                    ]).map((opt) => {
+                      const isSelected = (opt.mode === 'night' && stayMode === 'night') || (opt.mode === 'hourly' && stayMode === 'hourly' && hourlySlot === opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setStayMode(opt.mode);
+                            if (opt.mode === 'hourly') setHourlySlot(opt.id as '3h' | '6h' | '12h');
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all cursor-pointer ${
+                            isSelected ? 'bg-white shadow-sm text-slate-900' : 'text-slate-600 hover:bg-white/60'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                                isSelected ? 'border-[#5b14c9] bg-[#5b14c9]' : 'border-slate-300 bg-transparent'
+                              }`}
+                            >
+                              {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            </span>
+                            <span className="text-sm font-extrabold">₹{opt.price}</span>
+                          </span>
+                          <span className="text-xs font-semibold text-slate-500">{opt.label}</span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    ([
+                      { id: 'day', label: 'Day Stay', price: hotel.dayRate || hotel.hourlyRate12h || Math.max(799, Math.round(hotel.nightRate * 0.75)), mode: 'day' as const },
+                      { id: 'night', label: 'Night Stay', price: recommendedRoom.nightRate || hotel.nightRate, mode: 'night' as const },
+                    ]).map((opt) => {
+                      const isSelected = stayMode === opt.mode;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setStayMode(opt.mode)}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all cursor-pointer ${
+                            isSelected ? 'bg-white shadow-sm text-slate-900' : 'text-slate-600 hover:bg-white/60'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5">
+                            <span
+                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                                isSelected ? 'border-[#5b14c9] bg-[#5b14c9]' : 'border-slate-300 bg-transparent'
+                              }`}
+                            >
+                              {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            </span>
+                            <span className="text-sm font-extrabold">₹{opt.price}</span>
+                          </span>
+                          <span className="text-xs font-semibold text-slate-500">{opt.label}</span>
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
-              </div>
 
-              {/* Price & Action Buttons */}
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl sm:text-3xl font-black text-slate-900">
-                      ₹{recommendedRoom.nightRate?.toLocaleString('en-IN') || hotel.nightRate}
+                {/* Price & Reserve CTA Row */}
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xl font-black text-slate-900 block leading-none">
+                      ₹{totalTariff || recommendedRoom.nightRate || hotel.nightRate}
                     </span>
-                    <span className="text-sm font-semibold text-slate-400 line-through">
-                      ₹{Math.round((recommendedRoom.nightRate || hotel.nightRate) * 1.25).toLocaleString('en-IN')}
+                    <span className="text-[11px] font-medium text-[#0d9de8] block mt-1">
+                      Pay on Arrival · ₹0 fees
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 block mt-0.5 font-medium">
-                    + ₹0 extra fees · per night for 1 room
-                  </span>
-                </div>
-
-                {/* Buttons (Website Matched Clean Design) */}
-                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => handleOpenReserveModal(recommendedRoom.name, recommendedRoom.nightRate || hotel.nightRate)}
-                    className="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer text-center"
+                    onClick={() =>
+                      handleOpenReserveModal(
+                        selectedRoomName || recommendedRoom.name,
+                        totalTariff || recommendedRoom.nightRate || hotel.nightRate
+                      )
+                    }
+                    className="bg-[#5b14c9] hover:bg-[#4c1d95] active:scale-95 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
                   >
-                    Reserve 1 Room
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleTabClick('rooms')}
-                    className="w-full bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-800 text-xs sm:text-sm font-bold py-2.5 px-3 rounded-xl border border-slate-200 transition-all cursor-pointer text-center"
-                  >
-                    View All Rooms
+                    Book Now
                   </button>
                 </div>
               </div>
-
             </div>
           </div>
 
         </div>
+      </div>
 
-        {/* 4. HIGHLIGHT FEATURE CARDS ROW (Simple & Easy, Website Blue Theme) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-          {/* Card 1: Centrally Located */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-              <Navigation className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">Centrally Located</h4>
-              <p className="text-[11px] text-slate-500 font-medium truncate">
-                {(hotel as any).stationDistance || '2 mins to Boisar Station'}
-              </p>
-            </div>
-          </div>
-
-          {/* Card 2: Clean Rooms */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">Clean &amp; Sanitized</h4>
-              <p className="text-[11px] text-slate-500 font-medium truncate">
-                Fresh linens &amp; clean rooms
-              </p>
-            </div>
-          </div>
-
-          {/* Card 3: Excellent Service */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-              <Users className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">24/7 Support</h4>
-              <p className="text-[11px] text-slate-500 font-medium truncate">
-                Attentive &amp; polite staff
-              </p>
-            </div>
-          </div>
-
-          {/* Card 4: Safe & Couple Friendly */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-3 shadow-2xs flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-blue-600" />
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">Couple Friendly</h4>
-              <p className="text-[11px] text-slate-500 font-medium truncate">
-                100% Safe · Local IDs Welcome
-              </p>
-            </div>
-          </div>
-        </div>
+      {/* Remaining Full Sections (Unchanged Hotel Info) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-5">
 
         {/* 5. SECTION: ABOUT (#about) */}
         <div id="about" className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
@@ -1036,7 +1035,7 @@ export default function HotelDetailPage() {
                 onClick={() => setAboutSubTab(pill as any)}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                   aboutSubTab === pill
-                    ? 'bg-blue-50 text-blue-600 border border-blue-200 font-black'
+                    ? 'bg-purple-50 text-purple-900 border border-purple-200 font-black'
                     : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600 border border-transparent'
                 }`}
               >
@@ -1122,7 +1121,7 @@ export default function HotelDetailPage() {
             <button
               type="button"
               onClick={() => setIsAboutExpanded(!isAboutExpanded)}
-              className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline pt-1 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-purple-900 hover:text-purple-950 hover:underline pt-1 flex items-center gap-1 cursor-pointer"
             >
               <span>{isAboutExpanded ? 'View Less' : 'View More'}</span>
               <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isAboutExpanded ? '-rotate-90' : ''}`} />
@@ -1158,7 +1157,7 @@ export default function HotelDetailPage() {
                   onClick={() => setFilterBreakfastOnly(!filterBreakfastOnly)}
                   className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
                     filterBreakfastOnly
-                      ? 'bg-blue-50 text-blue-700 border-blue-300 font-black ring-1 ring-blue-300'
+                      ? 'bg-purple-50 text-purple-900 border-purple-300 font-black ring-1 ring-purple-300'
                       : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                   }`}
                 >
@@ -1284,7 +1283,7 @@ export default function HotelDetailPage() {
                       <button
                         type="button"
                         onClick={() => setViewingRoom(room)}
-                        className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline pt-1 block cursor-pointer"
+                        className="text-xs font-bold text-purple-900 hover:text-purple-950 hover:underline pt-1 block cursor-pointer"
                       >
                         View Details
                       </button>
@@ -1318,7 +1317,7 @@ export default function HotelDetailPage() {
                           {/* Right Col (5 Cols): Badges, Price & Reserve Button */}
                           <div className="sm:col-span-5 text-left sm:text-right space-y-2">
                             <div className="flex items-center sm:justify-end gap-1.5">
-                              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold text-purple-900 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
                                 Book with ₹0
                               </span>
                             </div>
@@ -1340,7 +1339,7 @@ export default function HotelDetailPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenReserveModal(room.name, baseNightRate)}
-                              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer"
+                              className="w-full sm:w-auto bg-purple-900 hover:bg-purple-950 active:scale-95 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer"
                             >
                               Reserve 1 Room
                             </button>
@@ -1375,7 +1374,7 @@ export default function HotelDetailPage() {
                           {/* Right Col (5 Cols): Badges, Price & Reserve Button */}
                           <div className="sm:col-span-5 text-left sm:text-right space-y-2">
                             <div className="flex items-center sm:justify-end gap-1.5">
-                              <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold text-purple-900 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-full">
                                 Book with ₹0
                               </span>
                             </div>
@@ -1397,7 +1396,7 @@ export default function HotelDetailPage() {
                             <button
                               type="button"
                               onClick={() => handleOpenReserveModal(`${room.name} (Breakfast Included)`, breakfastNightRate)}
-                              className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer"
+                              className="w-full sm:w-auto bg-purple-900 hover:bg-purple-950 active:scale-95 text-white font-bold text-xs py-2.5 px-6 rounded-xl transition-all shadow-xs hover:shadow cursor-pointer"
                             >
                               Reserve 1 Room
                             </button>
@@ -1430,7 +1429,7 @@ export default function HotelDetailPage() {
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.name} ${hotel.address} Boisar`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-purple-900 hover:text-purple-950 hover:underline flex items-center gap-1"
             >
               <span>Open in Google Maps</span>
               <ArrowRight className="w-3 h-3" />
@@ -1444,7 +1443,7 @@ export default function HotelDetailPage() {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                   <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Railway Station</span>
                   <span className="text-xs font-black text-slate-900 mt-1 flex items-center gap-1">
-                    <Train className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <Train className="w-3.5 h-3.5 text-purple-900 shrink-0" />
                     <span>{(hotel as any).stationDistance || (hotel.nearStation ? '2 mins walk to Boisar Station' : '8 mins to Station')}</span>
                   </span>
                 </div>
@@ -1452,7 +1451,7 @@ export default function HotelDetailPage() {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                   <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Industrial Zone</span>
                   <span className="text-xs font-black text-slate-900 mt-1 flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <Building2 className="w-3.5 h-3.5 text-purple-900 shrink-0" />
                     <span>{(hotel as any).midcDistance || (hotel.nearMidc ? '5 mins drive to Tarapur MIDC' : '5 mins to MIDC')}</span>
                   </span>
                 </div>
@@ -1460,7 +1459,7 @@ export default function HotelDetailPage() {
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                   <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Landmark</span>
                   <span className="text-xs font-black text-slate-900 mt-1 flex items-center gap-1">
-                    <Compass className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <Compass className="w-3.5 h-3.5 text-purple-900 shrink-0" />
                     <span>{hotel.landmark || 'Near Boisar Railway Station & Auto Stand'}</span>
                   </span>
                 </div>
@@ -1523,7 +1522,7 @@ export default function HotelDetailPage() {
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.name} ${hotel.address} Boisar`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center justify-center gap-1"
+                  className="text-xs font-bold text-purple-900 hover:text-purple-950 hover:underline inline-flex items-center justify-center gap-1"
                 >
                   <span>View on Map</span>
                   <ArrowRight className="w-3 h-3" />
@@ -1615,14 +1614,14 @@ export default function HotelDetailPage() {
                 placeholder="Your Name *"
                 value={newReviewAuthor}
                 onChange={(e) => setNewReviewAuthor(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
               />
               <input
                 type="text"
                 placeholder="City (e.g. Boisar / Mumbai)"
                 value={newReviewCity}
                 onChange={(e) => setNewReviewCity(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                className="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
               />
               <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
                 {[1, 2, 3, 4, 5].map((starVal) => (
@@ -1645,7 +1644,7 @@ export default function HotelDetailPage() {
                 placeholder="Share your stay experience..."
                 value={newReviewComment}
                 onChange={(e) => setNewReviewComment(e.target.value)}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
               />
               <button
                 type="button"
@@ -1676,7 +1675,7 @@ export default function HotelDetailPage() {
                   setNewReviewComment('');
                   showToast('Thank you! Your review has been submitted.', 'success');
                 }}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-1.5 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+                className="bg-purple-900 hover:bg-purple-950 text-white font-bold text-xs px-4 py-1.5 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
               >
                 Submit
               </button>
@@ -1693,7 +1692,7 @@ export default function HotelDetailPage() {
         <div id="facilities" className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-600" />
+              <Sparkles className="w-4 h-4 text-purple-900" />
               <span>Popular Facilities &amp; Amenities</span>
             </h2>
             <span className="text-[11px] font-bold text-slate-500">24/7 Available</span>
@@ -1718,18 +1717,18 @@ export default function HotelDetailPage() {
                   ];
 
               const definitions: { [key: string]: { name: string; icon: React.ReactNode } } = {
-                wifi: { name: 'Free Wi-Fi', icon: <Wifi className="w-5 h-5 text-blue-600" /> },
-                ac: { name: 'Air Conditioning', icon: <Wind className="w-5 h-5 text-blue-600" /> },
-                parking: { name: 'Car & Bike Parking', icon: <Car className="w-5 h-5 text-blue-600" /> },
-                tv: { name: 'LED Television', icon: <Tv className="w-5 h-5 text-blue-600" /> },
-                water: { name: '24/7 Hot Water', icon: <Bath className="w-5 h-5 text-blue-600" /> },
-                linens: { name: 'Clean Sanitised Linens', icon: <Sparkles className="w-5 h-5 text-blue-600" /> },
-                power: { name: 'Power Backup', icon: <Zap className="w-5 h-5 text-blue-600" /> },
-                desk: { name: '24/7 Front Desk', icon: <Clock className="w-5 h-5 text-blue-600" /> },
-                security: { name: '24*7 Security & CCTV', icon: <ShieldCheck className="w-5 h-5 text-blue-600" /> },
-                lift: { name: 'Elevator Access', icon: <Building2 className="w-5 h-5 text-blue-600" /> },
-                breakfast: { name: 'Buffet Breakfast', icon: <Utensils className="w-5 h-5 text-blue-600" /> },
-                service: { name: 'Room Service', icon: <Coffee className="w-5 h-5 text-blue-600" /> }
+                wifi: { name: 'Free Wi-Fi', icon: <Wifi className="w-5 h-5 text-purple-900" /> },
+                ac: { name: 'Air Conditioning', icon: <Wind className="w-5 h-5 text-purple-900" /> },
+                parking: { name: 'Car & Bike Parking', icon: <Car className="w-5 h-5 text-purple-900" /> },
+                tv: { name: 'LED Television', icon: <Tv className="w-5 h-5 text-purple-900" /> },
+                water: { name: '24/7 Hot Water', icon: <Bath className="w-5 h-5 text-purple-900" /> },
+                linens: { name: 'Clean Sanitised Linens', icon: <Sparkles className="w-5 h-5 text-purple-900" /> },
+                power: { name: 'Power Backup', icon: <Zap className="w-5 h-5 text-purple-900" /> },
+                desk: { name: '24/7 Front Desk', icon: <Clock className="w-5 h-5 text-purple-900" /> },
+                security: { name: '24*7 Security & CCTV', icon: <ShieldCheck className="w-5 h-5 text-purple-900" /> },
+                lift: { name: 'Elevator Access', icon: <Building2 className="w-5 h-5 text-purple-900" /> },
+                breakfast: { name: 'Buffet Breakfast', icon: <Utensils className="w-5 h-5 text-purple-900" /> },
+                service: { name: 'Room Service', icon: <Coffee className="w-5 h-5 text-purple-900" /> }
               };
 
               const seen = new Set<string>();
@@ -1760,7 +1759,7 @@ export default function HotelDetailPage() {
                   const cleanName = rawName.trim();
                   if (!seen.has(cleanName)) {
                     seen.add(cleanName);
-                    list.push({ name: cleanName, icon: <Sparkles className="w-5 h-5 text-blue-600" /> });
+                    list.push({ name: cleanName, icon: <Sparkles className="w-5 h-5 text-purple-900" /> });
                   }
                 }
               });
@@ -1778,7 +1777,7 @@ export default function HotelDetailPage() {
                   key={i} 
                   className="flex flex-col items-center gap-2 p-2 rounded-xl hover:bg-slate-50 transition-colors group"
                 >
-                  <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-blue-100 transition-all">
+                  <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-900 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 group-hover:bg-purple-100 transition-all">
                     {am.icon}
                   </div>
                   <span className="text-[11.5px] font-bold text-slate-700 leading-tight">
@@ -1837,7 +1836,7 @@ export default function HotelDetailPage() {
         <button
           type="button"
           onClick={() => handleOpenReserveModal(recommendedRoom.name, recommendedRoom.nightRate || hotel.nightRate)}
-          className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-xs cursor-pointer transition-all"
+          className="bg-purple-900 hover:bg-purple-950 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl shadow-xs cursor-pointer transition-all"
         >
           Reserve Room
         </button>
@@ -1861,7 +1860,7 @@ export default function HotelDetailPage() {
             {/* Modal Header: Clean website style */}
             <div className="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-2">
-                <span className="text-[9.5px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full inline-block">
+                <span className="text-[9.5px] font-extrabold uppercase tracking-wider bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-full inline-block">
                   ✓ {bookingSuccessPass ? 'Reservation Confirmed' : '₹0 Free Reservation'}
                 </span>
                 <h3 className="text-sm sm:text-base font-black text-slate-900 truncate mt-0.5">
@@ -1895,7 +1894,7 @@ export default function HotelDetailPage() {
                     </div>
                     <div className="text-right shrink-0">
                       <span className="text-[9.5px] text-slate-400 font-bold block">Pay on Arrival</span>
-                      <strong className="text-xs sm:text-sm font-black text-blue-700">₹{totalTariff}</strong>
+                      <strong className="text-xs sm:text-sm font-black text-purple-900">₹{totalTariff}</strong>
                     </div>
                   </div>
 
@@ -1935,7 +1934,7 @@ export default function HotelDetailPage() {
                         required
                         value={checkInDate}
                         onChange={(e) => setCheckInDate(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
                       />
                     </div>
 
@@ -1948,7 +1947,7 @@ export default function HotelDetailPage() {
                             required
                             value={checkOutDate}
                             onChange={(e) => setCheckOutDate(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
                           />
                         </div>
                       ) : (
@@ -1972,7 +1971,7 @@ export default function HotelDetailPage() {
                         placeholder="Your Name"
                         value={guestName}
                         onChange={(e) => setGuestName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-700 focus:bg-white"
                       />
                     </div>
 
@@ -1985,7 +1984,7 @@ export default function HotelDetailPage() {
                         placeholder="10-digit mobile"
                         value={guestPhone}
                         onChange={(e) => setGuestPhone(e.target.value.replace(/\D/g, ''))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-blue-600 focus:bg-white font-mono"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-purple-700 focus:bg-white font-mono"
                       />
                     </div>
                   </div>
@@ -2032,7 +2031,7 @@ export default function HotelDetailPage() {
                   <div className="space-y-1.5 pt-0.5">
                     <button
                       type="submit"
-                      className="w-full bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                      className="w-full bg-purple-900 hover:bg-purple-950 active:scale-98 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <CheckCircle2 className="w-4 h-4 text-white" />
                       <span>Confirm Reservation (Book with ₹0)</span>
@@ -2054,8 +2053,8 @@ export default function HotelDetailPage() {
                 <div className="space-y-3 text-center">
                   
                   {/* Top Success Icon */}
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 mx-auto flex items-center justify-center shadow-xs">
-                    <CheckCircle2 className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-900 border border-purple-100 mx-auto flex items-center justify-center shadow-xs">
+                    <CheckCircle2 className="w-6 h-6 text-purple-900" />
                   </div>
 
                   <div>
@@ -2076,7 +2075,7 @@ export default function HotelDetailPage() {
                         <span className="text-[8.5px] text-slate-400 font-black uppercase tracking-widest block">PASS REFERENCE ID</span>
                         <strong className="text-xs sm:text-sm font-mono text-slate-900 font-black">{bookingSuccessPass.id}</strong>
                       </div>
-                      <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[9.5px] font-black px-2.5 py-0.5 rounded-full uppercase">
+                      <span className="bg-purple-50 text-purple-900 border border-purple-200 text-[9.5px] font-black px-2.5 py-0.5 rounded-full uppercase">
                         ✓ Pay at Hotel
                       </span>
                     </div>
@@ -2085,43 +2084,43 @@ export default function HotelDetailPage() {
                     <div className="p-3.5 space-y-2 text-[11.5px] font-medium">
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-500 font-semibold flex items-center gap-1.5 shrink-0">
-                          <Building2 className="w-3.5 h-3.5 text-blue-600" /> Hotel:
+                          <Building2 className="w-3.5 h-3.5 text-purple-900" /> Hotel:
                         </span>
                         <span className="text-slate-900 font-bold text-right truncate">{bookingSuccessPass.hotelName}</span>
                       </div>
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-500 font-semibold flex items-center gap-1.5 shrink-0">
-                          <BedDouble className="w-3.5 h-3.5 text-blue-600" /> Room:
+                          <BedDouble className="w-3.5 h-3.5 text-purple-900" /> Room:
                         </span>
-                        <span className="text-blue-700 font-black text-right truncate">{bookingSuccessPass.roomCategory}</span>
+                        <span className="text-purple-900 font-black text-right truncate">{bookingSuccessPass.roomCategory}</span>
                       </div>
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-500 font-semibold flex items-center gap-1.5 shrink-0">
-                          <Calendar className="w-3.5 h-3.5 text-blue-600" /> Check-in:
+                          <Calendar className="w-3.5 h-3.5 text-purple-900" /> Check-in:
                         </span>
                         <span className="text-slate-800 font-bold">{bookingSuccessPass.date}</span>
                       </div>
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-500 font-semibold flex items-center gap-1.5 shrink-0">
-                          <Clock className="w-3.5 h-3.5 text-blue-600" /> Stay:
+                          <Clock className="w-3.5 h-3.5 text-purple-900" /> Stay:
                         </span>
                         <span className="text-slate-800 font-bold">{bookingSuccessPass.stayType || 'Night Stay'}</span>
                       </div>
                       <div className="flex justify-between items-center gap-2">
                         <span className="text-slate-500 font-semibold flex items-center gap-1.5 shrink-0">
-                          <User className="w-3.5 h-3.5 text-blue-600" /> Guest:
+                          <User className="w-3.5 h-3.5 text-purple-900" /> Guest:
                         </span>
                         <span className="text-slate-800 font-bold truncate">{bookingSuccessPass.guestName} ({bookingSuccessPass.guestPhone})</span>
                       </div>
                     </div>
 
                     {/* Payable Strip */}
-                    <div className="bg-blue-50/70 border-t border-blue-100/70 px-3.5 py-2.5 flex justify-between items-center">
+                    <div className="bg-purple-50/70 border-t border-purple-100/70 px-3.5 py-2.5 flex justify-between items-center">
                       <div className="space-y-0.5">
                         <span className="text-blue-950 font-bold text-xs block">
                           Pay at Reception on Arrival:
                         </span>
-                        <span className="text-[9.5px] text-blue-700 font-medium block">
+                        <span className="text-[9.5px] text-purple-900 font-medium block">
                           Booked with ₹0 Advance
                         </span>
                       </div>
@@ -2132,7 +2131,7 @@ export default function HotelDetailPage() {
 
                     {/* Micro Instructions */}
                     <div className="px-3.5 py-2 bg-slate-50/80 text-[10.5px] text-slate-600 font-medium flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-purple-900 shrink-0" />
                       <span>Show this pass &amp; Govt ID at reception to collect room key.</span>
                     </div>
 
@@ -2170,7 +2169,7 @@ export default function HotelDetailPage() {
                         setBookingSuccessPass(null);
                         setIsReserveModalOpen(false);
                       }}
-                      className="flex-1 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
+                      className="flex-1 bg-purple-900 hover:bg-purple-950 active:scale-98 text-white font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer"
                     >
                       Done
                     </button>
@@ -2284,7 +2283,7 @@ export default function HotelDetailPage() {
                     setViewingRoom(null);
                     handleOpenReserveModal(viewingRoom.name, viewingRoom.nightRate || hotel.nightRate);
                   }}
-                  className="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs cursor-pointer"
+                  className="bg-purple-900 hover:bg-purple-950 active:scale-95 text-white font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs cursor-pointer"
                 >
                   Reserve This Room
                 </button>

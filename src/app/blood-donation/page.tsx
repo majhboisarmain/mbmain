@@ -280,115 +280,110 @@ export default function BloodDonationPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans pb-20 text-slate-900">
       
-      {/* ── 1. Compact Sleek Header ── */}
-      <div 
-        className="text-white py-3.5 px-3 sm:px-4 text-center shadow-md relative overflow-hidden"
-        style={{
-          backgroundColor: '#991b1b',
-          backgroundImage: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 50%, #881337 100%)'
-        }}
-      >
-        <div className="max-w-xl mx-auto space-y-1.5 relative z-10">
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-white text-[9px] font-black uppercase tracking-wider">
-            <HeartPulse className="w-3 h-3 text-rose-300" />
-            <span>Majh Boisar Lifesavers</span>
+      {/* ── Clean Professional Header (Same /jobs Layout, Red Blood-Donation Accent) ── */}
+      <div className="bg-white border-b border-slate-200 py-4 px-3 sm:px-6 shadow-2xs">
+        <div className="max-w-4xl mx-auto space-y-3">
+
+          {/* Row 1: Title & Action Buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <HeartPulse className="w-5 h-5 text-red-600 shrink-0" />
+              <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                Blood Donors in <span className="text-red-600">Boisar</span>
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap">
+              {myDonorProfile ? (
+                <div className="bg-rose-50 border border-rose-200 text-slate-900 text-[11px] px-3 py-1.5 rounded-xl font-black flex items-center gap-2">
+                  <span>👤 <strong className="text-red-700">{myDonorProfile.name} ({myDonorProfile.bloodGroup})</strong></span>
+                  {isDonorPendingDeletion ? (
+                    <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[9px] px-2 py-0.5 rounded font-black flex items-center gap-1">
+                      <Clock className="w-2.5 h-2.5" /> Pending
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={submittingRemoval}
+                      onClick={() => handleRemoveDonor(myDonorProfile.id, myDonorProfile.name)}
+                      className="bg-red-600 hover:bg-red-700 text-white text-[9px] px-2 py-0.5 rounded font-black cursor-pointer"
+                    >
+                      {submittingRemoval ? '...' : 'Unlist'}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <button
+                  onClick={handleOpenRegisterModal}
+                  className="bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Droplet className="w-3.5 h-3.5 fill-white text-white" />
+                  <span>+ Register Donor</span>
+                </button>
+              )}
+
+              <button
+                onClick={() => setBloodBanksModalOpen(true)}
+                className="bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs px-3 py-2 rounded-xl shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Building2 className="w-3.5 h-3.5 text-red-600" />
+                <span>Blood Banks</span>
+              </button>
+            </div>
           </div>
 
-          <h1 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight">
-            Find Blood Donors in Boisar
-          </h1>
-
-          <p className="text-[10.5px] sm:text-[11px] text-red-100 font-medium">
-            Directly contact voluntary blood donors or register to help in emergencies.
-          </p>
-
-          <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
-            {myDonorProfile ? (
-              <div className="bg-white text-slate-900 text-[11px] px-3 py-1 rounded-lg font-black flex items-center gap-2 shadow-xs">
-                <span>👤 Listed: <strong className="text-red-700">{myDonorProfile.name} ({myDonorProfile.bloodGroup})</strong></span>
-                {isDonorPendingDeletion ? (
-                  <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[9px] px-2 py-0.5 rounded font-black flex items-center gap-1">
-                    <Clock className="w-2.5 h-2.5" /> Deletion Pending Approval
-                  </span>
-                ) : (
+          {/* Row 2: Pill Search Bar (Same as /jobs) */}
+          <div className="space-y-2.5">
+            <div className="w-full bg-slate-50 border border-slate-200 focus-within:border-red-400 focus-within:bg-white p-1 rounded-full shadow-2xs flex items-center gap-1.5 transition-all">
+              <div className="flex-1 flex items-center pl-3 gap-2 min-w-0">
+                <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search donor name or area (Ostwal, MIDC)..."
+                  className="w-full text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
+                />
+                {searchQuery && (
                   <button
-                    type="button"
-                    disabled={submittingRemoval}
-                    onClick={() => handleRemoveDonor(myDonorProfile.id, myDonorProfile.name)}
-                    className="bg-red-600 hover:bg-red-700 text-white text-[9px] px-2 py-0.5 rounded font-black cursor-pointer"
+                    onClick={() => setSearchQuery("")}
+                    className="text-slate-400 hover:text-slate-600 p-1 shrink-0 cursor-pointer"
                   >
-                    {submittingRemoval ? 'Submitting...' : 'Unlist'}
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
-            ) : (
-              <button 
-                onClick={handleOpenRegisterModal}
-                className="bg-white hover:bg-slate-100 active:scale-95 text-red-700 font-black text-[11px] px-3 py-1.5 rounded-lg shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
-              >
-                <Droplet className="w-3.5 h-3.5 fill-red-600 text-red-600" />
-                <span>Register as Blood Donor</span>
-              </button>
-            )}
+              <span className="bg-red-600 text-white font-bold text-xs px-4 py-2 rounded-full shrink-0 select-none">
+                Search
+              </span>
+            </div>
 
-            <button 
-              onClick={() => setBloodBanksModalOpen(true)}
-              className="bg-black/30 hover:bg-black/50 border border-white/30 text-white font-black text-[11px] px-3 py-1.5 rounded-lg shadow-2xs transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-            >
-              <Building2 className="w-3.5 h-3.5 text-amber-300" />
-              <span>24x7 Blood Banks</span>
-            </button>
+            {/* Row 3: Blood Group Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              {bloodGroups.map(bg => {
+                const isSelected = selectedGroup === bg;
+                return (
+                  <button
+                    key={bg}
+                    onClick={() => setSelectedGroup(bg)}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                      isSelected
+                        ? 'bg-red-600 text-white border-red-600 shadow-2xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:text-red-600'
+                    }`}
+                  >
+                    {bg}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
         </div>
       </div>
 
-      {/* ── 2. Simple Search & Filter ── */}
-      <div className="max-w-4xl mx-auto px-3 sm:px-6 mt-4 space-y-3">
-        
-        <div className="bg-white rounded-2xl p-3 shadow-xs border border-slate-200 space-y-2.5">
-          
-          {/* Search bar */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input 
-              type="text" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, area (e.g. Ostwal, MIDC, Station Road)..."
-              className="w-full bg-slate-50 text-slate-800 placeholder-slate-400 rounded-xl py-2 pl-9 pr-8 text-xs font-bold border border-slate-200 focus:outline-none focus:border-red-500"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Blood group selector pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 mr-1">Group:</span>
-            {bloodGroups.map(bg => {
-              const isSelected = selectedGroup === bg;
-              return (
-                <button
-                  key={bg}
-                  onClick={() => setSelectedGroup(bg)}
-                  className={`shrink-0 px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer border ${
-                    isSelected 
-                      ? 'bg-red-600 text-white border-red-600 shadow-xs' 
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-red-300 hover:text-red-600'
-                  }`}
-                >
-                  {bg}
-                </button>
-              );
-            })}
-          </div>
-
-        </div>
+      {/* ── Main Donors List ── */}
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 mt-2.5 sm:mt-3 space-y-2.5">
 
         {/* Results Header */}
         <div className="flex items-center justify-between px-1 text-xs">

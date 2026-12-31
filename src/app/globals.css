@@ -1,5 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
 /* ============================================================
    ROOT DESIGN TOKENS
@@ -29,7 +32,11 @@
 }
 
 html, body, button, input, select, textarea {
-  font-family: 'Plus Jakarta Sans', var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
 }
 
 /* Hide Google Translate top bar & branding */

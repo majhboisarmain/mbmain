@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Car, Search, MapPin, Phone, MessageSquare, Plus, X,
-  CheckCircle, Camera, ShieldCheck, Clock, Users, ArrowRight,
+  CheckCircle, Camera, ShieldCheck, Clock, Users, ArrowLeft, ArrowRight,
   ChevronRight, Sparkles, Navigation, Fuel, Trash2, AlertTriangle, AlertCircle
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
@@ -125,6 +125,7 @@ function HireVehicleContent() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [vehicles, setVehicles] = useState<VehicleListing[]>([]);
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [addVehicleStep, setAddVehicleStep] = useState<1 | 2>(1);
 
   // Form states
   const [formName, setFormName] = useState('');
@@ -426,79 +427,82 @@ function HireVehicleContent() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
 
-      {/* 1. Breadcrumbs Header */}
-      <div className="bg-white border-b border-slate-200 py-2.5 px-3 sm:px-6 lg:px-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 text-left">
-          <div className="flex items-center gap-2 sm:gap-3 text-xs truncate min-w-0">
-            <BackButton variant="pill" label="Back" fallbackUrl="/" />
-            <Link href="/" className="text-slate-500 hover:text-teal-900 font-bold transition-colors shrink-0">
-              Home
-            </Link>
-            <span className="text-slate-300 shrink-0">/</span>
-            <span className="text-slate-900 font-black truncate">Hire a Vehicle in Boisar</span>
+      {/* 1. Clean Header + Horizontal Category Filter Pills */}
+      <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 pt-3.5 pb-3">
+        <div className="max-w-7xl mx-auto space-y-3 text-left">
+          {/* Row 1: Back Icon, Full Title & Add Vehicle */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && window.history.length > 1) {
+                    router.back();
+                  } else {
+                    router.push('/');
+                  }
+                }}
+                aria-label="Go back"
+                title="Back"
+                className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+              </button>
+              <h1 className="text-[15px] sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                Travels &amp; Hire in <span className="text-teal-700">Boisar</span>
+              </h1>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenAddModal}
+              className="inline-flex items-center gap-1 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="hidden sm:inline">Add Your Vehicle</span>
+              <span className="sm:hidden">Add</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[11px] sm:text-xs font-black px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.6]" />
-            <span>Add Your Vehicle</span>
-          </button>
+          {/* Row 2: Clean Scrollable Pill Filter Tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+            {VEHICLE_CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.name;
+              const label = cat.id === 'all' ? 'All' : cat.name;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.name)}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                    isSelected
+                      ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-700'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 space-y-4">
-
-        {/* 2. Top Interactive Category Selection Bar */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-2.5 sm:p-3 shadow-2xs space-y-1.5 text-left">
-
-          {/* VEHICLE CATEGORIES: Horizontal Scroll on Mobile, Grid on Desktop */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5 px-0.5">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                Select Vehicle Type
-              </span>
-              <span className="text-[10px] text-slate-400 font-bold sm:hidden">👉 Swipe</span>
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory sm:grid sm:grid-cols-7 sm:gap-2.5 sm:overflow-visible sm:pb-0">
-              {VEHICLE_CATEGORIES.map((cat) => {
-                const isSelected = selectedCategory === cat.name;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.name)}
-                    className={`min-w-[90px] sm:min-w-0 shrink-0 snap-start rounded-2xl p-2.5 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 border transition-all cursor-pointer group active:scale-95 ${isSelected
-                      ? 'bg-blue-50 border-blue-600 shadow-sm'
-                      : 'bg-white border-slate-200 hover:border-blue-400 hover:shadow-2xs'
-                      }`}
-                  >
-                    <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${cat.bg} border ${cat.border} flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform`}>
-                      <span>{cat.icon}</span>
-                    </div>
-                    <span className={`text-[10.5px] sm:text-[11px] font-black leading-tight line-clamp-1 ${isSelected ? 'text-blue-900 font-black' : 'text-slate-800 group-hover:text-blue-700'
-                      }`}>
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 space-y-4">
 
         {/* 4. Vehicle & Driver Listings Grid */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-5 shadow-2xs space-y-3 text-left">
+        <div className="space-y-3 text-left">
 
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <div>
-              <h2 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
-                {selectedCategory === 'All Vehicles' ? 'Available Vehicles & Drivers in Boisar' : `Available ${selectedCategory} in Boisar`}
-              </h2>
-            </div>
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+              {selectedCategory === 'All Vehicles'
+                ? `Available Vehicles (${otherVehicles.length + myVehicles.length})`
+                : `${selectedCategory} (${otherVehicles.length + myVehicles.length})`}
+            </h2>
+            <span className="text-[11px] font-semibold text-teal-700">
+              Direct Booking
+            </span>
           </div>
 
           {/* ── PINNED USER'S OWN LISTED VEHICLES ── */}
@@ -641,18 +645,19 @@ function HireVehicleContent() {
 
           {/* Cards Grid */}
           {otherVehicles.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {otherVehicles.map((v) => (
                 <div
                   key={v.id}
-                  className={`bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${v.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200 hover:border-blue-400'
-                    }`}
+                  className={`bg-white rounded-xl overflow-hidden flex flex-col justify-between text-left transition-colors ${
+                    v.featured ? 'border-2 border-amber-400' : 'border border-slate-200 hover:border-teal-400'
+                  }`}
                 >
                   <div>
-                    {/* Vehicle Photo Container (100% Full Vehicle Visible + Clean Ratio) */}
+                    {/* Vehicle Photo Container */}
                     <div
                       onClick={() => setPreviewModalImg({ src: v.image, title: `${v.name} · ${v.vehicleModel}`, category: v.category })}
-                      className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden shrink-0 cursor-pointer group/img flex items-center justify-center"
+                      className="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden shrink-0 cursor-pointer flex items-center justify-center"
                     >
                       <img
                         src={v.image}
@@ -663,100 +668,78 @@ function HireVehicleContent() {
                       <img
                         src={v.image}
                         alt={v.name}
-                        className="relative z-1 max-w-full max-h-full w-auto h-auto object-contain group-hover/img:scale-[1.03] transition-transform duration-500"
+                        className="relative z-1 max-w-full max-h-full w-auto h-auto object-contain"
                       />
-                      {v.featured && (
-                        <div className="absolute top-2.5 left-2.5 z-10">
-                          <span className="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 text-[9.5px] font-black px-2.5 py-1 rounded-lg shadow-md flex items-center gap-1 border border-amber-300">
-                            ⭐ Top Choice
+                      <div className="absolute top-2 left-2 z-10 flex items-center gap-1.5">
+                        {v.featured && (
+                          <span className="bg-amber-400 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                            ★ Top
                           </span>
-                        </div>
-                      )}
-                      <div className={`absolute ${v.featured ? 'top-10' : 'top-2.5'} left-2.5 z-10`}>
-                        <span className="bg-slate-900/90 backdrop-blur-md text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg shadow-xs border border-white/10">
+                        )}
+                        <span className="bg-slate-900/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                           {v.category}
                         </span>
                       </div>
-                      <div className="absolute top-2.5 right-2.5 z-10">
-                        <span className="bg-blue-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">
-                          {v.ratePerKm}
-                        </span>
-                      </div>
-                      <div className="absolute bottom-2 right-2 z-10 opacity-90 sm:opacity-0 group-hover/img:opacity-100 transition-opacity">
-                        <span className="bg-black/75 backdrop-blur-xs text-white text-[9px] font-bold px-2 py-0.5 rounded-md flex items-center gap-1 border border-white/20 shadow-xs">
-                          🔍 Full Photo
-                        </span>
-                      </div>
+                      {v.ratePerKm && (
+                        <div className="absolute top-2 right-2 z-10">
+                          <span className="bg-teal-700 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
+                            {v.ratePerKm}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    {/* Card Body */}
-                    <div className="p-3.5 space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <h3 className="text-xs sm:text-sm font-black text-slate-900 truncate">{v.name}</h3>
-                            <span className="bg-emerald-50 text-emerald-700 text-[8.5px] font-black px-1.5 py-0.2 rounded border border-emerald-200 shrink-0">
-                              ✓ Verified
-                            </span>
-                          </div>
-                          <p className="text-[11px] font-bold text-blue-700 mt-0.5 truncate">
-                            🚘 {v.vehicleModel}
-                          </p>
-                        </div>
+                    {/* Clean Minimal Body */}
+                    <div className="p-3 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-[15px] font-bold text-slate-900 leading-tight truncate">
+                          {v.name}
+                        </h3>
+                        <span className="text-[10px] font-bold text-emerald-700 shrink-0">
+                          ✓ Verified
+                        </span>
                       </div>
 
-                      <div className="space-y-1 text-[11px] text-slate-600 font-medium pt-1 border-t border-slate-100">
-                        <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-slate-500">
-                            <Users className="w-3 h-3 text-slate-400" />
-                            <span>Capacity:</span>
-                          </span>
-                          <span className="font-bold text-slate-800">{v.capacity}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-slate-500">
-                            <MapPin className="w-3 h-3 text-rose-500" />
-                            <span>Stand / Location:</span>
-                          </span>
-                          <span className="font-bold text-slate-800 truncate max-w-[150px]">{v.location}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-slate-500">
-                            <Clock className="w-3 h-3 text-emerald-500" />
-                            <span>Availability:</span>
-                          </span>
-                          <span className="font-bold text-slate-800 truncate max-w-[150px]">{v.timing}</span>
-                        </div>
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-700 truncate">
+                        <span className="truncate">{v.vehicleModel}</span>
+                        {v.capacity && (
+                          <>
+                            <span className="text-slate-300">·</span>
+                            <span className="text-slate-500 font-medium shrink-0">{v.capacity}</span>
+                          </>
+                        )}
                       </div>
 
-                      {v.features && v.features.length > 0 && (
-                        <div className="flex items-center gap-1 flex-wrap pt-1">
-                          {v.features.map((feat, fidx) => (
-                            <span key={fidx} className="bg-slate-100 text-slate-700 text-[9px] font-extrabold px-2 py-0.5 rounded-md">
-                              {feat}
-                            </span>
-                          ))}
-                        </div>
+                      <p className="text-xs text-slate-500 font-medium flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{v.location}</span>
+                      </p>
+
+                      {v.timing && (
+                        <p className="text-[11px] text-slate-500 font-medium flex items-center gap-1 truncate">
+                          <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                          <span className="truncate">{v.timing}</span>
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  {/* 1-Tap Call & WhatsApp Action Footer */}
-                  <div className="p-3 pt-0 flex items-center gap-2">
+                  {/* Clean Edge-to-Edge Action Bar */}
+                  <div className="border-t border-slate-100 grid grid-cols-2 divide-x divide-slate-100">
                     <a
                       href={`tel:${v.phone}`}
-                      className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-black text-xs py-2 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>Call Driver</span>
+                      <Phone className="w-3.5 h-3.5 text-slate-700" />
+                      <span>Call</span>
                     </a>
                     <a
                       href={`https://wa.me/91${v.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${v.name}, I found your ${v.vehicleModel} on Majh Boisar. I want to inquire about vehicle booking & rates.`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs py-2 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <MessageSquare className="w-3.5 h-3.5" />
+                      <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
                       <span>WhatsApp</span>
                     </a>
                   </div>
@@ -775,239 +758,332 @@ function HireVehicleContent() {
           ) : null}
         </div>
 
-        {/* 5. Bottom Registration Banner (Slim & Compact) */}
-        <div className="bg-gradient-to-r from-blue-900 to-indigo-950 text-white rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs text-left">
+        {/* 5. Bottom Registration Banner (Unified Clean Style) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div>
-            <h3 className="text-xs sm:text-sm font-black text-white">
+            <h3 className="text-sm font-bold text-slate-900">
               Own a Car, Auto, Bike, Bus or Tempo in Boisar?
             </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              List your vehicle for free and get direct booking calls.
+            </p>
           </div>
 
           <button
+            type="button"
             onClick={handleOpenAddModal}
-            className="bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            + Register Vehicle
+            <Plus className="w-3.5 h-3.5" />
+            <span>Register Vehicle</span>
           </button>
         </div>
 
       </div>
 
-      {/* ── DRIVER / VEHICLE REGISTRATION MODAL ── */}
+      {/* ── FULL-PAGE 2-STEP VEHICLE REGISTRATION WIZARD (Matches Hotels & Services) ── */}
       {showAddModal && (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-md w-full p-3.5 sm:p-5 shadow-2xl relative border border-slate-200 max-h-[88vh] flex flex-col text-left overflow-hidden">
-
-            <button
-              onClick={() => setShowAddModal(false)}
-              className="absolute top-3.5 right-3.5 p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer z-10"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="border-b border-slate-100 pb-2 mb-2.5 pr-8">
-              <div className="flex items-center gap-1.5 text-blue-700">
-                <Car className="w-4 h-4" />
-                <h3 className="text-xs font-black uppercase tracking-wider">List Vehicle / Driver in Boisar</h3>
-              </div>
-              <p className="text-[10px] text-slate-500 mt-0.5">Register your car, auto, bike, tempo or bus for customer bookings</p>
-            </div>
-
-            {successMsg ? (
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 flex items-center gap-2 text-xs font-black animate-in fade-in">
-                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{successMsg}</span>
-              </div>
-            ) : (
-              <form onSubmit={handleRegisterSubmit} className="space-y-2 overflow-y-auto pr-1">
-
-                {/* Photo Upload - Compact */}
-                <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2">
-                  {formImage ? (
-                    <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-blue-300 shrink-0">
-                      <img src={formImage} alt="Preview" className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setFormImage('')}
-                        className="absolute top-0 right-0 bg-black/80 text-white rounded-full p-0.5"
-                      >
-                        <X className="w-2.5 h-2.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shrink-0">
-                      <Camera className="w-4 h-4" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <label className="inline-flex items-center gap-1 bg-white hover:bg-blue-50 text-blue-700 font-bold text-[11px] px-2.5 py-1 rounded-lg cursor-pointer border border-blue-200 transition-colors shadow-2xs">
-                      <Camera className="w-3 h-3" />
-                      <span>{formImage ? 'Change Photo' : 'Upload Vehicle Photo'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          try {
-                            const { compressImage } = await import('@/lib/imageCompressor');
-                            const compressed = await compressImage(file, 800, 800, 0.85);
-                            setFormImage(compressed);
-                          } catch (err) {
-                            const reader = new FileReader();
-                            reader.onload = (ev) => setFormImage(ev.target?.result as string);
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="hidden"
-                      />
-                    </label>
+        <div className="fixed inset-0 z-[600] bg-slate-50 overflow-y-auto flex flex-col text-left">
+          {/* Sticky Header with Progress Steps */}
+          <div className="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-6 pt-3 pb-3 shadow-2xs">
+            <div className="max-w-2xl mx-auto space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (addVehicleStep > 1) {
+                        setAddVehicleStep(1);
+                      } else {
+                        setShowAddModal(false);
+                        setAddVehicleStep(1);
+                      }
+                    }}
+                    aria-label="Go back"
+                    className="w-9 h-9 rounded-full border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+                  </button>
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                      List Vehicle / Driver in Boisar
+                    </h2>
+                    <p className="text-[11px] text-teal-700 font-semibold truncate">
+                      Step {addVehicleStep} of 2 · {addVehicleStep === 1 ? 'Vehicle & Contact Info' : 'Photo, Rate & Timing'}
+                    </p>
                   </div>
-                </div>
-
-                {/* Driver / Agency Name */}
-                <div>
-                  <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Driver or Agency Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formName}
-                    onChange={e => setFormName(e.target.value)}
-                    placeholder="e.g. Sai Krupa Travels / Ramesh Patil Auto"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                  />
-                </div>
-
-                {/* Vehicle Category & Phone in 2 cols */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Category *</label>
-                    <select
-                      value={formCategory}
-                      onChange={e => {
-                        const newCat = e.target.value as any;
-                        setFormCategory(newCat);
-                        const preset = VEHICLE_PRESETS[newCat];
-                        if (preset) {
-                          setFormModel(preset.modelDefault);
-                          setFormRate(preset.rateDefault);
-                          setFormCapacity(preset.capacityDefault);
-                          setFormLocation(preset.locationDefault);
-                          setFormTiming(preset.timingDefault);
-                        }
-                      }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600 cursor-pointer truncate"
-                    >
-                      <option value="Car & Cab">🚗 Car &amp; Cab</option>
-                      <option value="Auto Rickshaw">🛺 Auto Rickshaw</option>
-                      <option value="Bike Rental">🏍️ Bike Rental</option>
-                      <option value="Bus & Traveler">🚌 Bus &amp; Traveler</option>
-                      <option value="Tempo & Shifting">🚚 Tempo &amp; Shifting</option>
-                      <option value="Commercial">🚜 Commercial</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Mobile Number *</label>
-                    <input
-                      type="tel"
-                      required
-                      value={formPhone}
-                      onChange={e => setFormPhone(e.target.value)}
-                      placeholder="e.g. 7769947217"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                    />
-                  </div>
-                </div>
-
-                {/* Model & Capacity in 2 cols */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Model *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formModel}
-                      onChange={e => setFormModel(e.target.value)}
-                      placeholder="e.g. Swift Dzire / Ertiga"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Capacity *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formCapacity}
-                      onChange={e => setFormCapacity(e.target.value)}
-                      placeholder="e.g. 4+1 / 750 kg"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                    />
-                  </div>
-                </div>
-
-                {/* Rate & Stand Location in 2 cols */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Rate / Fare *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formRate}
-                      onChange={e => setFormRate(e.target.value)}
-                      placeholder="e.g. ₹12/km"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">Stand / Location *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formLocation}
-                      onChange={e => setFormLocation(e.target.value)}
-                      placeholder="e.g. Boisar West / MIDC"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                    />
-                  </div>
-                </div>
-
-                {/* Availability / Operating Hours Timing */}
-                <div>
-                  <label className="block text-[9.5px] text-slate-600 font-extrabold uppercase mb-0.5">
-                    Availability / Timing *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formTiming}
-                    onChange={e => setFormTiming(e.target.value)}
-                    placeholder="e.g. Daily 6 AM - 11 PM or 24x7 Available on Call"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-blue-600"
-                  />
                 </div>
 
                 <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className={`w-full font-black text-xs py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-1 ${isSubmitting
-                    ? 'bg-blue-400 text-white cursor-not-allowed opacity-80'
-                    : 'bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white cursor-pointer'
-                    }`}
+                  type="button"
+                  onClick={() => {
+                    setShowAddModal(false);
+                    setAddVehicleStep(1);
+                  }}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-                      <span>Listing Vehicle, Please Wait...</span>
-                    </>
-                  ) : (
-                    <span>Submit &amp; List Vehicle</span>
-                  )}
+                  <X className="w-4 h-4" />
                 </button>
-              </form>
-            )}
+              </div>
+
+              {/* Clean 2-Step Progress Bar */}
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { num: 1, label: 'Vehicle & Contact' },
+                  { num: 2, label: 'Photo, Rate & Timing' },
+                ].map((s) => (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => {
+                      if (s.num <= addVehicleStep || (formName.trim() && formPhone.trim())) {
+                        setAddVehicleStep(s.num as 1 | 2);
+                      }
+                    }}
+                    className="flex flex-col gap-1 text-left cursor-pointer"
+                  >
+                    <span className={`h-2 w-full rounded-full transition-all ${s.num <= addVehicleStep ? 'bg-teal-700' : 'bg-teal-100'}`} />
+                    <span className={`text-[10.5px] sm:text-xs font-bold truncate ${s.num <= addVehicleStep ? 'text-teal-800' : 'text-slate-400'}`}>
+                      {s.num}. {s.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Spacious Centered Form Container */}
+          <div className="flex-1 w-full max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-7">
+              {successMsg ? (
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 flex items-center gap-2.5 text-sm font-bold">
+                  <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <span>{successMsg}</span>
+                </div>
+              ) : (
+                <form onSubmit={handleRegisterSubmit} className="space-y-4">
+                  {/* STEP 1: Vehicle & Contact Info */}
+                  <div className={`${addVehicleStep === 1 ? 'block' : 'hidden'} space-y-4`}>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">Driver or Agency Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formName}
+                        onChange={e => setFormName(e.target.value)}
+                        placeholder="e.g. Sai Krupa Travels / Ramesh Patil Auto"
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Category *</label>
+                        <select
+                          value={formCategory}
+                          onChange={e => {
+                            const newCat = e.target.value as any;
+                            setFormCategory(newCat);
+                            const preset = VEHICLE_PRESETS[newCat];
+                            if (preset) {
+                              setFormModel(preset.modelDefault);
+                              setFormRate(preset.rateDefault);
+                              setFormCapacity(preset.capacityDefault);
+                              setFormLocation(preset.locationDefault);
+                              setFormTiming(preset.timingDefault);
+                            }
+                          }}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700 cursor-pointer"
+                        >
+                          <option value="Car & Cab">Car &amp; Cab</option>
+                          <option value="Auto Rickshaw">Auto Rickshaw</option>
+                          <option value="Bike Rental">Bike Rental</option>
+                          <option value="Bus & Traveler">Bus &amp; Traveler</option>
+                          <option value="Tempo & Shifting">Tempo &amp; Shifting</option>
+                          <option value="Commercial">Commercial</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number *</label>
+                        <input
+                          type="tel"
+                          required
+                          value={formPhone}
+                          onChange={e => setFormPhone(e.target.value)}
+                          placeholder="e.g. 7769947217"
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700 font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Vehicle Model *</label>
+                        <input
+                          type="text"
+                          required
+                          value={formModel}
+                          onChange={e => setFormModel(e.target.value)}
+                          placeholder="e.g. Swift Dzire / Ertiga"
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Capacity *</label>
+                        <input
+                          type="text"
+                          required
+                          value={formCapacity}
+                          onChange={e => setFormCapacity(e.target.value)}
+                          placeholder="e.g. 4+1 Passengers / 750 kg"
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* STEP 2: Photo, Rate & Timing */}
+                  <div className={`${addVehicleStep === 2 ? 'block' : 'hidden'} space-y-4`}>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">Vehicle Photo</label>
+                      <div className="flex items-center gap-3 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-3.5">
+                        {formImage ? (
+                          <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-teal-300 shrink-0">
+                            <img src={formImage} alt="Preview" className="w-full h-full object-cover" />
+                            <button
+                              type="button"
+                              onClick={() => setFormImage('')}
+                              className="absolute top-0.5 right-0.5 bg-black/80 text-white rounded-full p-0.5 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="w-16 h-16 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+                            <Camera className="w-6 h-6" />
+                          </div>
+                        )}
+                        <label className="inline-flex items-center gap-1.5 bg-white hover:bg-teal-50 text-teal-800 font-bold text-xs px-4 py-2.5 rounded-xl cursor-pointer border border-teal-300 transition-colors">
+                          <Camera className="w-4 h-4" />
+                          <span>{formImage ? 'Change Photo' : 'Upload Vehicle Photo'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              try {
+                                const { compressImage } = await import('@/lib/imageCompressor');
+                                const compressed = await compressImage(file, 800, 800, 0.85);
+                                setFormImage(compressed);
+                              } catch (err) {
+                                const reader = new FileReader();
+                                reader.onload = (ev) => setFormImage(ev.target?.result as string);
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Rate / Fare *</label>
+                        <input
+                          type="text"
+                          required
+                          value={formRate}
+                          onChange={e => setFormRate(e.target.value)}
+                          placeholder="e.g. ₹12/km"
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">Stand / Location *</label>
+                        <input
+                          type="text"
+                          required
+                          value={formLocation}
+                          onChange={e => setFormLocation(e.target.value)}
+                          placeholder="e.g. Boisar West / MIDC"
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">Availability / Timing *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formTiming}
+                        onChange={e => setFormTiming(e.target.value)}
+                        placeholder="e.g. Daily 6 AM - 11 PM or 24x7 Available on Call"
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 outline-none focus:border-teal-700"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step Navigation Footer */}
+                  <div className="flex gap-3 pt-4 border-t border-slate-100">
+                    {addVehicleStep === 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAddModal(false);
+                          setAddVehicleStep(1);
+                        }}
+                        className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setAddVehicleStep(1)}
+                        className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer transition-colors"
+                      >
+                        ← Back
+                      </button>
+                    )}
+
+                    {addVehicleStep === 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!formName.trim() || !formPhone.trim()) {
+                            alert('Please enter Driver/Agency Name and Mobile Number.');
+                            return;
+                          }
+                          setAddVehicleStep(2);
+                        }}
+                        className="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer"
+                      >
+                        Next Step →
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={`flex-1 font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 ${
+                          isSubmitting
+                            ? 'bg-teal-400 text-white cursor-not-allowed'
+                            : 'bg-teal-700 hover:bg-teal-800 active:scale-[0.98] text-white cursor-pointer'
+                        }`}
+                      >
+                        {isSubmitting ? 'Listing Vehicle...' : 'Submit & List Vehicle'}
+                      </button>
+                    )}
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       )}

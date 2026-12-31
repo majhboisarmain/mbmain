@@ -313,168 +313,183 @@ function ResortsPageContent() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16">
       
-      {/* 1. Top Header & Breadcrumbs */}
-      <div className="bg-white border-b border-slate-200 py-2.5 px-3 sm:px-6 lg:px-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-left">
-          <div className="flex items-center gap-2 text-xs truncate min-w-0">
-            <Link href="/" className="text-slate-500 hover:text-teal-900 font-bold transition-colors shrink-0">
-              Home
-            </Link>
-            <span className="text-slate-300">/</span>
-            {selectedResort ? (
-              <>
-                <button 
-                  onClick={() => setSelectedResort(null)} 
-                  className="text-slate-500 hover:text-teal-900 font-bold transition-colors cursor-pointer shrink-0"
-                >
-                  Resorts &amp; Villas
-                </button>
-                <span className="text-slate-300">/</span>
-                <span className="text-teal-900 font-black truncate">{selectedResort.name}</span>
-              </>
-            ) : (
-              <span className="text-teal-900 font-black truncate">Resorts &amp; Pool Villas in Boisar</span>
-            )}
-          </div>
+      {/* Brevistay-Style Creative Unified Header (Matching /hotels Purple Theme) */}
+      {selectedResort ? (
+        <div className="bg-linear-to-b from-purple-50/80 via-white to-white border-b border-purple-100 py-3 px-3 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-left">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => setSelectedResort(null)}
+                aria-label="Back to resorts"
+                className="w-8 h-8 rounded-full border border-purple-200 bg-white hover:bg-purple-50 text-purple-900 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+              </button>
+              <span className="text-sm sm:text-base font-bold text-slate-900 truncate">{selectedResort.name}</span>
+            </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            {selectedResort && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => handleShare(selectedResort)}
-                  className="p-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1 text-xs font-extrabold cursor-pointer"
-                  title="Share Resort Link"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Share</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedResort(null)}
-                  className="px-3.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-black transition-colors cursor-pointer"
-                >
-                  ← Back to Resorts
-                </button>
-              </>
-            )}
-            {!selectedResort && (
-              <span className="hidden sm:inline-block text-[9.5px] bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">
-                0% Commission
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={() => handleShare(selectedResort)}
+              className="px-3 py-1.5 rounded-full bg-purple-100/70 hover:bg-purple-200/70 text-purple-900 transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer shrink-0"
+              title="Share Resort Link"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Share</span>
+            </button>
           </div>
         </div>
-      </div>
+      ) : (
+        <div className="bg-linear-to-b from-purple-50/80 via-white to-white border-b border-purple-100 px-3 sm:px-6 lg:px-8 pt-3.5 pb-3.5">
+          <div className="max-w-7xl mx-auto space-y-2.5 text-left">
+            {/* Row 1: Back Icon, Title & Inline Stay Switcher */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => router.push('/')}
+                  aria-label="Go to Home"
+                  title="Back to Home"
+                  className="w-8 h-8 rounded-full border border-purple-200 bg-white hover:bg-purple-50 active:scale-95 text-purple-900 flex items-center justify-center shrink-0 transition-all cursor-pointer shadow-2xs"
+                >
+                  <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+                </button>
+                <h1 className="text-[15px] sm:text-xl font-bold text-slate-900 tracking-tight truncate">
+                  {selectedType === 'Private Pool Villa' ? 'Villas' : 'Resorts'} in <span className="text-purple-900">Boisar</span>
+                </h1>
+              </div>
 
-      {/* Staycation Top Category Switcher: Hotels / Resorts / Villas */}
-      {!selectedResort && (
-        <StaycationTabSwitcher activeTab={selectedType === 'Private Pool Villa' ? 'villas' : 'resorts'} />
+              <div className="hidden sm:flex items-center gap-0.5 bg-purple-100/70 p-0.5 rounded-full text-xs font-bold shrink-0">
+                <Link href="/hotels" className="px-3 py-1 rounded-full text-purple-900/70 hover:text-purple-950 transition-colors">Hotels</Link>
+                <button
+                  type="button"
+                  onClick={() => setSelectedType('All')}
+                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                    selectedType !== 'Private Pool Villa' ? 'bg-white text-purple-900 shadow-2xs' : 'text-purple-900/70 hover:text-purple-950'
+                  }`}
+                >
+                  Resorts
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedType('Private Pool Villa')}
+                  className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
+                    selectedType === 'Private Pool Villa' ? 'bg-white text-purple-900 shadow-2xs' : 'text-purple-900/70 hover:text-purple-950'
+                  }`}
+                >
+                  Villas
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Compact Stay Switcher */}
+            <div className="flex sm:hidden items-center gap-0.5 bg-purple-100/70 p-0.5 rounded-full text-xs font-bold">
+              <Link href="/hotels" className="flex-1 text-center py-1 rounded-full text-purple-900/70">Hotels</Link>
+              <button
+                type="button"
+                onClick={() => setSelectedType('All')}
+                className={`flex-1 text-center py-1 rounded-full cursor-pointer ${
+                  selectedType !== 'Private Pool Villa' ? 'bg-white text-purple-900 shadow-2xs' : 'text-purple-900/70'
+                }`}
+              >
+                Resorts
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedType('Private Pool Villa')}
+                className={`flex-1 text-center py-1 rounded-full cursor-pointer ${
+                  selectedType === 'Private Pool Villa' ? 'bg-white text-purple-900 shadow-2xs' : 'text-purple-900/70'
+                }`}
+              >
+                Villas
+              </button>
+            </div>
+
+            {/* Row 2: Floating Clean Search & Sort */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 text-purple-700/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search resort, pool villa, area..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-white border border-purple-200/90 rounded-full pl-9.5 pr-8 py-2 text-xs sm:text-sm font-medium text-slate-900 outline-none focus:border-purple-700 shadow-2xs transition-all placeholder:text-slate-400"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-900 p-0.5 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1 text-xs font-semibold text-purple-900 bg-white border border-purple-200/90 rounded-full px-3 py-2 shrink-0 shadow-2xs">
+                <ArrowUpDown className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-0.5"
+                >
+                  <option value="recommended">Recommended</option>
+                  <option value="price_low">Price: Low</option>
+                  <option value="price_high">Price: High</option>
+                  <option value="rating">Top Rated</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Row 3: Rounded Filter Pills (Unified Purple Theme) */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+              {[
+                { id: 'All', label: 'All' },
+                { id: 'Kelwa Beach', label: 'Kelwa Beach' },
+                { id: 'Boisar', label: 'Boisar' },
+                { id: 'Dahanu', label: 'Dahanu' },
+                { id: 'Manor / Palghar', label: 'Manor / Palghar' },
+              ].map(area => (
+                <button
+                  key={area.id}
+                  type="button"
+                  onClick={() => setSelectedArea(area.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0 active:scale-95 ${
+                    selectedArea === area.id
+                      ? 'bg-purple-900 text-white border-purple-900 shadow-2xs'
+                      : 'bg-white text-slate-700 border-purple-200/80 hover:border-purple-400 hover:text-purple-900'
+                  }`}
+                >
+                  {area.label}
+                </button>
+              ))}
+              {selectedType !== 'All' || selectedArea !== 'All' || searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedType('All');
+                    setSelectedArea('All');
+                    setSearchQuery('');
+                  }}
+                  className="text-xs font-semibold text-purple-900/70 hover:text-purple-950 underline px-2 shrink-0 cursor-pointer"
+                >
+                  Reset
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3.5">
         
         {!selectedResort ? (
           /* ============================================================== */
           /* 1. LISTINGS VIEW                                               */
           /* ============================================================== */
           <div className="space-y-4">
-
-            {/* 3. Ultra-Clean & Compact Search & Filter Control Card */}
-            <div className="bg-white rounded-xl border border-slate-200 p-2 shadow-2xs space-y-1.5 text-left">
-              
-              {/* Row 1: Search, Area & Sort in a single compact row */}
-              <div className="flex items-center gap-1.5">
-                
-                {/* Search Input */}
-                <div className="relative flex-1 min-w-0">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    placeholder="Search resort, pool villa, area..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-7 pr-6 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-teal-600 focus:bg-white transition-all placeholder:text-slate-400"
-                  />
-                  {searchQuery && (
-                    <button 
-                      onClick={() => setSearchQuery('')} 
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Area Dropdown */}
-                <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 shadow-2xs shrink-0">
-                  <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                  <select
-                    value={selectedArea}
-                    onChange={(e) => setSelectedArea(e.target.value)}
-                    className="bg-transparent text-[11px] font-bold text-slate-800 outline-none cursor-pointer pr-0.5"
-                  >
-                    <option value="All">All Locations</option>
-                    <option value="Kelwa Beach">Kelwa Beach</option>
-                    <option value="Boisar">Boisar</option>
-                    <option value="Dahanu">Dahanu</option>
-                    <option value="Manor / Palghar">Manor / Palghar</option>
-                  </select>
-                </div>
-
-                {/* Sort Dropdown */}
-                <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 shadow-2xs shrink-0">
-                  <ArrowUpDown className="w-3 h-3 text-teal-700 shrink-0" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="bg-transparent text-[11px] font-bold text-slate-800 outline-none cursor-pointer pr-0.5"
-                  >
-                    <option value="recommended">Featured</option>
-                    <option value="price_low">Price: Low to High</option>
-                    <option value="price_high">Price: High to Low</option>
-                    <option value="rating">Top Rated</option>
-                  </select>
-                </div>
-
-              </div>
-
-              {/* Row 2: Filter Pills (Ultra-compact horizontal scroll) */}
-              <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none border-t border-slate-100 pt-1">
-                {[
-                  { id: 'All', label: 'All Stays' },
-                  { id: 'Private Pool Villa', label: '🏊 Pool Villas' },
-                  { id: 'Beach Resort', label: '🏖️ Beach Resorts' }
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setSelectedType(tab.id)}
-                    className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                      selectedType === tab.id
-                        ? 'bg-teal-700 text-white font-black shadow-2xs'
-                        : 'bg-slate-50 hover:bg-teal-50 text-slate-600 hover:text-teal-950 border border-slate-200/80'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-
-                {(selectedType !== 'All' || selectedArea !== 'All' || searchQuery) && (
-                  <button
-                    onClick={() => {
-                      setSelectedType('All');
-                      setSelectedArea('All');
-                      setSearchQuery('');
-                    }}
-                    className="text-[10px] font-bold text-slate-400 hover:text-rose-600 underline px-1.5 shrink-0 cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                )}
-              </div>
-
-            </div>
 
             {/* If no resorts listed: Display Minimal Property Sold-Out Style Coming Soon Cards */}
             {filteredResorts.length === 0 ? (

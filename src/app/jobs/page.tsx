@@ -348,50 +348,59 @@ export default function JobsBoard() {
   return (
     <div className="min-h-screen bg-slate-100 font-sans pb-20 text-left text-slate-900">
 
-      {/* Clean Professional Header */}
-      <div className="bg-white border-b border-slate-200 py-3 sm:py-3.5 px-3 sm:px-6 shadow-2xs">
-        <div className="max-w-4xl mx-auto space-y-2.5">
+      {/* Clean Professional Header (Aligned to max-w-7xl) */}
+      <div className="bg-white border-b border-slate-200 py-3.5 px-3 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-3">
           
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Jobs in Boisar &amp; Tarapur MIDC
+            <h1 className="text-[15px] sm:text-xl font-bold text-slate-900 tracking-tight truncate">
+              <span className="sm:hidden">Jobs in Boisar</span>
+              <span className="hidden sm:inline">Jobs in Boisar &amp; Tarapur MIDC</span>
             </h1>
+            <button
+              type="button"
+              onClick={() => setShowPostModal(true)}
+              className="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-[11px] sm:text-xs px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-all cursor-pointer inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+            >
+              <span className="sm:hidden">+ Post</span>
+              <span className="hidden sm:inline">+ Post a Vacancy</span>
+            </button>
           </div>
 
-          {/* Search Box & Filters in compact single row */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <form onSubmit={handleSearch} className="flex-1 bg-slate-50 border border-slate-200 focus-within:border-slate-400 focus-within:bg-white p-0.5 rounded-xl shadow-2xs flex items-center gap-1.5 transition-all">
-              <div className="flex-1 flex items-center pl-2.5 gap-2 min-w-0">
-                <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          {/* Search Box & Filters */}
+          <div className="space-y-2.5">
+            <form onSubmit={handleSearch} className="w-full bg-slate-50 border border-slate-200 focus-within:border-slate-400 focus-within:bg-white p-1 rounded-full shadow-2xs flex items-center gap-1.5 transition-all">
+              <div className="flex-1 flex items-center pl-3 gap-2 min-w-0">
+                <Search className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search job title, skill (e.g. Accounts, Supervisor, ITI)..."
-                  className="w-full text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
+                  placeholder="Search job title or skill..."
+                  className="w-full text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-lg transition-all cursor-pointer shrink-0"
+                className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer shrink-0"
               >
                 Search
               </button>
             </form>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-1 shrink-0 text-xs overflow-x-auto pb-0.5 sm:pb-0">
+            <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-0.5">
               {['All', 'Full Time', 'Part Time', 'Saved'].map((type) => (
                 <button
                   key={type}
                   onClick={() => setTypeFilter(type)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1 ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
                     typeFilter === type
-                      ? 'bg-slate-900 text-white shadow-2xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  {type === 'Saved' && <Bookmark className="w-3 h-3" />}
+                  {type === 'Saved' && <Bookmark className="w-3.5 h-3.5" />}
                   <span>{type}</span>
                   {type === 'Saved' && savedJobIds.length > 0 && (
                     <span className="text-[10px] opacity-80">({savedJobIds.length})</span>
@@ -405,7 +414,7 @@ export default function JobsBoard() {
       </div>
 
       {/* Main Jobs Listing Section */}
-      <div className="max-w-4xl mx-auto px-3 sm:px-6 mt-2.5 sm:mt-3 space-y-2.5">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 space-y-3">
         
         {/* Count Bar */}
         <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
@@ -511,8 +520,8 @@ export default function JobsBoard() {
           </div>
         )}
 
-        {/* Jobs List (Modern Reference Card Design) */}
-        <div className="space-y-3">
+        {/* Jobs Grid (Clean Travels-Style 3-Col Cards) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {otherJobs.map((job) => {
             const expTag = getExperienceTag(job.description);
             const isSaved = savedJobIds.includes(job.id);
@@ -520,105 +529,94 @@ export default function JobsBoard() {
             return (
               <div
                 key={job.id}
-                className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-slate-300 transition-all text-left space-y-3.5"
+                className="bg-white rounded-xl border border-slate-200 hover:border-teal-400 overflow-hidden flex flex-col justify-between text-left transition-colors"
               >
-                {/* Top Row: Brand Icon + Title/Company/Location + Bookmark */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                    {/* Brand / Company Logo Icon (falls back to icon if no image) */}
-                    <JobLogo image={job.business?.image} name={job.business?.name} />
+                <div className="p-3 space-y-2.5">
+                  {/* Top Row: Logo + Title/Company/Location + Bookmark */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <JobLogo image={job.business?.image} name={job.business?.name} />
 
-                    {/* Title, Company, Location */}
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/jobs/${job.id}`}
-                        className="text-[15px] sm:text-lg font-bold text-[#0284c7] hover:text-[#0369a1] transition-colors leading-snug line-clamp-1 block tracking-tight"
-                      >
-                        {job.title}
-                      </Link>
-                      <p className="text-sm sm:text-base font-semibold text-slate-800 line-clamp-1 mt-0.5">
-                        {job.business?.name || 'Verified Company'}
-                      </p>
-                      <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5 line-clamp-1">
-                        {job.location || 'Boisar, Maharashtra'}
-                      </p>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <Link
+                          href={`/jobs/${job.id}`}
+                          className="text-[14px] sm:text-[15px] font-bold text-slate-900 hover:text-teal-700 transition-colors leading-snug line-clamp-1 block"
+                        >
+                          {job.title}
+                        </Link>
+                        <p className="text-xs font-semibold text-teal-700 line-clamp-1">
+                          {job.business?.name || 'Verified Company'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 font-medium line-clamp-1">
+                          {job.location || 'Boisar, Maharashtra'}
+                        </p>
+                      </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleSaveJob(job.id);
+                      }}
+                      className="p-1 text-slate-400 hover:text-slate-800 transition-colors shrink-0 cursor-pointer"
+                      title={isSaved ? "Remove bookmark" : "Save job"}
+                    >
+                      <Bookmark
+                        className={`w-4 h-4 transition-transform active:scale-90 ${
+                          isSaved ? 'fill-slate-900 text-slate-900' : 'stroke-[2]'
+                        }`}
+                      />
+                    </button>
                   </div>
 
-                  {/* Top-Right Bookmark Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      toggleSaveJob(job.id);
-                    }}
-                    className="p-1 text-slate-700 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
-                    title={isSaved ? "Remove bookmark" : "Save job"}
-                  >
-                    <Bookmark
-                      className={`w-5 h-5 transition-transform active:scale-90 ${
-                        isSaved
-                          ? 'fill-slate-900 text-slate-900'
-                          : 'text-slate-800 hover:text-slate-950 stroke-[1.8]'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Bottom Row: Tags + Relative Time */}
-                <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                    {expTag ? (
-                      <span className="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-lg">
-                        {expTag}
-                      </span>
-                    ) : job.salary ? (
-                      <span className="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-lg">
-                        {job.salary}
-                      </span>
-                    ) : null}
-
-                    <span className="bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-lg">
-                      {job.type || 'Full-time'}
+                  {/* Single Clean Metadata Line */}
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    <div className="flex items-center gap-1.5 min-w-0 truncate text-slate-600">
+                      {job.salary && (
+                        <span className="text-slate-900 font-bold truncate">
+                          {job.salary}
+                        </span>
+                      )}
+                      {job.salary && <span className="text-slate-300">·</span>}
+                      <span className="shrink-0">{job.type || 'Full Time'}</span>
+                      {expTag && (
+                        <>
+                          <span className="text-slate-300">·</span>
+                          <span className="truncate">{expTag}</span>
+                        </>
+                      )}
+                    </div>
+                    <span className="text-[10.5px] text-slate-400 font-medium whitespace-nowrap shrink-0">
+                      {timeAgo(job.createdAt)}
                     </span>
-
-                    {expTag && job.salary && (
-                      <span className="bg-emerald-50 text-emerald-800 border border-emerald-100 text-xs font-semibold px-2.5 py-1 rounded-lg">
-                        {job.salary}
-                      </span>
-                    )}
                   </div>
-
-                  <span className="text-xs text-slate-400 font-medium whitespace-nowrap ml-auto">
-                    {timeAgo(job.createdAt)}
-                  </span>
                 </div>
 
-                {/* Action Row: View Details & Apply on WhatsApp */}
-                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                {/* Clean Edge-to-Edge Action Bar */}
+                <div className="border-t border-slate-100 grid grid-cols-2 divide-x divide-slate-100">
                   <Link
                     href={`/jobs/${job.id}`}
-                    className="flex-1 text-center bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs py-2 rounded-xl border border-slate-200/80 transition-all"
+                    className="py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center gap-1.5"
                   >
-                    View Details
+                    <span>View Details</span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => handleApplyWhatsApp(job)}
-                    className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs py-2 rounded-xl transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 fill-white shrink-0" />
-                    <span>Apply on WhatsApp</span>
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>WhatsApp</span>
                   </button>
                 </div>
-
               </div>
             );
           })}
 
           {myJobs.length === 0 && otherJobs.length === 0 && (
-            <div className="bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 text-center space-y-2.5 shadow-2xs">
+            <div className="col-span-full bg-white border border-slate-200 rounded-2xl p-8 sm:p-10 text-center space-y-2.5">
               <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto text-xl">
                 💼
               </div>
@@ -636,20 +634,20 @@ export default function JobsBoard() {
           )}
         </div>
 
-        {/* Employer Hiring Box (Simple & Compact) */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left mt-4 shadow-2xs">
+        {/* Bottom Registration Banner (Unified Clean Style) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left mt-4">
           <div>
-            <h4 className="text-xs sm:text-sm font-black text-slate-900">Are you hiring staff in Boisar or Tarapur MIDC?</h4>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+            <h3 className="text-sm font-bold text-slate-900">Are you hiring staff in Boisar or Tarapur MIDC?</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
               Post your job vacancy for free and get direct candidate enquiries.
             </p>
           </div>
           <button
             type="button"
             onClick={handleOpenPostModal}
-            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer shrink-0 shadow-xs"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            Post a Vacancy
+            <span>+ Post a Vacancy</span>
           </button>
         </div>
 

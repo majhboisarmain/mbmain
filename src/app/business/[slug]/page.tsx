@@ -410,18 +410,16 @@ export default async function BusinessProfilePage({ params }: Props) {
         </div>
       </section>
 
+      {/* Mobile clearance spacer for fixed Call/WhatsApp bar */}
+      {relatedBusinesses.length === 0 && <div className="h-24 sm:hidden" />}
+
       {/* 5. Crawlable Related Businesses Section in Boisar */}
       {relatedBusinesses.length > 0 && (
-        <aside className="max-w-7xl mx-auto px-4 py-8 border-t border-slate-200 my-6">
+        <aside className="max-w-7xl mx-auto px-4 pt-8 pb-24 sm:pb-8 border-t border-slate-200 mt-6">
           <div className="flex items-center justify-between mb-5">
-            <div>
-              <h2 className="text-base sm:text-lg font-black text-slate-900">
-                Similar {business.category} in Boisar
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Verified local shops & services in Boisar, Maharashtra
-              </p>
-            </div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Similar {business.category} in Boisar
+            </h2>
             <Link
               href={`/category/${encodeURIComponent(business.category.toLowerCase())}`}
               className="text-xs font-bold text-teal-700 hover:text-teal-800 flex items-center gap-0.5"

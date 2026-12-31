@@ -1339,95 +1339,90 @@ function ServicesPageContent() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
       
-      {/* 1. Top Breadcrumbs Bar */}
-      <div className="bg-white border-b border-slate-200 py-2.5 px-3 sm:px-6 lg:px-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 text-left">
-          <div className="flex items-center gap-2 sm:gap-3 text-xs truncate min-w-0">
-            <BackButton variant="pill" label="Back" fallbackUrl="/" />
-            <Link href="/" className="text-slate-500 hover:text-teal-900 font-bold transition-colors shrink-0">
-              Home
-            </Link>
-            <span className="text-slate-300 shrink-0">/</span>
-            <h1 className="text-teal-900 font-black truncate inline-block text-xs">RO Purifier Repair &amp; Home Services in Boisar</h1>
+      {/* 1. Clean Header + Horizontal Category Filter Pills */}
+      <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 pt-3.5 pb-3">
+        <div className="max-w-7xl mx-auto space-y-3 text-left">
+          {/* Row 1: Back Icon, Full Title & Add Service */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && window.history.length > 1) {
+                    router.back();
+                  } else {
+                    router.push('/');
+                  }
+                }}
+                aria-label="Go back"
+                title="Back"
+                className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+              </button>
+              <h1 className="text-[15px] sm:text-xl font-black text-slate-900 tracking-tight truncate">
+                Home Services in <span className="text-teal-700">Boisar</span>
+              </h1>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleOpenHelperModal}
+              className="inline-flex items-center gap-1 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span className="hidden sm:inline">Add Your Service</span>
+              <span className="sm:hidden">Add</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleOpenHelperModal}
-            className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-[11px] sm:text-xs font-black px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.6]" />
-            <span>Add Your Service</span>
-          </button>
+          {/* Row 2: Clean Scrollable Pill Filter Tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('All');
+                setHelperFilter('All Helpers');
+              }}
+              className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                selectedCategory === 'All'
+                  ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-700'
+              }`}
+            >
+              All
+            </button>
+            {[...SERVICE_CATEGORIES.filter((c) => c.id !== 'more'), ...EXTENDED_CATEGORIES].map((cat) => {
+              const isSelected = selectedCategory === cat.name;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    const nextCat = isSelected ? 'All' : cat.name;
+                    setSelectedCategory(nextCat);
+                    if (['House Maid', 'Car Driver', 'Cook / Chef', 'Babysitter', 'Deep Clean', 'Elderly Care'].includes(nextCat)) {
+                      setHelperFilter(nextCat);
+                    } else {
+                      setHelperFilter('All Helpers');
+                    }
+                  }}
+                  className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                    isSelected
+                      ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-700'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 space-y-4">
-        
-        {/* 2. Service Categories Grid */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-3 sm:p-3.5 shadow-2xs space-y-2">
-          {/* CATEGORIES: Horizontal Side Scroll on Mobile, Grid on Desktop */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                Top Service Categories {showExtendedCategories ? '(All)' : ''}
-              </span>
-              <div className="flex items-center gap-2">
-                {selectedCategory !== 'All' && (
-                  <button
-                    onClick={() => {
-                      setSelectedCategory('All');
-                      setHelperFilter('All Helpers');
-                    }}
-                    className="text-[10.5px] font-bold text-rose-600 hover:underline cursor-pointer"
-                  >
-                    Clear Selection
-                  </button>
-                )}
-                <span className="text-[10px] text-slate-400 font-bold sm:hidden">👉 Swipe</span>
-              </div>
-            </div>
-
-            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory sm:grid sm:grid-cols-5 md:grid-cols-9 sm:gap-2.5 sm:overflow-visible sm:pb-0">
-              {(showExtendedCategories ? [...SERVICE_CATEGORIES.filter(c => c.id !== 'more'), ...EXTENDED_CATEGORIES] : SERVICE_CATEGORIES).map((cat) => {
-                const isSelected = selectedCategory === cat.name;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      if (cat.id === 'more') {
-                        setShowExtendedCategories(!showExtendedCategories);
-                      } else {
-                        const nextCat = isSelected ? 'All' : cat.name;
-                        setSelectedCategory(nextCat);
-                        if (['House Maid', 'Car Driver', 'Cook / Chef', 'Babysitter', 'Deep Clean', 'Elderly Care'].includes(nextCat)) {
-                          setHelperFilter(nextCat);
-                        } else {
-                          setHelperFilter('All Helpers');
-                        }
-                      }
-                    }}
-                    className={`min-w-[82px] sm:min-w-0 shrink-0 snap-start rounded-2xl p-2 sm:p-3 flex flex-col items-center justify-center text-center gap-1.5 border transition-all cursor-pointer group active:scale-95 ${
-                      isSelected 
-                        ? 'bg-teal-50 border-teal-600 shadow-sm' 
-                        : 'bg-white border-slate-200 hover:border-teal-400 hover:shadow-2xs'
-                    }`}
-                  >
-                    <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-2xl ${cat.iconBg} border ${cat.borderColor} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform`}>
-                      {renderCategoryIcon(cat.iconType, cat.iconColor)}
-                    </div>
-                    <span className={`text-[10px] sm:text-[11px] font-black leading-tight line-clamp-1 ${
-                      isSelected ? 'text-teal-900' : 'text-slate-800 group-hover:text-teal-700'
-                    }`}>
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 space-y-4">
 
         {/* ── 4. DIRECT RESULTS VIEW (Always shows verified technician & helper profiles) ── */}
         <div className="space-y-4">
@@ -1556,37 +1551,28 @@ function ServicesPageContent() {
 
           {/* Matching Local Technicians / Providers */}
           {filteredProviders.length > 0 && (
-            <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-3.5">
-              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
-                    {selectedCategory && selectedCategory !== 'All' ? `${selectedCategory} (${filteredProviders.length})` : `Verified Technicians (${filteredProviders.length})`}
-                  </h3>
-                </div>
-                <span className="text-[10.5px] font-bold text-teal-700 bg-teal-50 border border-teal-200/80 px-2.5 py-0.5 rounded-full">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between px-0.5">
+                <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+                  {selectedCategory && selectedCategory !== 'All' ? `${selectedCategory} (${filteredProviders.length})` : `Verified Technicians (${filteredProviders.length})`}
+                </h3>
+                <span className="text-[11px] font-semibold text-teal-700">
                   Direct Contact
                 </span>
               </div>
 
-              {/* Directory Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {filteredProviders.map((tech) => (
-                  <div
-                    key={tech.id}
-                    className={`bg-white rounded-2xl p-4 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group text-left ${
-                      tech.featured ? 'border-2 border-amber-400 ring-1 ring-amber-300/60 shadow-md' : 'border border-slate-200/90 hover:border-teal-500/50'
-                    }`}
-                  >
-                    <div>
-                      {tech.featured && (
-                        <div className="mb-2.5">
-                          <span className="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 text-[9.5px] font-black px-2.5 py-0.5 rounded-full shadow-2xs inline-flex items-center gap-1 border border-amber-300">
-                            ⭐ Top Choice / Featured
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-start gap-3.5">
+              {/* Clean Flat Directory Cards Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {filteredProviders.map((tech) => {
+                  const feeText = tech.visitingFee?.replace(/💰/g, '').trim();
+                  return (
+                    <div
+                      key={tech.id}
+                      className={`bg-white rounded-xl overflow-hidden flex flex-col justify-between text-left transition-colors ${
+                        tech.featured ? 'border-2 border-amber-400' : 'border border-slate-200 hover:border-teal-400'
+                      }`}
+                    >
+                      <div className="p-3 flex items-start gap-3">
                         <button
                           type="button"
                           onClick={() =>
@@ -1596,87 +1582,96 @@ function ServicesPageContent() {
                               role: tech.category,
                             })
                           }
-                          className="w-20 h-20 min-[400px]:w-24 min-[400px]:h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs cursor-pointer group-hover:border-teal-400 transition-colors"
+                          className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/80 shrink-0 cursor-pointer"
                           title="Tap to view full photo"
                         >
                           <img
                             src={tech.image || 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=500&auto=format&fit=crop&q=80'}
                             alt={tech.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-cover"
                           />
                         </button>
-                        <div className="min-w-0 flex-1 space-y-1.5">
-                          <div className="flex items-start justify-between gap-1.5">
-                            <h4 className="text-base sm:text-[17px] font-black text-slate-900 leading-snug line-clamp-2">
+
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="text-[15px] font-bold text-slate-900 leading-tight truncate">
                               {tech.name}
                             </h4>
-                            <span className="bg-emerald-50 text-emerald-700 text-[9px] font-black px-2 py-0.5 rounded-full border border-emerald-200 shrink-0 mt-0.5">
+                            <span className="text-[10px] font-bold text-emerald-700 shrink-0">
                               ✓ Verified
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="bg-teal-50 border border-teal-200 text-teal-800 text-[10.5px] font-black px-2.5 py-0.5 rounded-md">
-                              {tech.category}
-                            </span>
-                            {(tech.reviewsCount || 0) > 1 && (
-                              <span className="text-[10.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-md inline-flex items-center gap-0.5">
-                                ⭐ {Number(tech.rating || 5).toFixed(1)} ({tech.reviewsCount})
-                              </span>
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-700 truncate">
+                            <span className="truncate">{tech.category}</span>
+                            {tech.experience && (
+                              <>
+                                <span className="text-slate-300">·</span>
+                                <span className="text-slate-500 font-medium truncate">{tech.experience}</span>
+                              </>
                             )}
                           </div>
 
-                          <p className="text-xs text-slate-600 font-semibold flex items-center gap-1 truncate">
-                            <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                          <p className="text-xs text-slate-500 font-medium flex items-center gap-1 truncate">
+                            <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate">{tech.location}</span>
+                            {(tech.reviewsCount || 0) > 1 && (
+                              <span className="ml-auto text-[11px] font-bold text-amber-600 shrink-0">
+                                ★ {Number(tech.rating || 5).toFixed(1)}
+                              </span>
+                            )}
                           </p>
+
+                          {feeText && (
+                            <p className="text-[11px] font-semibold text-slate-700 pt-0.5 line-clamp-1">
+                              {feeText}
+                            </p>
+                          )}
+
+                          {tech.featured && (
+                            <span className="inline-block text-[10px] font-bold text-amber-700 pt-0.5">
+                              ★ Featured
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      {/* Experience and Visiting Fee Row */}
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold mt-3 pt-2.5 border-t border-slate-100">
-                        <span className="text-slate-600 truncate">{tech.experience}</span>
-                        <span className="font-black text-teal-800 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg shrink-0 max-w-[62%] truncate">
-                          {tech.visitingFee?.replace(/💰/g, '').trim()}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* 1-Tap Actions */}
-                    <div className="pt-3 mt-3 border-t border-slate-100">
-                      {tech.allowCalls === false ? (
-                        <a
-                          href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="w-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <MessageSquare className="w-4 h-4" />
-                          <span>WhatsApp for Booking</span>
-                        </a>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={`tel:${tech.phone}`}
-                            className="flex-1 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <Phone className="w-3.5 h-3.5" />
-                            <span>Call</span>
-                          </a>
+                      {/* Clean Edge-to-Edge Action Bar */}
+                      <div className="border-t border-slate-100">
+                        {tech.allowCalls === false ? (
                           <a
                             href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white font-black text-xs sm:text-sm py-2.5 rounded-xl text-center shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="w-full py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
-                            <span>WhatsApp</span>
+                            <span>WhatsApp for Booking</span>
                           </a>
-                        </div>
-                      )}
+                        ) : (
+                          <div className="grid grid-cols-2 divide-x divide-slate-100">
+                            <a
+                              href={`tel:${tech.phone}`}
+                              className="py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Phone className="w-3.5 h-3.5 text-slate-700" />
+                              <span>Call</span>
+                            </a>
+                            <a
+                              href={`https://wa.me/91${tech.phone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello ${tech.name}, I found your contact on Majh Boisar for ${tech.category}. Please share your availability & rates.`)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+                              <span>WhatsApp</span>
+                            </a>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -1756,26 +1751,23 @@ function ServicesPageContent() {
           </div>
         </section>
 
-        {/* 7. Bottom Banner (Slim & Compact) */}
-        <div 
-          style={{ background: 'linear-gradient(135deg, #092c24 0%, #0d3d32 50%, #061c17 100%)', color: '#ffffff' }}
-          className="rounded-2xl p-3.5 sm:p-4 border border-teal-500/40 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left"
-        >
-          <div className="space-y-0.5">
-            <h3 className="text-xs sm:text-sm font-black text-white leading-tight">
+        {/* 7. Bottom Registration Banner (Unified Clean Style) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
               Are you a Maid, Cook, Driver or Technician in Boisar?
             </h3>
-            <p className="text-[10.5px] text-teal-200">
-              List your profile on Majh Boisar and get direct customer calls with zero commission.
+            <p className="text-xs text-slate-500 mt-0.5">
+              List your profile for free and get direct customer calls.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleOpenHelperModal}
-            className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1 shrink-0 active:scale-95 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-slate-950" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Register Profile</span>
           </button>
         </div>

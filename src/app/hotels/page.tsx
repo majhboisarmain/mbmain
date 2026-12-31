@@ -3,26 +3,27 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { 
-  Building2, 
-  Search, 
-  MapPin, 
-  Star, 
-  ChevronLeft, 
-  ChevronRight, 
-  SlidersHorizontal, 
-  ShieldCheck, 
-  Users, 
-  CheckCircle2, 
-  Phone, 
-  MessageSquare, 
-  Sparkles, 
-  ArrowUpDown, 
-  BedDouble, 
-  Clock, 
-  Plus, 
+import {
+  Building2,
+  Search,
+  MapPin,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  ShieldCheck,
+  Users,
+  CheckCircle2,
+  Phone,
+  MessageSquare,
+  Sparkles,
+  ArrowUpDown,
+  BedDouble,
+  Clock,
+  Plus,
   Calendar,
   X,
+  ArrowLeft,
   ArrowRight,
   Filter,
   Eye,
@@ -66,7 +67,7 @@ export default function HotelsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'All' | 'Hourly' | 'DayNight' | 'Couple' | 'Luxury' | 'Budget' | 'Station' | 'MIDC'>(initialTabFromPath);
   const [sortBy, setSortBy] = useState<'recommended' | 'price_low' | 'price_high' | 'rating' | 'station' | 'midc'>('recommended');
-  
+
   // User's own booking passes
   const [isMyPassesModalOpen, setIsMyPassesModalOpen] = useState(false);
   const [userPassCount, setUserPassCount] = useState(0);
@@ -156,6 +157,7 @@ export default function HotelsPage() {
 
   const [newHotelCustomAmenity, setNewHotelCustomAmenity] = useState('');
   const [newHotelCustomRule, setNewHotelCustomRule] = useState('');
+  const [addHotelStep, setAddHotelStep] = useState<1 | 2 | 3 | 4>(1);
 
   const PRESET_HOTEL_PHOTOS = [
     'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&auto=format&fit=crop&q=80',
@@ -344,9 +346,9 @@ export default function HotelsPage() {
   const filteredAndSortedHotels = useMemo(() => {
     let result = hotels.filter(h => {
       const q = searchQuery.toLowerCase().trim();
-      const matchesSearch = !q || 
-        h.name.toLowerCase().includes(q) || 
-        h.location.toLowerCase().includes(q) || 
+      const matchesSearch = !q ||
+        h.name.toLowerCase().includes(q) ||
+        h.location.toLowerCase().includes(q) ||
         h.address.toLowerCase().includes(q) ||
         h.category.toLowerCase().includes(q);
 
@@ -394,15 +396,15 @@ export default function HotelsPage() {
 
     const price = selectedSlotDuration === '3h' ? quickBookHotel.hourlyRate3h
       : selectedSlotDuration === '6h' ? quickBookHotel.hourlyRate6h
-      : selectedSlotDuration === '12h' ? quickBookHotel.hourlyRate12h
-      : selectedSlotDuration === 'day' ? (quickBookHotel.dayRate || quickBookHotel.hourlyRate12h || quickBookHotel.nightRate)
-      : quickBookHotel.nightRate;
+        : selectedSlotDuration === '12h' ? quickBookHotel.hourlyRate12h
+          : selectedSlotDuration === 'day' ? (quickBookHotel.dayRate || quickBookHotel.hourlyRate12h || quickBookHotel.nightRate)
+            : quickBookHotel.nightRate;
 
-    const calculatedWindow = selectedSlotDuration === 'night' 
-      ? 'Overnight Check-in (Night Stay)' 
+    const calculatedWindow = selectedSlotDuration === 'night'
+      ? 'Overnight Check-in (Night Stay)'
       : selectedSlotDuration === 'day'
-      ? 'Full Day Stay'
-      : calculateStayWindow(checkInTime, selectedSlotDuration as any).fullWindowStr;
+        ? 'Full Day Stay'
+        : calculateStayWindow(checkInTime, selectedSlotDuration as any).fullWindowStr;
 
     const isHotelPayAllowed = (quickBookHotel as any).isPayAtHotelAvailable !== false;
     const finalPaymentMode = (paymentMode === 'Pay at Hotel' && isHotelPayAllowed) ? 'Pay at Hotel' : 'Online';
@@ -511,112 +513,162 @@ export default function HotelsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans pb-20">
-      
-      {/* Top Breadcrumb & Actions Header Bar */}
-      <div className="bg-white border-b border-slate-200 py-2.5 px-4 sm:px-6 lg:px-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-left">
-          <div className="flex items-center gap-2 text-xs truncate">
-            <Link href="/" className="text-slate-500 hover:text-purple-900 font-bold transition-colors">Home</Link>
-            <span className="text-slate-300">/</span>
-            <span className="text-purple-900 font-black truncate">Hourly &amp; Daily Hotels in Boisar</span>
-            <span className="hidden sm:inline-block text-[9.5px] bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              Instant Check-in
-            </span>
-          </div>
+    <div className="min-h-screen bg-[#f8f6ff] text-slate-800 font-sans pb-20">
 
-          <div className="flex items-center gap-2 shrink-0">
-            {isLoggedIn && userPassCount > 0 && (
+      {/* Brevistay-Style Curved Purple Hero Header */}
+      <div className="bg-linear-to-br from-[#5b21b6] via-[#6d28d9] to-[#4c1d95] rounded-b-[28px] relative overflow-hidden px-3.5 sm:px-6 lg:px-8 pt-3.5 pb-4 text-white shadow-sm">
+        {/* Subtle Blended Hotel Photo Background */}
+        <img
+          src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&auto=format&fit=crop&q=70"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-[#4c1d95]/90 via-[#5b21b6]/55 to-transparent pointer-events-none" />
+
+        <div className="relative z-10 max-w-7xl mx-auto space-y-3 text-left">
+          {/* Row 1: Back Icon, Hotels Title & Compact Resorts/Villas Links on Right */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
-                onClick={() => setIsMyPassesModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
+                onClick={() => router.push('/')}
+                aria-label="Go to Home"
+                title="Back to Home"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-xs border border-white/25 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer active:scale-95"
               >
-                <Ticket className="w-3.5 h-3.5 text-slate-950" />
-                <span>My Passes ({userPassCount})</span>
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
               </button>
-            )}
+              <h1 className="text-[15px] sm:text-xl font-bold text-white tracking-tight truncate">
+                Hotels in Boisar
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-0.5 bg-white/15 backdrop-blur-xs p-0.5 rounded-full text-[11px] sm:text-xs font-semibold border border-white/15">
+                <Link href="/resorts" className="px-2.5 sm:px-3 py-1 rounded-full text-white/90 hover:bg-white/15 hover:text-white transition-colors whitespace-nowrap">
+                  Resorts
+                </Link>
+                <Link href="/resorts?type=villa" className="px-2.5 sm:px-3 py-1 rounded-full text-white/90 hover:bg-white/15 hover:text-white transition-colors whitespace-nowrap">
+                  Villas
+                </Link>
+              </div>
+              {isLoggedIn && userPassCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsMyPassesModalOpen(true)}
+                  className="px-2.5 sm:px-3 py-1 rounded-full bg-white text-purple-900 hover:bg-purple-50 text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 whitespace-nowrap shadow-xs"
+                >
+                  <Ticket className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Passes ({userPassCount})</span>
+                  <span className="sm:hidden">{userPassCount}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Short Clean Hero Tagline */}
+          <div className="pt-1">
+            <p className="text-lg sm:text-2xl font-black text-white leading-tight tracking-tight">
+              Hourly &amp; Full-Day Stays
+            </p>
+            <p className="text-[11px] sm:text-xs text-purple-100/95 font-medium mt-0.5">
+              Couple Friendly · Local ID Accepted · Pay at Hotel
+            </p>
+          </div>
+
+          {/* Brevistay Signature Dual Toggle Pill: Hourly Stay / Full-Day Stay */}
+          <div className="bg-white/20 backdrop-blur-sm border border-white/25 p-1 rounded-full grid grid-cols-2 gap-1 max-w-md">
+            <button
+              type="button"
+              onClick={() => setActiveTab(activeTab === 'Hourly' ? 'All' : 'Hourly')}
+              className={`py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${activeTab === 'Hourly' || activeTab === 'All'
+                  ? 'bg-white text-purple-900 shadow-sm'
+                  : 'text-white hover:bg-white/10'
+                }`}
+            >
+              <span>⚡</span>
+              <span>Hourly Stay</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('DayNight')}
+              className={`py-2 px-3 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${activeTab === 'DayNight'
+                  ? 'bg-white text-purple-900 shadow-sm'
+                  : 'text-white hover:bg-white/10'
+                }`}
+            >
+              <span>☀️</span>
+              <span>Full-Day Stay</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Staycation Top Category Switcher: Hotels / Resorts / Villas */}
-      <StaycationTabSwitcher activeTab="hotels" />
+      {/* Floating Search Bar & Quick Filter Pills */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3 space-y-2.5 text-left">
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-purple-800 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder={activeTab === 'DayNight' ? 'Search Full-Day Hotels...' : 'Search Hourly Hotels...'}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-white border border-purple-100 rounded-full pl-10 pr-8 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-purple-600 transition-all placeholder:text-slate-400"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-purple-900 p-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1 text-xs font-semibold text-purple-900 bg-white border border-purple-100 rounded-full px-3 py-2.5 sm:py-3 shrink-0 shadow-sm">
+            <ArrowUpDown className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer pr-0.5"
+            >
+              <option value="recommended">Recommended</option>
+              <option value="price_low">Price: Low</option>
+              <option value="price_high">Price: High</option>
+              <option value="rating">Top Rated</option>
+              <option value="station">Near Station</option>
+              <option value="midc">Near MIDC</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Compact Quick Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+          {[
+            { id: 'All', label: 'All' },
+            { id: 'Couple', label: 'Couple Friendly' },
+            { id: 'Luxury', label: 'Luxury' },
+            { id: 'Budget', label: 'Under ₹500' },
+            { id: 'Station', label: 'Near Station' }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as any)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer whitespace-nowrap shrink-0 active:scale-95 ${activeTab === tab.id
+                  ? 'bg-purple-900 text-white border-purple-900 shadow-2xs'
+                  : 'bg-white text-slate-700 border-purple-200/80 hover:border-purple-400 hover:text-purple-900'
+                }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-2 sm:mt-3">
-        
-        {/* Ultra-Clean & Compact Search, Filter & Sort Control Card */}
-        <div className="bg-white rounded-xl border border-slate-200 p-2 shadow-2xs space-y-1.5 mb-2 text-left">
-          
-          {/* Row 1: Search & Sort in a single compact row */}
-          <div className="flex items-center gap-1.5">
-            
-            {/* Search Input */}
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search hotel name, area..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-7 pr-6 py-1 text-[11px] font-semibold text-slate-800 outline-none focus:border-purple-600 focus:bg-white transition-all placeholder:text-slate-400"
-              />
-              {searchQuery && (
-                <button 
-                  onClick={() => setSearchQuery('')} 
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-0.5 cursor-pointer"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            {/* Sort Dropdown */}
-            <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 shadow-2xs shrink-0">
-              <ArrowUpDown className="w-3 h-3 text-purple-700 shrink-0" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-transparent text-[11px] font-bold text-slate-800 outline-none cursor-pointer pr-0.5"
-              >
-                <option value="recommended">Recommended</option>
-                <option value="price_low">Price: Low to High</option>
-                <option value="price_high">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-                <option value="station">Near Station</option>
-                <option value="midc">Near MIDC</option>
-              </select>
-            </div>
-
-          </div>
-
-          {/* Filter Pills (Ultra-compact horizontal scroll) */}
-          <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none border-t border-slate-100 pt-1">
-            {[
-              { id: 'All', label: 'All' },
-              { id: 'Hourly', label: 'Hourly (3h/6h)' },
-              { id: 'DayNight', label: 'Day & Night Stays' },
-              { id: 'Couple', label: 'Couple Friendly' },
-              { id: 'Luxury', label: 'Luxury' },
-              { id: 'Budget', label: 'Under ₹500' },
-              { id: 'Station', label: 'Near Station' }
-            ].map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  activeTab === tab.id
-                    ? 'bg-purple-900 text-white font-black shadow-2xs'
-                    : 'bg-slate-50 hover:bg-purple-50 text-slate-600 hover:text-purple-950 border border-slate-200/80'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-        </div>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-3.5">
 
         {/* If no hotels listed: Display Minimal Property Sold-Out Style Coming Soon Cards */}
         {filteredAndSortedHotels.length === 0 ? (
@@ -690,305 +742,158 @@ export default function HotelsPage() {
           </div>
         ) : (
           <>
-            {/* Results Header */}
-            <div className="flex items-center justify-between gap-2 mb-2 px-0.5 text-left">
-              <h2 className="text-xs sm:text-sm font-black text-slate-900 whitespace-nowrap">
-                {filteredAndSortedHotels.length} {activeTab === 'Hourly' ? 'Hourly ' : activeTab === 'DayNight' ? 'Day & Night Stay ' : activeTab === 'Couple' ? 'Couple Friendly ' : activeTab === 'Luxury' ? 'Luxury ' : activeTab === 'Budget' ? 'Budget ' : ''}Hotels in Boisar
-              </h2>
-              <span className="text-[10.5px] sm:text-[11px] text-slate-500 font-medium whitespace-nowrap">
-                {activeTab === 'Hourly' ? 'Flexible Short Stays · 3h, 6h, 12h' : 'Verified Boisar Stays · Instant Confirmation'}
-              </span>
+            {/* Brevistay-Style Results Count Bar */}
+            <div className="border border-purple-700/70 bg-purple-50/40 rounded-xl px-3.5 py-2 mb-3 text-left">
+              <p className="text-xs sm:text-sm font-bold text-purple-900">
+                Showing {filteredAndSortedHotels.length} {activeTab === 'Hourly' ? 'Hourly ' : activeTab === 'DayNight' ? 'Full-Day ' : activeTab === 'Couple' ? 'Couple Friendly ' : activeTab === 'Luxury' ? 'Luxury ' : activeTab === 'Budget' ? 'Budget ' : ''}{filteredAndSortedHotels.length === 1 ? 'Hotel' : 'Hotels'} in Boisar
+              </p>
             </div>
 
-            {/* Hotel Cards List */}
-            <div className="space-y-4">
+            {/* Brevistay-Style Clean Hotel Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {loadingHotels && hotels.length === 0 ? (
-                <div className="bg-white rounded-3xl border border-slate-200 p-4 space-y-3 animate-pulse">
-                  <div className="w-full h-[260px] rounded-2xl bg-slate-200" />
-                  <div className="h-5 w-48 bg-slate-200 rounded-lg" />
-                  <div className="h-4 w-64 bg-slate-100 rounded-lg" />
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden animate-pulse">
+                  <div className="w-full aspect-[16/10] bg-slate-200" />
+                  <div className="p-3.5 space-y-2">
+                    <div className="h-5 w-44 bg-slate-200 rounded-lg" />
+                    <div className="h-3.5 w-32 bg-slate-100 rounded-lg" />
+                    <div className="h-12 w-full bg-slate-100 rounded-xl mt-2" />
+                  </div>
                 </div>
               ) : filteredAndSortedHotels.map((hotel, hotelIdx) => {
                 const currentImgIdx = cardPhotoIndex[hotel.id] || 0;
                 const activePhoto = hotel.gallery[currentImgIdx] || hotel.gallery[0];
-                const thumbnails = hotel.gallery.slice(0, 4);
 
                 return (
-                  <div 
+                  <div
                     key={hotel.id}
                     onClick={() => {
                       recordHotelClick(hotel.id, 'click');
                       router.push(`/hotels/${hotel.slug}`);
                     }}
-                    className={`bg-white rounded-3xl border transition-all p-3.5 sm:p-4 text-left group cursor-pointer ${
-                      (hotel as any).isPinnedTop 
-                        ? 'border-amber-400 ring-2 ring-amber-400/25 shadow-md hover:shadow-lg' 
-                        : 'border-slate-200 hover:border-purple-300 hover:shadow-md'
-                    }`}
+                    className={`bg-white rounded-2xl border overflow-hidden transition-all text-left group cursor-pointer flex flex-col justify-between ${(hotel as any).isPinnedTop
+                        ? 'border-amber-400 ring-1 ring-amber-400/30 shadow-sm'
+                        : 'border-slate-200 hover:border-purple-400 hover:shadow-md'
+                      }`}
                   >
-                    <div className="flex flex-col md:flex-row gap-4 lg:gap-5 items-stretch">
-                      {/* Left: Main Image */}
-                      <div 
-                        style={{ minWidth: '380px', maxWidth: '420px', height: '270px' }} 
-                        className="hidden sm:flex gap-2 shrink-0"
-                      >
-                        <div className="relative flex-1 h-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0 flex items-center justify-center">
-                          <img 
-                            src={activePhoto} 
-                            alt={hotel.name} 
-                            loading={hotelIdx < 2 ? "eager" : "lazy"}
-                            decoding="async"
-                            className="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-500" 
-                          />
+                    {/* Edge-to-Edge Photo Carousel */}
+                    <div className="relative aspect-[16/10] w-full bg-slate-900 overflow-hidden">
+                      <img
+                        src={activePhoto}
+                        alt={hotel.name}
+                        loading={hotelIdx < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-500"
+                      />
 
-                          <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 flex-wrap pointer-events-none">
-                            {(hotel as any).isPinnedTop && (
-                              <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-md">
-                                👑 TOP RECOMMENDED
-                              </span>
-                            )}
-                            {hotel.badge && (
-                              <span className="bg-slate-900/85 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider shadow-md">
-                                {hotel.badge.replace(/[♦★⭐⚡]/g, '').trim()}
-                              </span>
-                            )}
-                          </div>
+                      {/* Dark Rating Pill Top-Left (Brevistay Style) */}
+                      <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none flex items-center gap-1.5">
+                        <span className="bg-slate-900/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 shadow-xs">
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                          <span>{hotel.rating}</span>
+                          <span className="text-white/75 font-medium">({hotel.reviewsCount})</span>
+                        </span>
+                        {(hotel as any).isPinnedTop && (
+                          <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full">
+                            TOP
+                          </span>
+                        )}
+                      </div>
 
-                          <div className="absolute top-2 right-2 z-20 pointer-events-none">
-                            <span className="bg-emerald-600/95 backdrop-blur-xs text-white text-[11px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-md">
-                              <Star className="w-3 h-3 fill-white text-white" />
-                              <span>{hotel.rating}</span>
-                              <span className="text-emerald-100 font-medium text-[9.5px]">({hotel.reviewsCount})</span>
-                            </span>
-                          </div>
-
+                      {/* Soft Frosted Carousel Arrows */}
+                      {hotel.gallery.length > 1 && (
+                        <>
                           <button
                             type="button"
                             onClick={(e) => handlePrevPhoto(e, hotel.id, hotel.gallery.length)}
-                            className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all z-20 cursor-pointer"
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 hover:bg-white text-slate-900 flex items-center justify-center transition-all z-10 cursor-pointer shadow-xs"
                             title="Previous Photo"
                           >
-                            <ChevronLeft className="w-4 h-4" />
+                            <ChevronLeft className="w-4 h-4 stroke-[2.25]" />
                           </button>
-
                           <button
                             type="button"
                             onClick={(e) => handleNextPhoto(e, hotel.id, hotel.gallery.length)}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all z-20 cursor-pointer"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/70 hover:bg-white text-slate-900 flex items-center justify-center transition-all z-10 cursor-pointer shadow-xs"
                             title="Next Photo"
                           >
-                            <ChevronRight className="w-4 h-4" />
+                            <ChevronRight className="w-4 h-4 stroke-[2.25]" />
                           </button>
-                        </div>
+                        </>
+                      )}
+                    </div>
 
-                        <div style={{ width: '56px', minWidth: '56px' }} className="flex flex-col gap-1.5 shrink-0 h-full">
-                          {thumbnails.map((thumb, tIdx) => (
-                            <div
-                              key={tIdx}
-                              onClick={(e) => handleSelectThumbnail(e, hotel.id, tIdx)}
-                              className={`flex-1 rounded-xl overflow-hidden cursor-pointer border-2 transition-all bg-slate-100 relative ${
-                                currentImgIdx === tIdx ? 'border-purple-600 ring-2 ring-purple-600/30' : 'border-slate-200 opacity-75 hover:opacity-100'
-                              }`}
-                            >
-                              <img src={thumb} alt="thumb" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Mobile Photo Banner */}
-                      <div className="sm:hidden space-y-1.5 w-full">
-                        <div className="relative w-full h-[260px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 shrink-0 flex items-center justify-center">
-                          <img 
-                            src={activePhoto} 
-                            alt={hotel.name} 
-                            loading={hotelIdx < 2 ? "eager" : "lazy"}
-                            decoding="async"
-                            className="max-w-full max-h-full w-auto h-auto object-contain" 
-                          />
-
-                          <div className="absolute top-2 left-2 z-20 flex items-center gap-1.5 flex-wrap pointer-events-none">
-                            {(hotel as any).isPinnedTop && (
-                              <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-md">
-                                👑 TOP RECOMMENDED
-                              </span>
-                            )}
-                            {hotel.badge && (
-                              <span className="bg-slate-900/85 backdrop-blur-xs text-white text-[9.5px] font-black px-2 py-0.5 rounded-lg uppercase tracking-wider shadow-md">
-                                {hotel.badge.replace(/[♦★⭐⚡]/g, '').trim()}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="absolute top-2 right-2 z-20 pointer-events-none">
-                            <span className="bg-emerald-600/95 backdrop-blur-xs text-white text-[11px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-md">
-                              <Star className="w-3 h-3 fill-white text-white" />
-                              <span>{hotel.rating}</span>
-                              <span className="text-emerald-100 font-medium text-[9.5px]">({hotel.reviewsCount})</span>
-                            </span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={(e) => handlePrevPhoto(e, hotel.id, hotel.gallery.length)}
-                            className="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all z-20 cursor-pointer"
-                            title="Previous Photo"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={(e) => handleNextPhoto(e, hotel.id, hotel.gallery.length)}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center transition-all z-20 cursor-pointer"
-                            title="Next Photo"
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {thumbnails.map((thumb, tIdx) => (
-                            <div
-                              key={tIdx}
-                              onClick={(e) => handleSelectThumbnail(e, hotel.id, tIdx)}
-                              className={`h-11 rounded-lg overflow-hidden cursor-pointer border-2 transition-all bg-slate-100 relative ${
-                                currentImgIdx === tIdx ? 'border-purple-600 ring-2 ring-purple-600/30' : 'border-slate-200 opacity-75 hover:opacity-100'
-                              }`}
-                            >
-                              <img src={thumb} alt="thumb" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Right Column: Hotel Details & Hourly Slot Pricing */}
-                      <div className="flex-1 min-w-0 flex flex-col justify-between space-y-2 py-0.5">
-                        <div className="space-y-1.5">
-                          <h3 className="text-base sm:text-lg font-black text-slate-900 group-hover:text-purple-900 transition-colors leading-tight">
+                    {/* Clean White Body */}
+                    <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div>
+                          <h3 className="text-[16px] sm:text-[17px] font-semibold text-slate-900 group-hover:text-purple-900 transition-colors leading-snug truncate tracking-tight">
                             {hotel.name}
                           </h3>
-
-                          <div className="flex items-center gap-2.5 flex-wrap text-[11px] font-bold text-slate-500">
-                            <span className="flex items-center gap-1 text-slate-600">
-                              <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{hotel.location}</span>
-                            </span>
-                            <span>•</span>
-                            <span className="text-purple-900 font-extrabold flex items-center gap-1">
-                              <Train className="w-3.5 h-3.5 text-purple-700" />
-                              <span>{hotel.nearStation ? '3 mins to Station' : '8 mins to Station'}</span>
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-4 text-xs font-bold text-slate-700 pt-0.5">
-                            <span className="flex items-center gap-1.5">
-                              <Users className="w-3.5 h-3.5 text-purple-700" /> Couple Friendly
-                            </span>
-                            <span className="flex items-center gap-1.5">
-                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Accepts Local ID
-                            </span>
-                          </div>
+                          <p className="text-xs text-slate-500 font-normal mt-0.5 truncate">
+                            {hotel.location}
+                          </p>
                         </div>
 
-                        {/* Bottom Row */}
-                        <div className="pt-2 border-t border-slate-100 flex items-center gap-2 sm:gap-2.5">
-                          {hotel.offersHourly !== false ? (
-                            <>
-                              <div className="flex-1 bg-slate-50 hover:bg-purple-50 border border-slate-250 hover:border-purple-400 rounded-2xl py-2 px-2.5 text-center transition-all cursor-pointer">
-                                <span className="text-sm sm:text-base font-black text-slate-900 block">
-                                  ₹{hotel.hourlyRate3h}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-slate-500 block uppercase tracking-wider">
-                                  3 Hrs
-                                </span>
-                              </div>
-
-                              <div className="flex-1 bg-slate-50 hover:bg-purple-50 border border-slate-250 hover:border-purple-400 rounded-2xl py-2 px-2.5 text-center transition-all cursor-pointer">
-                                <span className="text-sm sm:text-base font-black text-slate-900 block">
-                                  ₹{hotel.hourlyRate6h}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-slate-500 block uppercase tracking-wider">
-                                  6 Hrs
-                                </span>
-                              </div>
-
-                              <div className="flex-1 bg-slate-50 hover:bg-purple-50 border border-slate-250 hover:border-purple-400 rounded-2xl py-2 px-2.5 text-center transition-all cursor-pointer">
-                                <span className="text-sm sm:text-base font-black text-slate-900 block">
-                                  ₹{hotel.hourlyRate12h}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-slate-500 block uppercase tracking-wider">
-                                  12 Hrs
-                                </span>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <div 
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  router.push(`/hotels/${hotel.slug || hotel.id}?stay=day`);
-                                }}
-                                className="flex-1 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-400 rounded-2xl py-2 px-2.5 text-center transition-all cursor-pointer active:scale-95"
-                              >
-                                <span className="text-sm sm:text-base font-black text-slate-900 block">
-                                  ₹{hotel.dayRate || hotel.hourlyRate12h || Math.max(799, Math.round(hotel.nightRate * 0.75))}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-slate-500 block uppercase tracking-wider">
-                                  ☀️ Day Stay
-                                </span>
-                              </div>
-
-                              <div 
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  router.push(`/hotels/${hotel.slug || hotel.id}?stay=night`);
-                                }}
-                                className="flex-1 bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-400 rounded-2xl py-2 px-2.5 text-center transition-all cursor-pointer active:scale-95"
-                              >
-                                <span className="text-sm sm:text-base font-black text-slate-900 block">
-                                  ₹{hotel.nightRate}
-                                </span>
-                                <span className="text-[9.5px] font-bold text-slate-500 block uppercase tracking-wider">
-                                  🌙 Night Stay
-                                </span>
-                              </div>
-                            </>
-                          )}
-
-                          <div className="flex items-center gap-1.5 pl-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                triggerWhatsApp(
-                                  hotel,
-                                  hotel.offersHourly !== false ? '3 Hours Stay' : 'Day / Night Stay',
-                                  hotel.offersHourly !== false ? hotel.hourlyRate3h : hotel.nightRate
-                                );
-                              }}
-                              className="p-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded-xl transition-all cursor-pointer shadow-2xs"
-                              title="WhatsApp Hotel"
-                            >
-                              <MessageSquare className="w-4 h-4" />
-                            </button>
-
-                            <a
-                              href={`tel:${hotel.phone}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                recordHotelClick(hotel.id, 'call');
-                              }}
-                              className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl transition-all cursor-pointer border border-slate-200"
-                              title="Call Reception"
-                            >
-                              <Phone className="w-4 h-4" />
-                            </a>
-                          </div>
+                        {/* Soft Purple Perk Pills (Single Line) */}
+                        <div className="flex items-center gap-1.5 flex-nowrap overflow-x-auto scrollbar-none">
+                          <span className="bg-purple-50 text-slate-700 text-[10px] sm:text-[10.5px] font-medium px-2 py-1 rounded-full inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <span className="text-emerald-600 font-bold">✓</span> Couple Friendly
+                          </span>
+                          <span className="bg-purple-50 text-slate-700 text-[10px] sm:text-[10.5px] font-medium px-2 py-1 rounded-full inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <span className="text-emerald-600 font-bold">✓</span> Accepts Local ID
+                          </span>
+                          <span className="bg-purple-50 text-slate-700 text-[10px] sm:text-[10.5px] font-medium px-2 py-1 rounded-full inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <span className="text-emerald-600 font-bold">✓</span> Pay at Hotel
+                          </span>
                         </div>
                       </div>
+
+                      {/* Brevistay Price Layout: Hourly 3-Box OR Full-Day Nightly Line */}
+                      {hotel.offersHourly !== false && activeTab !== 'DayNight' ? (
+                        <div className="grid grid-cols-3 gap-2 pt-1">
+                          <div className="border border-slate-300 hover:border-purple-700 rounded-xl py-2 text-center transition-colors">
+                            <span className="text-[15px] font-bold text-slate-900 block leading-tight tabular-nums">
+                              ₹{hotel.hourlyRate3h}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500 block mt-0.5">
+                              3Hrs
+                            </span>
+                          </div>
+                          <div className="border border-slate-300 hover:border-purple-700 rounded-xl py-2 text-center transition-colors">
+                            <span className="text-[15px] font-bold text-slate-900 block leading-tight tabular-nums">
+                              ₹{hotel.hourlyRate6h}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500 block mt-0.5">
+                              6Hrs
+                            </span>
+                          </div>
+                          <div className="border border-slate-300 hover:border-purple-700 rounded-xl py-2 text-center transition-colors">
+                            <span className="text-[15px] font-bold text-slate-900 block leading-tight tabular-nums">
+                              ₹{hotel.hourlyRate12h}
+                            </span>
+                            <span className="text-[11px] font-medium text-slate-500 block mt-0.5">
+                              12Hrs
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="border-t border-slate-100 pt-2.5 mt-1 space-y-1">
+                          <div className="text-right">
+                            <div className="flex items-baseline justify-end gap-1">
+                              <span className="text-lg font-bold text-slate-900 tabular-nums tracking-tight">
+                                ₹{hotel.nightRate}
+                              </span>
+                              <span className="text-xs font-normal text-slate-500">
+                                /night for 1 room
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-normal text-slate-400 block">
+                              ₹0 extra fees · Pay at Hotel
+                            </span>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -997,17 +902,14 @@ export default function HotelsPage() {
           </>
         )}
 
-        {/* Bottom Banner: Add Your Hotel (Slim & Compact) */}
-        <div 
-          style={{ background: 'linear-gradient(135deg, #180630 0%, #2b0c50 50%, #120424 100%)', color: '#ffffff' }}
-          className="rounded-2xl p-3.5 sm:p-4 mt-6 border border-amber-400/30 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-left"
-        >
-          <div className="space-y-0.5">
-            <h3 className="text-xs sm:text-sm font-black text-white">
+        {/* Bottom Registration Banner (Unified Clean Style) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
               Are you a Hotel or Lodge Owner in Boisar?
             </h3>
-            <p className="text-[10.5px] text-purple-200">
-              List your rooms on Majh Boisar and get instant hourly day-stay &amp; night bookings.
+            <p className="text-xs text-slate-500 mt-0.5">
+              List your rooms for free and get direct hourly &amp; night bookings.
             </p>
           </div>
 
@@ -1021,10 +923,10 @@ export default function HotelsPage() {
               }
               setIsAddHotelOpen(true);
             }}
-            className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1 shrink-0 active:scale-95 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5 text-slate-950" />
-            <span>Add Your Hotel</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Register Hotel</span>
           </button>
         </div>
 
@@ -1037,8 +939,8 @@ export default function HotelsPage() {
       {quickBookHotel && (
         <div className="fixed inset-0 z-[500] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl relative border border-slate-200 p-5 sm:p-6 text-left max-h-[90vh] overflow-y-auto overscroll-contain">
-            
-            <button 
+
+            <button
               onClick={() => { setQuickBookHotel(null); setConfirmedPass(null); }}
               className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
             >
@@ -1047,13 +949,13 @@ export default function HotelsPage() {
 
             {!confirmedPass ? (
               <form onSubmit={handleBookingSubmit} className="space-y-4">
-                
+
                 {/* Hotel Header */}
                 <div className="flex items-center gap-3 border-b border-slate-100 pb-3 pr-8">
-                  <img 
-                    src={quickBookHotel.gallery[0]} 
-                    alt={quickBookHotel.name} 
-                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" 
+                  <img
+                    src={quickBookHotel.gallery[0]}
+                    alt={quickBookHotel.name}
+                    className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0"
                   />
                   <div className="min-w-0">
                     <span className="text-[9px] font-black uppercase text-purple-900 bg-purple-50 px-2 py-0.5 rounded">
@@ -1081,11 +983,10 @@ export default function HotelsPage() {
                           type="button"
                           key={slot.id}
                           onClick={() => setSelectedSlotDuration(slot.id as any)}
-                          className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
-                            selectedSlotDuration === slot.id || (slot.id === 'night' && selectedSlotDuration !== 'day')
+                          className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${selectedSlotDuration === slot.id || (slot.id === 'night' && selectedSlotDuration !== 'day')
                               ? 'bg-purple-900 text-white font-black border-purple-950 shadow-xs'
                               : 'bg-slate-50 text-slate-700 font-bold border-slate-200 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           <span className="text-xs block font-black">{slot.label}</span>
                           <span className={`text-[11px] block mt-0.5 ${(selectedSlotDuration === slot.id || (slot.id === 'night' && selectedSlotDuration !== 'day')) ? 'text-amber-300' : 'text-purple-900 font-black'}`}>
@@ -1106,11 +1007,10 @@ export default function HotelsPage() {
                           type="button"
                           key={slot.id}
                           onClick={() => setSelectedSlotDuration(slot.id as any)}
-                          className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${
-                            selectedSlotDuration === slot.id
+                          className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer ${selectedSlotDuration === slot.id
                               ? 'bg-purple-900 text-white font-black border-purple-950 shadow-xs'
                               : 'bg-slate-50 text-slate-700 font-bold border-slate-200 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           <span className="text-xs block font-black">{slot.label}</span>
                           <span className={`text-[10px] block mt-0.5 ${selectedSlotDuration === slot.id ? 'text-amber-300' : 'text-purple-900'}`}>
@@ -1218,13 +1118,12 @@ export default function HotelsPage() {
                           setPaymentMode('Pay at Hotel');
                         }
                       }}
-                      className={`p-2.5 rounded-xl border-2 transition-all flex flex-col justify-between ${
-                        (quickBookHotel as any).isPayAtHotelAvailable === false
+                      className={`p-2.5 rounded-xl border-2 transition-all flex flex-col justify-between ${(quickBookHotel as any).isPayAtHotelAvailable === false
                           ? 'opacity-40 cursor-not-allowed bg-slate-100 border-slate-200'
                           : paymentMode === 'Pay at Hotel'
-                          ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/20 cursor-pointer'
-                          : 'border-slate-200 hover:border-slate-300 bg-white cursor-pointer'
-                      }`}
+                            ? 'border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/20 cursor-pointer'
+                            : 'border-slate-200 hover:border-slate-300 bg-white cursor-pointer'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-black text-slate-900 flex items-center gap-1">
@@ -1242,11 +1141,10 @@ export default function HotelsPage() {
                     {/* Pay Online */}
                     <div
                       onClick={() => setPaymentMode('Online')}
-                      className={`p-2.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                        paymentMode === 'Online'
+                      className={`p-2.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${paymentMode === 'Online'
                           ? 'border-purple-900 bg-purple-50/80 ring-2 ring-purple-900/20'
                           : 'border-slate-200 hover:border-slate-300 bg-white'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-black text-slate-900 flex items-center gap-1">
@@ -1272,9 +1170,9 @@ export default function HotelsPage() {
                     <span className="text-xl font-black text-white">
                       ₹{selectedSlotDuration === '3h' ? quickBookHotel.hourlyRate3h
                         : selectedSlotDuration === '6h' ? quickBookHotel.hourlyRate6h
-                        : selectedSlotDuration === '12h' ? quickBookHotel.hourlyRate12h
-                        : selectedSlotDuration === 'day' ? (quickBookHotel.dayRate || quickBookHotel.hourlyRate12h || quickBookHotel.nightRate)
-                        : quickBookHotel.nightRate}
+                          : selectedSlotDuration === '12h' ? quickBookHotel.hourlyRate12h
+                            : selectedSlotDuration === 'day' ? (quickBookHotel.dayRate || quickBookHotel.hourlyRate12h || quickBookHotel.nightRate)
+                              : quickBookHotel.nightRate}
                     </span>
                   </div>
                   <button
@@ -1300,7 +1198,7 @@ export default function HotelsPage() {
                   <p className="text-xs text-slate-500 mt-0.5">Show this pass at reception upon arrival.</p>
                 </div>
 
-                <div 
+                <div
                   style={{ background: 'linear-gradient(145deg, #140526 0%, #250a48 50%, #10031f 100%)', color: '#ffffff' }}
                   className="rounded-2xl p-4 text-left space-y-2.5 border border-purple-700/60 shadow-xl text-white"
                 >
@@ -1370,28 +1268,94 @@ export default function HotelsPage() {
       )}
 
       {/* ========================================================
-          ADD HOTEL MODAL (FOR LOCAL HOTELIERS - MULTI-ROOM & GALLERY)
+          FULL-PAGE 4-STEP HOTEL REGISTRATION WIZARD
       ======================================================== */}
       {isAddHotelOpen && (
-        <div className="fixed inset-0 z-[500] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl relative border border-purple-200/80 p-5 sm:p-6 text-left max-h-[92vh] overflow-y-auto space-y-4 overscroll-contain">
-            
-            <button 
-              onClick={() => setIsAddHotelOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        <div className="fixed inset-0 z-[500] bg-[#f8f6ff] overflow-y-auto flex flex-col text-left">
+          {/* Sticky Full-Page Header with Progress Steps */}
+          <div className="sticky top-0 z-20 bg-white border-b border-purple-100 px-4 sm:px-6 pt-3 pb-3 shadow-2xs">
+            <div className="max-w-3xl mx-auto space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (addHotelStep > 1) {
+                        setAddHotelStep((prev) => (prev - 1) as 1 | 2 | 3 | 4);
+                      } else {
+                        setIsAddHotelOpen(false);
+                        setAddHotelStep(1);
+                      }
+                    }}
+                    aria-label="Go back"
+                    className="w-9 h-9 rounded-full border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                  >
+                    <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+                  </button>
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                      List Your Hotel on Majh Boisar
+                    </h2>
+                    <p className="text-[11px] text-purple-900 font-semibold truncate">
+                      Step {addHotelStep} of 4 · {addHotelStep === 1 ? 'Basic Info & Contact' : addHotelStep === 2 ? 'Hotel Photos' : addHotelStep === 3 ? 'Rooms & Pricing' : 'Amenities & Rules'}
+                    </p>
+                  </div>
+                </div>
 
-            <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3 pr-8">
-              <Building2 className="w-6 h-6 text-amber-500 shrink-0" />
-              <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase tracking-wider">List Your Hotel on Majh Boisar</h3>
-                <p className="text-[11px] text-slate-500 font-bold">Add rooms, hourly tariffs, gallery photos &amp; reach thousands of Boisar visitors</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAddHotelOpen(false);
+                    setAddHotelStep(1);
+                  }}
+                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  aria-label="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Clean 4-Step Progress Bar with Readable Labels */}
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { num: 1, label: 'Basic Info' },
+                  { num: 2, label: 'Photos' },
+                  { num: 3, label: 'Pricing' },
+                  { num: 4, label: 'Rules' },
+                ].map((s) => (
+                  <button
+                    key={s.num}
+                    type="button"
+                    onClick={() => {
+                      if (s.num <= addHotelStep || (newHotelForm.name.trim() && newHotelForm.phone.trim())) {
+                        setAddHotelStep(s.num as 1 | 2 | 3 | 4);
+                      }
+                    }}
+                    className="flex flex-col gap-1 text-left cursor-pointer"
+                  >
+                    <span
+                      className={`h-2 w-full rounded-full transition-all ${
+                        s.num <= addHotelStep ? 'bg-purple-900' : 'bg-purple-100'
+                      }`}
+                    />
+                    <span
+                      className={`text-[10px] sm:text-xs font-bold truncate ${
+                        s.num <= addHotelStep ? 'text-purple-900' : 'text-slate-400'
+                      }`}
+                    >
+                      {s.num}. {s.label}
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
+          </div>
 
-            <form 
+          {/* Spacious Centered Full-Page Content */}
+          <div className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+            <div className="bg-white rounded-2xl border border-purple-100 shadow-xs p-4 sm:p-7 space-y-5">
+
+            <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (!newHotelForm.name || !newHotelForm.phone) {
@@ -1446,17 +1410,17 @@ export default function HotelsPage() {
                     return {
                       name: norm,
                       icon: norm === 'Wi-Fi' ? 'Wifi' :
-                            norm === 'AC' ? 'AirVent' :
-                            norm === 'Parking' ? 'Car' :
+                        norm === 'AC' ? 'AirVent' :
+                          norm === 'Parking' ? 'Car' :
                             norm === 'TV' ? 'Tv' :
-                            norm === 'Hot Water' ? 'Droplets' :
-                            norm === 'Clean Linens' ? 'Bed' :
-                            norm === 'Power Backup' ? 'Zap' :
-                            norm === 'Elevator / Lift' ? 'Building' :
-                            norm === 'Room Service' ? 'Coffee' :
-                            norm === 'CCTV Security' ? 'Shield' :
-                            norm === 'Swimming Pool' ? 'Waves' :
-                            norm === 'Restaurant' ? 'Utensils' : 'Sparkles'
+                              norm === 'Hot Water' ? 'Droplets' :
+                                norm === 'Clean Linens' ? 'Bed' :
+                                  norm === 'Power Backup' ? 'Zap' :
+                                    norm === 'Elevator / Lift' ? 'Building' :
+                                      norm === 'Room Service' ? 'Coffee' :
+                                        norm === 'CCTV Security' ? 'Shield' :
+                                          norm === 'Swimming Pool' ? 'Waves' :
+                                            norm === 'Restaurant' ? 'Utensils' : 'Sparkles'
                     };
                   }),
                   description: newHotelForm.description || 'Verified local hotel listed on Majh Boisar directory offering air-conditioned rooms, swift check-ins, complete privacy, and comfortable stays.',
@@ -1626,31 +1590,31 @@ export default function HotelsPage() {
               }}
               className="space-y-4 text-xs"
             >
-              {/* SECTION 1: HOTEL BASICS */}
-              <div className="space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
+              {/* SECTION 1: HOTEL BASICS (STEP 1) */}
+              <div className={`${addHotelStep === 1 ? 'block' : 'hidden'} space-y-4 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200`}>
+                <span className="text-sm font-bold text-purple-900 block">
                   1. Hotel Basic &amp; Contact Information
                 </span>
 
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Hotel Name *</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Hotel Name *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Hotel Grand Boisar / Sea View Resort"
                     value={newHotelForm.name}
                     onChange={(e) => setNewHotelForm({ ...newHotelForm, name: e.target.value })}
-                    className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Category</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Category</label>
                     <select
                       value={newHotelForm.category}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, category: e.target.value })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600 cursor-pointer"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700 cursor-pointer"
                     >
                       <option value="Executive">Executive / 3-Star</option>
                       <option value="Luxury">Luxury Resort</option>
@@ -1663,32 +1627,32 @@ export default function HotelsPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Area in Boisar *</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Area in Boisar *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Ostwal Empire / Salwad / Station Road"
                       value={newHotelForm.location}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, location: e.target.value })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Full Address &amp; Landmark</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Full Address &amp; Landmark</label>
                   <input
                     type="text"
                     placeholder="e.g. Near Reliance Trends, Ostwal Empire Main Avenue, Boisar West"
                     value={newHotelForm.address}
                     onChange={(e) => setNewHotelForm({ ...newHotelForm, address: e.target.value })}
-                    className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Reception Phone Number *</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Reception Phone Number *</label>
                     <input
                       type="tel"
                       required
@@ -1696,67 +1660,67 @@ export default function HotelsPage() {
                       placeholder="10-digit mobile number"
                       value={newHotelForm.phone}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, phone: e.target.value.replace(/\D/g, '') })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600 font-mono"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700 font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">WhatsApp Booking Number</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">WhatsApp Booking Number</label>
                     <input
                       type="tel"
                       maxLength={10}
                       placeholder="WhatsApp number"
                       value={newHotelForm.whatsapp}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, whatsapp: e.target.value.replace(/\D/g, '') })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600 font-mono"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700 font-mono"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* SECTION 2: TAGLINE & NEARBY DISTANCES (NO BLOATED DESCRIPTION) */}
-              <div className="space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
-                <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
+              {/* SECTION 2: TAGLINE & NEARBY DISTANCES (STEP 1) */}
+              <div className={`${addHotelStep === 1 ? 'block' : 'hidden'} space-y-4 bg-slate-50/80 p-4 sm:p-5 rounded-2xl border border-slate-200`}>
+                <span className="text-sm font-bold text-purple-900 block">
                   2. Tagline &amp; Nearby Distances
                 </span>
 
                 <div>
-                  <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Catchy Tagline / Headline</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">Catchy Tagline / Headline</label>
                   <input
                     type="text"
                     placeholder="e.g. Luxury Comfort Stay & Flexible Hourly Day-Rest in Boisar"
                     value={newHotelForm.tagline}
                     onChange={(e) => setNewHotelForm({ ...newHotelForm, tagline: e.target.value })}
-                    className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Distance to Boisar Railway Station</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Distance to Boisar Railway Station</label>
                     <input
                       type="text"
                       placeholder="e.g. 3 mins to Boisar Station"
                       value={newHotelForm.stationDistance}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, stationDistance: e.target.value })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[9px] font-bold text-slate-600 mb-1 uppercase">Distance to Tarapur MIDC</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Distance to Tarapur MIDC</label>
                     <input
                       type="text"
                       placeholder="e.g. 5 mins to Tarapur MIDC"
                       value={newHotelForm.midcDistance}
                       onChange={(e) => setNewHotelForm({ ...newHotelForm, midcDistance: e.target.value })}
-                      className="w-full bg-white border border-slate-250 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-purple-600"
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:border-purple-700"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* SECTION 3: PHOTO GALLERY (REAL PHOTO UPLOAD DROPZONE) */}
-              <div className="space-y-3 bg-purple-50/40 p-4 rounded-2xl border border-purple-200">
+              {/* SECTION 3: PHOTO GALLERY (STEP 2) */}
+              <div className={`${addHotelStep === 2 ? 'block' : 'hidden'} space-y-3 bg-purple-50/40 p-4 rounded-2xl border border-purple-200`}>
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
                     3. Hotel Photo Gallery ({uploadedGalleryPhotos.length} Photos)
@@ -1832,8 +1796,8 @@ export default function HotelsPage() {
                 )}
               </div>
 
-              {/* SECTION 4: AC & NON-AC ROOM TARIFFS */}
-              <div className="space-y-3 bg-purple-50/40 p-4 rounded-2xl border border-purple-200">
+              {/* SECTION 4: AC & NON-AC ROOM TARIFFS (STEP 3) */}
+              <div className={`${addHotelStep === 3 ? 'block' : 'hidden'} space-y-3 bg-purple-50/40 p-4 rounded-2xl border border-purple-200`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-xs font-black text-purple-950 uppercase tracking-wider block">
@@ -1852,19 +1816,18 @@ export default function HotelsPage() {
                       <span>⏱️</span> Do you offer Hourly Booking (3h / 6h / 12h)?
                     </span>
                     <p className="text-[10px] text-slate-500 font-medium">
-                      {offersHourly 
-                        ? 'Hourly booking is ON. Guests can book 3h, 6h, 12h, Full Day or Overnight stays.' 
+                      {offersHourly
+                        ? 'Hourly booking is ON. Guests can book 3h, 6h, 12h, Full Day or Overnight stays.'
                         : 'Hourly booking is OFF. Only Day Stay & Night Stay rates will be offered to guests.'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setOffersHourly(!offersHourly)}
-                    className={`px-3.5 py-1.5 rounded-xl font-black text-xs transition-all cursor-pointer shadow-xs shrink-0 ${
-                      offersHourly
+                    className={`px-3.5 py-1.5 rounded-xl font-black text-xs transition-all cursor-pointer shadow-xs shrink-0 ${offersHourly
                         ? 'bg-purple-900 text-white shadow-md'
                         : 'bg-slate-100 text-slate-700 border border-slate-300'
-                    }`}
+                      }`}
                   >
                     {offersHourly ? '✓ YES (Hourly Stays)' : 'NO (Day & Night Only)'}
                   </button>
@@ -2229,8 +2192,8 @@ export default function HotelsPage() {
                 </div>
               </div>
 
-              {/* SECTION 5: ROOM AMENITIES SELECTION */}
-              <div className="space-y-2.5 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
+              {/* SECTION 5: ROOM AMENITIES SELECTION (STEP 4) */}
+              <div className={`${addHotelStep === 4 ? 'block' : 'hidden'} space-y-2.5 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200`}>
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
                     5. Select Room Amenities ({newHotelForm.amenitiesList.length} selected)
@@ -2271,11 +2234,10 @@ export default function HotelsPage() {
                             });
                           }
                         }}
-                        className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
-                          isSelected 
-                            ? 'bg-purple-900 text-white border-purple-950 shadow-2xs' 
+                        className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${isSelected
+                            ? 'bg-purple-900 text-white border-purple-950 shadow-2xs'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
-                        }`}
+                          }`}
                       >
                         <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-white' : 'text-slate-500'}`} />
                         <span className="truncate">{amenity.label}</span>
@@ -2325,8 +2287,8 @@ export default function HotelsPage() {
                 </div>
               </div>
 
-              {/* SECTION 6: OFFICIAL STAY TIMINGS */}
-              <div className="space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
+              {/* SECTION 6: OFFICIAL STAY TIMINGS (STEP 4) */}
+              <div className={`${addHotelStep === 4 ? 'block' : 'hidden'} space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200`}>
                 <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
                   6. Official Stay Timings &amp; Check-In Windows
                 </span>
@@ -2364,8 +2326,8 @@ export default function HotelsPage() {
                 </div>
               </div>
 
-              {/* SECTION 7: HOUSE RULES & GUIDELINES */}
-              <div className="space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200">
+              {/* SECTION 7: HOUSE RULES & GUIDELINES (STEP 4) */}
+              <div className={`${addHotelStep === 4 ? 'block' : 'hidden'} space-y-3 bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
                   <div>
                     <span className="text-[10px] font-black text-purple-900 uppercase tracking-wider block">
@@ -2442,11 +2404,10 @@ export default function HotelsPage() {
                             setNewHotelForm({ ...newHotelForm, rulesList: deduplicateRules([...updated, ruleText]) });
                           }
                         }}
-                        className={`p-2.5 rounded-xl border text-xs font-bold text-left flex items-start justify-between gap-2 cursor-pointer transition-all ${
-                          isSelected
+                        className={`p-2.5 rounded-xl border text-xs font-bold text-left flex items-start justify-between gap-2 cursor-pointer transition-all ${isSelected
                             ? 'bg-emerald-50 border-emerald-300 text-emerald-950 shadow-2xs'
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-100'
-                        }`}
+                          }`}
                       >
                         <span className="flex items-start gap-1.5">
                           <span className="text-emerald-700 font-black shrink-0">{isSelected ? '✓' : '+'}</span>
@@ -2542,24 +2503,54 @@ export default function HotelsPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsAddHotelOpen(false)}
-                  className="flex-1 bg-white border border-slate-250 hover:bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 bg-purple-900 hover:bg-purple-950 text-white font-black text-xs py-2.5 rounded-xl shadow-md transition-all cursor-pointer"
-                >
-                  Publish Hotel &amp; Rooms Listing
-                </button>
+              {/* Step Navigation Action Buttons */}
+              <div className="flex gap-3 pt-4 border-t border-slate-100">
+                {addHotelStep > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setAddHotelStep((prev) => (prev - 1) as 1 | 2 | 3 | 4)}
+                    className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer transition-colors"
+                  >
+                    ← Back
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsAddHotelOpen(false);
+                      setAddHotelStep(1);
+                    }}
+                    className="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm py-3 rounded-xl cursor-pointer transition-colors"
+                  >
+                    Cancel
+                  </button>
+                )}
+
+                {addHotelStep < 4 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (addHotelStep === 1 && (!newHotelForm.name.trim() || !newHotelForm.phone.trim())) {
+                        alert('Please enter Hotel Name and Reception Phone Number to continue.');
+                        return;
+                      }
+                      setAddHotelStep((prev) => (prev + 1) as 1 | 2 | 3 | 4);
+                    }}
+                    className="flex-1 bg-purple-900 hover:bg-purple-950 text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer"
+                  >
+                    Next Step →
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    className="flex-1 bg-purple-900 hover:bg-purple-950 text-white font-bold text-xs sm:text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer"
+                  >
+                    Publish Hotel Listing
+                  </button>
+                )}
               </div>
             </form>
-
+            </div>
           </div>
         </div>
       )}

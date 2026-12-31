@@ -153,6 +153,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `${categoryName.toLowerCase()} in ostwal empire boisar`,
       `${categoryName.toLowerCase()} in tarapur midc`,
       `boisar ${slugKeyword} contact number`,
+      `${categoryName.toLowerCase()} in boisar west`,
+      `${categoryName.toLowerCase()} in boisar east`,
       `${categoryName.toLowerCase()} palghar`,
       'majh boisar directory',
     ],
@@ -240,36 +242,56 @@ export default async function CategorySEOPage({ params, searchParams }: Props) {
   }
 
 
-  // Schema.org Structured Data
+  // Schema.org Structured Data (CollectionPage + ItemList + All Boisar Areas)
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    'itemListElement': businesses.slice(0, 10).map((b, index) => ({
-      '@type': 'ListItem',
-      'position': index + 1,
-      'item': {
-        '@type': 'LocalBusiness',
-        'name': b.name,
-        'image': b.image || 'https://www.majhboisar.in/majh-boisar-mb-logo.png',
-        'telephone': b.phone || '+91-9876543210',
-        'address': {
-          '@type': 'PostalAddress',
-          'streetAddress': b.address,
-          'addressLocality': 'Boisar',
-          'addressRegion': 'Maharashtra',
-          'postalCode': '401501',
-          'addressCountry': 'IN'
-        },
-        ...(b.rating && b.rating > 0 ? {
-          'aggregateRating': {
-            '@type': 'AggregateRating',
-            'ratingValue': b.rating.toString(),
-            'reviewCount': (b.reviewCount && b.reviewCount > 0 ? b.reviewCount : 1).toString()
-          }
-        } : {}),
-        'url': `https://www.majhboisar.in/business/${b.slug || b.id}`
-      }
-    }))
+    '@type': 'CollectionPage',
+    'name': `Best ${categoryName} in Boisar`,
+    'description': `Verified list of ${categoryName.toLowerCase()} in Boisar, Tarapur MIDC & Palghar (401501).`,
+    'url': `https://www.majhboisar.in/category/${encodeURIComponent(resolvedParams.cat)}`,
+    'isPartOf': {
+      '@type': 'WebSite',
+      'name': 'Majh Boisar',
+      'url': 'https://www.majhboisar.in',
+    },
+    'about': {
+      '@type': 'Thing',
+      'name': `${categoryName} in Boisar`,
+    },
+    'areaServed': [
+      'Boisar', 'Boisar West', 'Boisar East', 'Tarapur MIDC', 'Ostwal Empire',
+      'Navapur Road', 'Boisar Railway Station Road', 'Saravali', 'Salwad', 'Betegaon', 'Pasthal', 'Palghar'
+    ].map((place) => ({ '@type': 'Place', 'name': `${place}, Maharashtra 401501` })),
+    'mainEntity': {
+      '@type': 'ItemList',
+      'numberOfItems': businesses.length,
+      'itemListElement': businesses.slice(0, 15).map((b, index) => ({
+        '@type': 'ListItem',
+        'position': index + 1,
+        'item': {
+          '@type': 'LocalBusiness',
+          'name': b.name,
+          'image': b.image || 'https://www.majhboisar.in/majh-boisar-mb-logo.png',
+          'telephone': b.phone || '+91-9876543210',
+          'address': {
+            '@type': 'PostalAddress',
+            'streetAddress': b.address,
+            'addressLocality': 'Boisar',
+            'addressRegion': 'Maharashtra',
+            'postalCode': '401501',
+            'addressCountry': 'IN'
+          },
+          ...(b.rating && b.rating > 0 ? {
+            'aggregateRating': {
+              '@type': 'AggregateRating',
+              'ratingValue': b.rating.toString(),
+              'reviewCount': (b.reviewCount && b.reviewCount > 0 ? b.reviewCount : 1).toString()
+            }
+          } : {}),
+          'url': `https://www.majhboisar.in/business/${b.slug || b.id}`
+        }
+      }))
+    }
   };
 
   const breadcrumbLd = {

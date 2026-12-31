@@ -115,7 +115,7 @@ export default function Navbar() {
               setHasUserListing(true);
               return;
             }
-          } catch (e) {}
+          } catch (e) { }
         }
         try {
           const userHotels = JSON.parse(localStorage.getItem('majh_boisar_user_hotels') || '[]');
@@ -123,7 +123,7 @@ export default function Navbar() {
             setHasUserListing(true);
             return;
           }
-        } catch (e) {}
+        } catch (e) { }
       }
       setHasUserListing(false);
     };
@@ -370,17 +370,28 @@ export default function Navbar() {
     }
   ];
 
+  const hotelSeoSubroutes = [
+    '/hotels/couple-friendly',
+    '/hotels/hourly-stay',
+    '/hotels/near-railway-station',
+    '/hotels/near-tarapur-midc',
+  ];
+  const isHotelDetailPage =
+    pathname.startsWith('/hotels/') && !hotelSeoSubroutes.includes(pathname);
+
+  if (isHotelDetailPage) {
+    return null;
+  }
+
   return (
     <>
       <header
         style={{ backgroundColor: '#ffffff' }}
-        className={`sticky top-0 z-[150] bg-white transition-transform duration-300 ease-out will-change-transform overflow-visible pt-[env(safe-area-inset-top,0px)] ${
-        isHeaderShown ? 'translate-y-0' : '-translate-y-full shadow-none pointer-events-none'
-      } ${
-        isScrolled
-          ? 'shadow-[0_4px_25px_rgba(0,0,0,0.12)] border-b border-slate-300'
-          : 'border-b border-slate-200/90'
-      }`}>
+        className={`sticky top-0 z-[150] bg-white transition-transform duration-300 ease-out will-change-transform overflow-visible pt-[env(safe-area-inset-top,0px)] ${isHeaderShown ? 'translate-y-0' : '-translate-y-full shadow-none pointer-events-none'
+          } ${isScrolled
+            ? 'shadow-[0_4px_25px_rgba(0,0,0,0.12)] border-b border-slate-300'
+            : 'border-b border-slate-200/90'
+          }`}>
         <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-1.5 sm:gap-4 overflow-visible">
 
           {/* Logo Section */}
@@ -466,7 +477,7 @@ export default function Navbar() {
                   const isVehicleQuery = ['tempo', 'car', 'cab', 'taxi', 'bus', 'auto', 'rickshaw', 'riksha', 'travels', 'travel', 'driver', 'vehicle', 'shifting', 'chota hathi', 'bike'].some(k => qLower.includes(k) || (qLower.length >= 3 && k.startsWith(qLower)));
                   if (isVehicleQuery) {
                     return (
-                      <div 
+                      <div
                         onClick={() => {
                           setNavSearchQuery('');
                           setIsNavSearchFocused(false);
@@ -593,20 +604,19 @@ export default function Navbar() {
               hasUserListing ? (
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-teal-600 via-teal-700 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white border border-teal-500/30 text-xs font-black shadow-sm shadow-teal-700/25 transition-all hover:shadow-md active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
                   title="Business Dashboard"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5 text-white shrink-0" />
                   <span>Dashboard</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse ml-0.5"></span>
                 </Link>
               ) : (
                 <Link
                   href="/dashboard?register=true"
-                  className="btn-teal text-xs font-black px-3.5 py-1.5 rounded-lg hover:shadow-md transition-shadow flex items-center gap-1.5 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>List Your Business</span>
+                  <span>List Business</span>
                 </Link>
               )
             )}
@@ -712,10 +722,10 @@ export default function Navbar() {
                   }}
                   className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full hover:bg-slate-100 border border-slate-200/80 transition-all group cursor-pointer shadow-2xs"
                 >
-                  <div className="w-7 h-7 rounded-full bg-[#E0D7FE] text-[#6C47FF] flex items-center justify-center font-black text-xs shrink-0 border border-[#CDBEFE]">
+                  <div className="w-7 h-7 rounded-full bg-teal-50 text-teal-800 flex items-center justify-center font-bold text-xs shrink-0 border border-teal-200">
                     {userName ? userName.charAt(0).toUpperCase() : 'U'}
                   </div>
-                  <span className="text-xs font-extrabold text-slate-800 group-hover:text-purple-700 transition-colors max-w-[100px] truncate">
+                  <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700 transition-colors max-w-[100px] truncate">
                     {userName.split(' ')[0]}
                   </span>
                 </button>
@@ -726,10 +736,10 @@ export default function Navbar() {
                     setProfileDropdownOpen(false);
                     setHelpDropdownOpen(false);
                   }}
-                  className="w-9 h-9 rounded-full bg-[#E0D7FE] text-[#6C47FF] hover:bg-[#D5C6FE] border border-[#CDBEFE] flex items-center justify-center shadow-2xs active:scale-95 transition-all cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 flex items-center justify-center shadow-2xs active:scale-95 transition-all cursor-pointer"
                   title="Sign In"
                 >
-                  <User className="w-5 h-5 text-[#6C47FF] stroke-[2]" />
+                  <User className="w-4 h-4 text-teal-800 stroke-[2.2]" />
                 </button>
               )}
 
@@ -940,17 +950,16 @@ export default function Navbar() {
               hasUserListing ? (
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-teal-600 via-teal-700 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white border border-teal-500/30 text-xs font-black shadow-sm shadow-teal-700/25 transition-all active:scale-95 shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
                   title="Business Dashboard"
                 >
                   <LayoutDashboard className="w-3.5 h-3.5 text-white shrink-0" />
                   <span>Dashboard</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse ml-0.5"></span>
                 </Link>
               ) : (
                 <Link
                   href="/dashboard?register=true"
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-black shadow-2xs transition-all active:scale-95 shrink-0"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>List Business</span>
@@ -964,16 +973,16 @@ export default function Navbar() {
                 setMobileMenuOpen(!mobileMenuOpen);
               }}
               aria-label={isLoggedIn ? "Account Profile Menu" : "Open Navigation Menu"}
-              className="w-10 h-10 rounded-full bg-[#E0D7FE] text-[#6C47FF] hover:bg-[#D5C6FE] active:scale-95 border border-[#CDBEFE] flex items-center justify-center shadow-2xs transition-all cursor-pointer touch-manipulation"
+              className="w-9 h-9 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 active:scale-95 border border-teal-200 flex items-center justify-center transition-all cursor-pointer touch-manipulation"
             >
               {mobileMenuOpen ? (
-                <X className="w-5 h-5 text-[#6C47FF] stroke-[2.2]" />
+                <X className="w-4 h-4 text-teal-800 stroke-[2.2]" />
               ) : isLoggedIn ? (
-                <span className="font-black text-sm">
+                <span className="font-extrabold text-xs">
                   {userName ? userName.charAt(0).toUpperCase() : 'U'}
                 </span>
               ) : (
-                <Menu className="w-5 h-5 stroke-[2.2] text-[#6C47FF]" />
+                <Menu className="w-4 h-4 stroke-[2.2] text-teal-800" />
               )}
             </button>
           </div>
@@ -989,48 +998,38 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
           />
 
-          {/* Slide-over Right Panel (Matching clean rounded card design) */}
+          {/* Slide-over Right Panel (Compact & Clean) */}
           <div
             id="profile-nav-drawer"
             style={{ overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}
-            className="fixed inset-y-0 right-0 w-full sm:w-[380px] max-w-[92vw] sm:max-w-full bg-[#FAFAFA] rounded-l-[32px] shadow-2xl overflow-y-auto overscroll-contain touch-pan-y z-[100000] flex flex-col justify-between animate-in slide-in-from-right duration-250"
+            className="fixed inset-y-0 right-0 w-full sm:w-[330px] max-w-[85vw] sm:max-w-full bg-slate-50 rounded-l-3xl shadow-2xl overflow-y-auto overscroll-contain touch-pan-y z-[100000] flex flex-col justify-between animate-in slide-in-from-right duration-200"
           >
-            <div className="w-full space-y-3.5 p-4 sm:p-5 pt-[max(16px,env(safe-area-inset-top))] pb-[max(32px,calc(2rem+env(safe-area-inset-bottom)))]">
-              {/* Header Title with Back Arrow & Close Button */}
-              <div className="flex items-center justify-between pb-2 pt-0.5 border-b border-slate-200/60 mb-2">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setMobileMenuOpen(false)}
-                    aria-label="Back"
-                    className="p-1.5 -ml-1 rounded-full hover:bg-slate-200/70 transition-colors cursor-pointer text-slate-800"
-                  >
-                    <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
-                  </button>
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-                    Menu
-                  </h2>
-                </div>
+            <div className="w-full space-y-3 p-3.5 sm:p-4 pt-[max(14px,env(safe-area-inset-top))] pb-[max(24px,calc(1.5rem+env(safe-area-inset-bottom)))]">
+              {/* Header */}
+              <div className="flex items-center justify-between px-1 pb-1">
+                <h2 className="text-base font-bold text-slate-900 tracking-tight">
+                  Menu
+                </h2>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close"
-                  className="p-1.5 rounded-full hover:bg-slate-200/70 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white border border-slate-200/80 hover:bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <X className="w-5 h-5 stroke-[2]" />
+                  <X className="w-4 h-4 stroke-[2.2]" />
                 </button>
               </div>
 
-              {/* 1. Welcome Card / User Header */}
+              {/* 1. User Card */}
               {isLoggedIn ? (
-                <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-black text-base shrink-0 border border-teal-200 shadow-2xs">
+                <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center font-extrabold text-sm shrink-0 border border-teal-200">
                       {userName ? userName.charAt(0).toUpperCase() : 'U'}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 leading-tight truncate">{userName || 'User'}</p>
-                      <p className="text-xs text-slate-500 font-medium truncate mt-0.5">{loggedInUser?.phone || '+91 9307294733'}</p>
+                      <p className="text-[13px] font-bold text-slate-900 leading-tight truncate">{userName || 'User'}</p>
+                      <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">{loggedInUser?.phone || '+91 9307294733'}</p>
                     </div>
                   </div>
                   <button
@@ -1042,16 +1041,16 @@ export default function Navbar() {
                       setSettingsModalOpen(true);
                       setMobileMenuOpen(false);
                     }}
-                    className="text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3.5 py-1.5 rounded-xl transition-colors shrink-0 cursor-pointer"
+                    className="text-[11px] font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
                   >
                     Edit
                   </button>
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+                <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 leading-tight">Welcome to Majh Boisar</h3>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5">Sign in to manage your listings</p>
+                    <h3 className="text-[13px] font-bold text-slate-900 leading-tight">Welcome</h3>
+                    <p className="text-[11px] text-slate-500 font-medium mt-0.5">Sign in to manage listings</p>
                   </div>
                   <button
                     type="button"
@@ -1059,16 +1058,15 @@ export default function Navbar() {
                       setMobileMenuOpen(false);
                       setLoginModalOpen(true);
                     }}
-                    className="bg-[#005B52] hover:bg-[#004740] active:scale-95 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-2xs transition-all shrink-0 cursor-pointer"
+                    className="bg-[#005B52] hover:bg-[#004740] active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-2xs transition-all shrink-0 cursor-pointer"
                   >
                     Sign In
                   </button>
                 </div>
               )}
 
-              {/* 2. Primary Navigation Group (Bookings, Dashboard/Register, Property, Advertise) */}
+              {/* 2. Quick Actions */}
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden divide-y divide-slate-100">
-                {/* View all bookings (Visible only when user has bookings) */}
                 {userHotelPassCount > 0 && (
                   <button
                     type="button"
@@ -1076,41 +1074,43 @@ export default function Navbar() {
                       setMobileMenuOpen(false);
                       setIsHotelPassesModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <Receipt className="w-5 h-5 text-slate-600 stroke-[1.8]" />
-                      <span className="text-sm font-medium text-slate-800">View all bookings</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-black bg-teal-600 text-white px-2 py-0.5 rounded-full">
-                        {userHotelPassCount} active
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <Receipt className="w-4 h-4 stroke-[1.9]" />
                       </span>
-                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                      <span className="text-[13px] font-semibold text-slate-800">My Bookings</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded-full">
+                        {userHotelPassCount}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                     </div>
                   </button>
                 )}
 
-                {/* My Business Dashboard / List Your Business */}
                 <Link
                   href={hasUserListing ? "/dashboard" : "/dashboard?register=true"}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    {hasUserListing ? (
-                      <LayoutDashboard className="w-5 h-5 text-[#00897B] stroke-[1.8]" />
-                    ) : (
-                      <Building2 className="w-5 h-5 text-[#00897B] stroke-[1.8]" />
-                    )}
-                    <span className="text-sm font-medium text-slate-800">
-                      {hasUserListing ? 'My Business Dashboard' : 'List Your Business'}
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      {hasUserListing ? (
+                        <LayoutDashboard className="w-4 h-4 stroke-[1.9]" />
+                      ) : (
+                        <Building2 className="w-4 h-4 stroke-[1.9]" />
+                      )}
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">
+                      {hasUserListing ? 'Business Dashboard' : 'List Your Business'}
                     </span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
 
-                {/* Post a Property */}
                 <Link
                   href="/properties?postProperty=true"
                   onClick={() => {
@@ -1119,121 +1119,111 @@ export default function Navbar() {
                       window.dispatchEvent(new CustomEvent('majh_boisar_open_post_property'));
                     }
                   }}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <Home className="w-5 h-5 text-[#E65100] stroke-[1.8]" />
-                    <span className="text-sm font-medium text-slate-800">Post a Property</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <Home className="w-4 h-4 stroke-[1.9]" />
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">Post Property</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
 
-                {/* Advertise With Us */}
                 <Link
                   href="/advertise"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <Sparkles className="w-5 h-5 text-[#7B1FA2] stroke-[1.8]" />
-                    <span className="text-sm font-medium text-slate-800">Advertise With Us</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <Layers className="w-4 h-4 stroke-[1.9]" />
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">Advertise With Us</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
 
-                {/* Admin Control Panel (Visible strictly to Super Admin) */}
                 {isLoggedIn && isUserAdmin && (
                   <Link
                     href="/adminmb"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-rose-50 transition-colors text-left group cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                   >
-                    <div className="flex items-center gap-3.5">
-                      <Shield className="w-5 h-5 text-rose-600 stroke-[1.8]" />
-                      <span className="text-sm font-medium text-rose-700">Admin Control Panel</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                        <Shield className="w-4 h-4 stroke-[1.9]" />
+                      </span>
+                      <span className="text-[13px] font-semibold text-slate-800">Admin Panel</span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                   </Link>
                 )}
               </div>
 
-              {/* 3. Support & Application Group */}
+              {/* 3. Support & App */}
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden divide-y divide-slate-100">
-                {/* Chat on WhatsApp */}
                 <a
                   href="https://wa.me/917769947217?text=Hello%20Majh%20Boisar%20Support,"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <MessageSquare className="w-5 h-5 text-[#00C853] stroke-[1.8]" />
-                    <span className="text-sm font-medium text-slate-800">Chat on WhatsApp</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-4 h-4 stroke-[1.9]" />
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">WhatsApp Support</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </a>
 
-                {/* Help & FAQs */}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setHelpModalOpen(true);
                   }}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <HelpCircle className="w-5 h-5 text-slate-600 stroke-[1.8]" />
-                    <span className="text-sm font-medium text-slate-800">Help &amp; FAQs</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <HelpCircle className="w-4 h-4 stroke-[1.9]" />
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">Help &amp; FAQs</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
 
-                {/* Install Mobile App */}
                 <Link
                   href="/download-app"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
+                  className="w-full flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <Smartphone className="w-5 h-5 text-teal-600 stroke-[1.8]" />
-                    <span className="text-sm font-medium text-slate-800">Install Mobile App</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                      <Smartphone className="w-4 h-4 stroke-[1.9]" />
+                    </span>
+                    <span className="text-[13px] font-semibold text-slate-800">Install App</span>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
               </div>
 
-              {/* 4. Logout & Account Security (if logged in) */}
+              {/* 4. Logout Button (Compact) */}
               {isLoggedIn && (
-                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden divide-y divide-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      setIsDevicesModalOpen(true);
-                    }}
-                    className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-50 transition-colors text-left group cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <Smartphone className="w-5 h-5 text-slate-600 stroke-[1.8]" />
-                      <span className="text-sm font-medium text-slate-800">Logged-in Devices</span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      logout();
-                      setMobileMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-3.5 px-4 py-3.5 text-slate-700 hover:text-red-600 hover:bg-rose-50/40 transition-colors text-left cursor-pointer group font-medium text-sm"
-                  >
-                    <LogOut className="w-5 h-5 stroke-[1.8]" />
-                    <span>Logout</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-800 hover:text-rose-600 transition-colors cursor-pointer font-semibold text-[13px] active:scale-[0.98]"
+                >
+                  <LogOut className="w-4 h-4 stroke-[2]" />
+                  <span>Logout</span>
+                </button>
               )}
 
               {/* Subtle Footer Links */}
@@ -1478,7 +1468,7 @@ export default function Navbar() {
             {/* FAQs */}
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-black text-slate-400 uppercase tracking-wider">Frequently Asked Questions</p>
-              
+
               <div className="space-y-2 text-xs">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
                   <p className="font-extrabold text-slate-900">How do I list my shop or business for free?</p>

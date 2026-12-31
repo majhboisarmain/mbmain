@@ -532,143 +532,137 @@ function FoodPageContent() {
         </div>
       )}
 
-      {/* ── CLEAN FOOD HEADER ── */}
-      <div className="bg-[#ff5200] text-white pt-4 pb-5 px-3 sm:px-6 lg:px-8 shadow-md">
-        <div className="max-w-7xl mx-auto space-y-3.5">
+      {/* ── CLEAN ZOMATO-STYLE WHITE HEADER ── */}
+      <div className="bg-white border-b border-slate-200 pt-3.5 pb-3 px-3 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto space-y-3">
 
-          {/* Top Bar: Back, Title, & Action Buttons */}
+          {/* Row 1: Back Icon, Title, Area & Actions */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1 text-xs font-bold text-white bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-xl border border-white/25 transition-all cursor-pointer shrink-0 backdrop-blur-xs"
-                title="Back to Home"
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && window.history.length > 1) {
+                    router.back();
+                  } else {
+                    router.push('/');
+                  }
+                }}
+                aria-label="Go back"
+                title="Back"
+                className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Back</span>
-              </Link>
-
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xl shrink-0">🍽️</span>
-                <h1 className="text-[15px] sm:text-xl font-black text-white leading-tight tracking-tight truncate">
-                  <span className="sm:hidden">Dining &amp; Food</span>
-                  <span className="hidden sm:inline">Dining &amp; Food Delivery in Boisar</span>
-                </h1>
-              </div>
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+              </button>
+              <h1 className="text-[15px] sm:text-xl font-black text-slate-900 leading-tight tracking-tight truncate">
+                Food in <span className="text-[#ff5200]">Boisar</span>
+              </h1>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {/* Compact Area Dropdown */}
+              <div className="relative">
+                <select
+                  value={selectedArea}
+                  onChange={(e) => setSelectedArea(e.target.value)}
+                  className="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-bold text-[11px] sm:text-xs pl-6 pr-6 py-1.5 rounded-lg cursor-pointer outline-none transition-all max-w-[130px] sm:max-w-none truncate"
+                >
+                  <option value="All">All Areas</option>
+                  <option value="Boisar West">Boisar West</option>
+                  <option value="Ostwal Empire">Ostwal Empire</option>
+                  <option value="Station Road">Station Road</option>
+                  <option value="Tarapur MIDC">Tarapur MIDC</option>
+                  <option value="Navapur Road">Navapur Road</option>
+                  <option value="Kelwa Road">Kelwa Road</option>
+                </select>
+                <MapPin className="w-3.5 h-3.5 text-[#ff5200] absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronRight className="w-3 h-3 text-slate-500 rotate-90 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
               {canAccessRestaurantDashboard && (
                 <Link
                   href="/dashboard?mode=restaurant"
-                  className="inline-flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-xl border border-white/25 transition-all cursor-pointer backdrop-blur-xs"
+                  className="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg transition-all cursor-pointer"
                 >
                   <Utensils className="w-3.5 h-3.5" />
-                  <span>Dashboard</span>
+                  <span className="hidden sm:inline">Dashboard</span>
                 </Link>
               )}
               {myFoodOrders.length > 0 && (
                 <button
                   onClick={() => setIsMyOrdersModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 bg-white text-[#ff5200] font-black text-[11px] sm:text-xs px-3 py-1.5 rounded-xl shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 bg-[#ff5200] text-white font-bold text-[11px] sm:text-xs px-2.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   <span>Orders ({myFoodOrders.length})</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Swiggy-Style Area Selector + White Search Bar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            {/* Area Dropdown */}
-            <div className="relative shrink-0 sm:w-52">
-              <select
-                value={selectedArea}
-                onChange={(e) => setSelectedArea(e.target.value)}
-                className="w-full appearance-none bg-white hover:bg-orange-50/40 text-slate-800 font-bold text-xs sm:text-sm pl-8 pr-8 py-2.5 sm:py-3 rounded-2xl cursor-pointer outline-none shadow-sm transition-all"
-              >
-                <option value="All">All Areas in Boisar</option>
-                <option value="Boisar West">Boisar West</option>
-                <option value="Ostwal Empire">Ostwal Empire</option>
-                <option value="Station Road">Station Road</option>
-                <option value="Tarapur MIDC">Tarapur MIDC</option>
-                <option value="Navapur Road">Navapur Road</option>
-                <option value="Kelwa Road">Kelwa Road</option>
-              </select>
-              <MapPin className="w-4 h-4 text-[#ff5200] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <ChevronRight className="w-4 h-4 text-slate-500 rotate-90 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            </div>
-
-            {/* Search Bar with Veg Toggle */}
-            <div className="flex-1 bg-white rounded-2xl p-1 sm:p-1.5 pl-3.5 flex items-center gap-2 shadow-sm transition-all">
+          {/* Row 2: Clean Zomato Search Bar + Veg Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="flex-1 bg-slate-100/90 border border-slate-200 focus-within:border-[#ff5200] focus-within:bg-white rounded-xl px-3 py-2 flex items-center gap-2 transition-all">
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search pizza, thali, biryani..."
-                className="w-full bg-transparent text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none min-w-0"
+                className="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none min-w-0"
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="p-1 text-slate-400 hover:text-slate-700 shrink-0">
+                <button onClick={() => setSearchQuery('')} className="p-0.5 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer">
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-
-              {/* Veg Toggle Pill */}
-              <button
-                type="button"
-                onClick={() => setVegOnlyFilter(!vegOnlyFilter)}
-                className={`px-2.5 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-95 ${
-                  vegOnlyFilter
-                    ? 'bg-emerald-700 border-emerald-800 text-white shadow-2xs'
-                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span className={`w-3 h-3 rounded-xs border flex items-center justify-center shrink-0 ${vegOnlyFilter ? 'border-white bg-white' : 'border-emerald-600 bg-white'}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                </span>
-                <span>Pure Veg</span>
-              </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setVegOnlyFilter(!vegOnlyFilter)}
+              className={`px-2.5 sm:px-3 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-95 ${
+                vegOnlyFilter
+                  ? 'bg-emerald-700 border-emerald-700 text-white shadow-2xs'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'
+              }`}
+            >
+              <span className={`w-3 h-3 rounded-xs border flex items-center justify-center shrink-0 ${vegOnlyFilter ? 'border-white bg-white' : 'border-emerald-600 bg-white'}`}>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              </span>
+              <span className="hidden sm:inline">Pure Veg</span>
+              <span className="sm:hidden">Veg</span>
+            </button>
           </div>
 
-          {/* Category Filter Row */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide scroll-smooth">
-
-            {/* Category Pills */}
+          {/* Row 3: Clean Horizontal Pill Filter Tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide">
             {[
-              { id: 'All', label: 'All', icon: '🌟' },
-              { id: 'Cafe', label: 'Cafes', icon: '☕' },
-              { id: 'Family Dining', label: 'Dining', icon: '🍽️' },
-              { id: 'Fast Food', label: 'Fast Food', icon: '🍔' },
-              { id: 'Pure Veg & Thali', label: 'Pure Veg', icon: '🍲' },
-              { id: 'Party & Lounge', label: 'Lounges', icon: '🎉' },
-              { id: 'Seafood', label: 'Seafood', icon: '🦀' },
-              { id: 'Desserts & Bakery', label: 'Bakery', icon: '🍰' },
-              { id: 'Late Night & Dhaba', label: 'Dhabas', icon: '🌙' },
+              { id: 'All', label: 'All' },
+              { id: 'Cafe', label: 'Cafes' },
+              { id: 'Family Dining', label: 'Dining' },
+              { id: 'Fast Food', label: 'Fast Food' },
+              { id: 'Pure Veg & Thali', label: 'Pure Veg' },
+              { id: 'Party & Lounge', label: 'Lounges' },
+              { id: 'Seafood', label: 'Seafood' },
+              { id: 'Desserts & Bakery', label: 'Bakery' },
+              { id: 'Late Night & Dhaba', label: 'Dhabas' },
             ].map((cat) => {
               const isSelected = selectedCategory === cat.id;
               return (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`shrink-0 rounded-xl px-3 py-1.5 flex items-center gap-1.5 transition-all cursor-pointer font-bold text-xs border shadow-2xs group active:scale-95 whitespace-nowrap ${
+                  className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                     isSelected
-                      ? 'bg-white text-[#ff5200] border-white font-black shadow-sm'
-                      : 'bg-white/15 hover:bg-white/25 border-white/25 text-white'
+                      ? 'bg-[#ff5200] text-white border-[#ff5200] shadow-2xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#ff5200]/50 hover:text-[#ff5200]'
                   }`}
                 >
-                  <span>{cat.icon}</span>
-                  <span>{cat.label}</span>
+                  {cat.label}
                 </button>
               );
             })}
-
-            <span className="text-xs font-bold text-white/90 shrink-0 ml-auto pl-2">
-              {filteredItems.length} spots
-            </span>
           </div>
 
         </div>
@@ -756,23 +750,31 @@ function FoodPageContent() {
         </div>
       </div>
 
-      {/* ── MAIN FOOD OUTLETS GRID ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+      {/* ── MAIN FOOD OUTLETS GRID (ZOMATO-STYLE CLEAN CARDS) ── */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4">
+        <div className="flex items-center justify-between mb-3 px-0.5">
+          <h2 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+            {selectedCategory === 'All' ? `Restaurants in Boisar (${filteredItems.length})` : `${selectedCategory} (${filteredItems.length})`}
+          </h2>
+          {selectedArea !== 'All' && (
+            <span className="text-[11px] font-semibold text-[#ff5200]">{selectedArea}</span>
+          )}
+        </div>
         
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredItems.map((resto) => {
               const isRealResto = customRestos.some((c) => c.id === resto.id);
               const isComingSoon = !isRealResto;
               return (
               <div
                 key={resto.id}
-                className={`bg-white rounded-2xl border overflow-hidden shadow-2xs transition-all duration-200 flex flex-col justify-between group ${
-                  isComingSoon ? 'border-slate-200 opacity-85' : 'border-slate-200 hover:border-slate-300 hover:shadow-md'
+                className={`bg-white rounded-2xl border overflow-hidden transition-all duration-200 flex flex-col justify-between group ${
+                  isComingSoon ? 'border-slate-200 opacity-90' : 'border-slate-200 hover:border-slate-300 hover:shadow-md'
                 }`}
               >
                 <div>
-                  {/* Photo with Offer Badge & Veg Pill */}
+                  {/* Clean Zomato-Style Photo */}
                   <div
                     onClick={() => {
                       if (isComingSoon) {
@@ -786,126 +788,92 @@ function FoodPageContent() {
                     <img
                       src={resto.image}
                       alt={resto.name}
-                      className={`w-full h-full object-cover transition-transform duration-500 ${isComingSoon ? 'grayscale-[40%] brightness-75' : 'group-hover:scale-105'}`}
+                      loading="lazy"
+                      decoding="async"
+                      className={`w-full h-full object-cover transition-transform duration-500 ${isComingSoon ? 'grayscale-[35%] brightness-75' : 'group-hover:scale-105'}`}
                     />
+
+                    {/* Subtle Bottom Gradient for Offer Text */}
+                    <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
+
                     {isComingSoon && (
                       <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-                        <span className="bg-slate-950/85 text-amber-300 border border-amber-400/60 text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg backdrop-blur-xs">
+                        <span className="bg-slate-950/85 text-amber-300 border border-amber-400/50 text-[11px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md">
                           Coming Soon
                         </span>
                       </div>
                     )}
 
-                    {/* Offer Badge */}
+                    {/* Zomato-Style Offer Text Bottom-Left */}
                     {resto.discount && (
-                      <div className="absolute top-3 left-3">
-                        <span className="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-0.5 rounded-md shadow-xs flex items-center gap-1">
-                          <span>{resto.discount}</span>
+                      <div className="absolute bottom-2.5 left-3 z-10">
+                        <span className="text-white text-xs sm:text-sm font-black tracking-tight drop-shadow">
+                          {resto.discount}
                         </span>
                       </div>
                     )}
 
-                    {/* Veg / Non-Veg Indicator */}
-                    <div className="absolute top-3 right-3">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shadow-xs flex items-center gap-1 ${
-                        resto.isPureVeg 
-                          ? 'bg-white text-emerald-800 border-emerald-300' 
-                          : 'bg-white text-slate-800 border-slate-300'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${resto.isPureVeg ? 'bg-emerald-600' : 'bg-rose-600'}`} />
-                        <span>{resto.isPureVeg ? 'Pure Veg' : 'Veg & Non-Veg'}</span>
-                      </span>
-                    </div>
-
-                    {/* Category Label Pill */}
-                    <div className="absolute bottom-2.5 left-3">
-                      <span className="bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-medium px-2 py-0.5 rounded-md">
-                        {resto.categoryLabel}
+                    {/* Minimal Veg Dot Top-Right */}
+                    <div className="absolute top-2.5 right-2.5 z-10">
+                      <span
+                        title={resto.isPureVeg ? 'Pure Veg' : 'Veg & Non-Veg'}
+                        className="w-5 h-5 rounded bg-white/95 border border-slate-300 flex items-center justify-center shadow-xs"
+                      >
+                        <span className={`w-2.5 h-2.5 rounded-full ${resto.isPureVeg ? 'bg-emerald-600' : 'bg-rose-600'}`} />
                       </span>
                     </div>
                   </div>
 
-                  {/* Card Content */}
-                  <div className="p-4 space-y-2.5">
-                    
-                    {/* Name & Rating */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-0.5 min-w-0">
-                        <h3 
-                          onClick={() => { if (!isComingSoon) setSelectedRestoForMenu(resto); }}
-                          className="text-base font-bold text-slate-900 group-hover:text-teal-700 leading-tight cursor-pointer truncate"
-                        >
-                          {resto.name}
-                        </h3>
-                        <p className="text-xs text-slate-500 font-medium flex items-center gap-1 truncate">
-                          <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                          <span>{resto.location}</span>
-                        </p>
-                      </div>
-
-                      <div className="bg-emerald-700 text-white text-xs font-bold px-2 py-0.5 rounded-lg shrink-0 flex items-center gap-1 shadow-2xs">
-                        <span>★</span>
-                        <span>{resto.rating}</span>
-                        <span className="text-[10px] text-emerald-200">({resto.reviewsCount})</span>
-                      </div>
-                    </div>
-
-                    {/* Speciality Highlight */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">
-                        Must Try:
+                  {/* Minimal Zomato-Style Card Content */}
+                  <div className="p-3.5 space-y-1">
+                    {/* Row 1: Name + Green Rating Badge */}
+                    <div className="flex items-center justify-between gap-2">
+                      <h3
+                        onClick={() => { if (!isComingSoon) setSelectedRestoForMenu(resto); }}
+                        className="text-[15px] font-bold text-slate-900 group-hover:text-[#ff5200] leading-snug cursor-pointer truncate"
+                      >
+                        {resto.name}
+                      </h3>
+                      <span className="bg-emerald-700 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 flex items-center gap-0.5">
+                        {resto.rating} <span className="text-[9px]">★</span>
                       </span>
-                      <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
-                        {resto.speciality}
-                      </p>
-                      
-                      {/* Service Modes Badges */}
-                      <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                        {(!resto.serviceModes || resto.serviceModes.includes('dinein')) && (
-                          <span className="bg-white text-slate-700 border border-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
-                            <span>🪑</span> Dine-In
-                          </span>
-                        )}
-                        {(!resto.serviceModes || resto.serviceModes.includes('delivery')) && (
-                          <span className="bg-white text-slate-700 border border-slate-200 text-[10px] font-medium px-2 py-0.5 rounded-md flex items-center gap-1">
-                            <span>🛵</span> Home Delivery
-                          </span>
-                        )}
-                      </div>
                     </div>
 
-                    {/* Price & Timings Row */}
-                    <div className="flex items-center justify-between text-xs text-slate-600 font-medium pt-1 border-t border-slate-100">
-                      <span className="text-slate-900 font-bold">
+                    {/* Row 2: Category + Price for Two */}
+                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                      <span className="truncate font-medium">
+                        {resto.categoryLabel}{resto.speciality ? ` · ${resto.speciality}` : ''}
+                      </span>
+                      <span className="font-semibold text-slate-700 shrink-0">
                         {resto.priceForTwo}
                       </span>
-                      <span className="text-[11px] text-slate-500 flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-slate-400" />
-                        <span>{resto.timings.split('–')[0]}</span>
-                      </span>
                     </div>
 
+                    {/* Row 3: Location + Timing */}
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{resto.location}</span>
+                      </span>
+                      <span className="flex items-center gap-1 shrink-0">
+                        <Clock className="w-3 h-3" />
+                        <span>{resto.timings.split('–')[0].trim()}</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Bottom Action Buttons */}
+                {/* Clean Edge-to-Edge Action Bar */}
                 {isComingSoon ? (
-                  <div className="p-4 pt-0">
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full bg-slate-100 text-slate-500 font-black text-xs py-2.5 rounded-xl border border-slate-200 flex items-center justify-center gap-1.5 cursor-not-allowed"
-                    >
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Coming Soon</span>
-                    </button>
+                  <div className="border-t border-slate-100 py-2.5 text-center text-[11px] font-bold text-slate-400">
+                    Coming Soon
                   </div>
                 ) : (
-                  <div className="p-4 pt-0 grid grid-cols-2 gap-2">
+                  <div className="border-t border-slate-100 grid grid-cols-2 divide-x divide-slate-100">
                     <button
                       type="button"
                       onClick={() => setSelectedRestoForMenu(resto)}
-                      className="bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                      className="py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50 active:bg-slate-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Utensils className="w-3.5 h-3.5 text-slate-600" />
                       <span>View Menu</span>
@@ -913,7 +881,7 @@ function FoodPageContent() {
                     <button
                       type="button"
                       onClick={() => setSelectedRestoForMenu(resto)}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                      className="py-2.5 text-xs font-bold text-[#ff5200] hover:bg-orange-50 active:bg-orange-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span>Order Now</span>
@@ -942,20 +910,15 @@ function FoodPageContent() {
           </div>
         )}
 
-        {/* 🍲 List Your Restaurant / Food Joint Banner */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xs mt-8 sm:mt-10 text-left">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xl shrink-0 shadow-xs">
-              👨‍🍳
-            </div>
-            <div>
-              <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                Own a Restaurant, Cafe or Food Joint in Boisar?
-              </h4>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                List your digital menu, accept direct WhatsApp delivery orders, and reach local foodies across Boisar with 0% commission.
-              </p>
-            </div>
+        {/* Bottom Registration Banner (Unified Clean Style) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left mt-6">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Own a Restaurant, Cafe or Food Joint in Boisar?
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              List your menu for free and get direct WhatsApp orders.
+            </p>
           </div>
 
           <button
@@ -963,10 +926,10 @@ function FoodPageContent() {
             onClick={() => {
               setIsListModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-black active:scale-95 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <Plus className="w-4 h-4 text-emerald-400" />
-            <span>+ List Your Food Joint (Free)</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Register Food Joint</span>
           </button>
         </div>
 

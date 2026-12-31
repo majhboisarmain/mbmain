@@ -161,7 +161,7 @@ export default function BusinessDetailsPage({ initialBusiness, businessSlug }: B
       try {
         const raw = localStorage.getItem(`majh_boisar_my_biz_ids_${cleanUserPhone}`) || localStorage.getItem('majh_boisar_my_biz_ids');
         if (raw && JSON.parse(raw).includes(business.id)) return true;
-      } catch (e) {}
+      } catch (e) { }
     }
 
     return (
@@ -205,8 +205,8 @@ export default function BusinessDetailsPage({ initialBusiness, businessSlug }: B
     }
     if (typeof window !== 'undefined') {
       const startHref = window.location.href;
-      const targetCategoryUrl = business?.category 
-        ? `/category/${encodeURIComponent(business.category.toLowerCase())}` 
+      const targetCategoryUrl = business?.category
+        ? `/category/${encodeURIComponent(business.category.toLowerCase())}`
         : '/';
       const hasAppReferrer = Boolean(document.referrer && document.referrer.includes(window.location.host));
       const hasHistory = window.history && window.history.length > 1;
@@ -992,7 +992,7 @@ _Please confirm order acceptance & delivery time._`;
   const isFoodCategory = Boolean((business.category || '').toLowerCase().match(/(food|restaurant|cafe|bakery|sweet|snack|thali|dining|dhaba|pizza|burger|hotel|farsan)/i));
 
   return (
-    <div className="bg-[#f8fafc] min-h-screen pb-24 text-slate-800 font-sans selection:bg-teal-500 selection:text-white">
+    <div className="bg-[#f8fafc] min-h-screen pb-8 text-slate-800 font-sans selection:bg-teal-500 selection:text-white">
 
       {/* Main Container - Space Contained with compact top padding */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4">
@@ -1033,94 +1033,80 @@ _Please confirm order acceptance & delivery time._`;
           </div>
         )}
 
-        {/* 1. HERO STOREFRONT CARD (Minimal & Clean) */}
-        <div className="relative bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden text-left mb-4">
-          
-          {/* Cover Photo Banner (Displays shop photo with dark gradient overlay, or default Boisar header banner) */}
+        {/* 1. HERO STOREFRONT CARD (Clean 3-Col Balanced Grid on Desktop, Crisp Stack on Mobile) */}
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden text-left mb-4 md:grid md:grid-cols-12 md:gap-6 md:p-5 md:items-center">
+
+          {/* Left Column (Desktop): Clean Aspect-Ratio Photo Card */}
           <div
-            onClick={() => coverPhoto && openLightbox(allImages.indexOf(coverPhoto) >= 0 ? allImages.indexOf(coverPhoto) : 0)}
-            className={`h-32 sm:h-44 w-full relative overflow-hidden bg-slate-900 ${coverPhoto ? 'cursor-pointer group' : ''}`}
-            title={coverPhoto ? "Click to view full photo" : undefined}
+            onClick={() => (coverPhoto || business.image) && openLightbox(0)}
+            className={`relative w-full aspect-[16/10] md:col-span-5 lg:col-span-4 md:rounded-xl overflow-hidden bg-slate-100 ${coverPhoto || business.image ? 'cursor-pointer group' : ''}`}
+            title={coverPhoto || business.image ? "Click to view full photo" : undefined}
           >
-            {coverPhoto ? (
-              <>
-                <img
-                  src={coverPhoto}
-                  alt={`${business.name} cover`}
-                  decoding="async"
-                  className="w-full h-full object-cover brightness-90 group-hover:scale-105 transition-transform duration-500"
-                />
-                {/* Dark gradient overlay as desired for sleek contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-slate-900/40" />
-              </>
+            {coverPhoto || business.image ? (
+              <img
+                src={coverPhoto || business.image}
+                alt={business.name}
+                decoding="async"
+                className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-300"
+              />
             ) : (
-              <div className="h-full w-full relative bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 overflow-hidden">
-                {business.image && (
-                  <img
-                    src={business.image}
-                    alt=""
-                    aria-hidden="true"
-                    className="hidden md:block absolute inset-0 w-full h-full object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
-                  />
-                )}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-900/25 via-slate-950/75 to-slate-950/90" />
-                <div className="hidden md:flex absolute inset-y-0 right-6 items-center gap-3 z-10 pointer-events-none">
-                  <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-2.5 text-right text-white shadow-lg">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-teal-300">{business.category}</p>
-                    <p className="text-sm font-black tracking-tight">{business.location}, Boisar</p>
-                  </div>
-                </div>
+              <div className="w-full h-full flex flex-col items-center justify-center bg-slate-100 text-slate-400">
+                <Store className="w-10 h-10 mb-1 opacity-60" />
+                <span className="text-xs font-bold">No Photo</span>
               </div>
             )}
 
-            {/* FLOATING ACTION OVERLAYS */}
+            {/* Floating Back, Save & Share Controls */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute top-3 left-3 right-3 flex items-center justify-between z-30 pointer-events-auto"
+              className="absolute top-3 left-3 right-3 flex items-center justify-between z-20"
             >
               <button
                 type="button"
                 onClick={handleBack}
-                className="h-8 px-3 rounded-xl bg-black/60 hover:bg-black/80 active:scale-95 text-white backdrop-blur-md flex items-center gap-1.5 text-xs font-semibold shadow-xs cursor-pointer transition-all border border-white/20 select-none"
+                className="h-8 w-8 rounded-full bg-black/55 hover:bg-black/75 active:scale-95 text-white backdrop-blur-xs flex items-center justify-center shadow-xs cursor-pointer transition-all border border-white/20"
                 title="Go Back"
+                aria-label="Go Back"
               >
-                <ArrowLeft className="w-3.5 h-3.5 pointer-events-none" />
-                <span className="pointer-events-none">Back</span>
+                <ArrowLeft className="w-4 h-4 pointer-events-none" />
               </button>
 
               <div className="flex items-center gap-1.5">
                 <button
+                  type="button"
                   onClick={handleToggleFavorite}
-                  className="h-8 w-8 rounded-xl bg-black/50 hover:bg-black/70 backdrop-blur-md flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs border border-white/20 text-white"
+                  className="h-8 w-8 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-xs flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs border border-white/20 text-white"
                   title={isFavorite ? "Remove from Favorites" : "Save Store"}
                 >
                   <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
                 </button>
-
                 <button
+                  type="button"
                   onClick={handleShare}
-                  className="h-8 w-8 rounded-xl bg-black/50 hover:bg-black/70 active:scale-95 text-white backdrop-blur-md flex items-center justify-center transition-all cursor-pointer shadow-xs border border-white/20"
+                  className="h-8 w-8 rounded-full bg-black/55 hover:bg-black/75 active:scale-95 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer shadow-xs border border-white/20"
                   title="Share Storefront"
                 >
-                  {copiedLink ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-300" />
-                  ) : (
-                    <Share2 className="w-3.5 h-3.5" />
-                  )}
+                  {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Share2 className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
+
+            {allImages.length > 1 && (
+              <span className="absolute bottom-2.5 right-2.5 bg-black/70 text-white text-[10.5px] font-bold px-2.5 py-0.5 rounded-full">
+                {allImages.length} Photos
+              </span>
+            )}
 
             {/* Owner Quick Change Cover Button */}
             {isOwnerOrAdmin && (
               <label
                 htmlFor="storefront-cover-upload"
                 onClick={(e) => e.stopPropagation()}
-                className="absolute bottom-2.5 right-3 z-20 bg-slate-950/85 hover:bg-black text-white text-[10.5px] font-black px-2.5 py-1 rounded-xl backdrop-blur-md border border-white/20 shadow-md cursor-pointer flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95"
+                className="absolute bottom-2.5 left-2.5 z-20 bg-slate-950/85 hover:bg-black text-white text-[10.5px] font-bold px-2.5 py-1 rounded-lg backdrop-blur-xs border border-white/20 cursor-pointer flex items-center gap-1"
                 title="Change or add cover photo"
               >
                 <Camera className="w-3 h-3 text-teal-300" />
-                <span>{coverPhoto ? 'Change Cover' : '+ Add Cover'}</span>
+                <span>{coverPhoto ? 'Change Photo' : '+ Add Photo'}</span>
                 <input
                   type="file"
                   id="storefront-cover-upload"
@@ -1132,153 +1118,141 @@ _Please confirm order acceptance & delivery time._`;
             )}
           </div>
 
-          {/* Store Info Container */}
-          <div className="px-4 sm:px-6 pb-4 sm:pb-5 relative">
-            <div className="relative z-10">
-              {/* Avatar & Badges Row */}
-              <div className="flex items-end justify-between -mt-12 sm:-mt-14 mb-2.5">
-              {/* Store Avatar */}
-              <div
-                onClick={() => allImages.length > 0 && openLightbox(0)}
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-white bg-white shadow-md overflow-hidden shrink-0 cursor-pointer relative group flex items-center justify-center z-20"
-                title="Click to zoom photo"
-              >
-                {business.image ? (
-                  <>
-                    <img
-                      src={business.image}
-                      alt={business.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                      <Search className="w-4 h-4" />
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col items-center justify-center text-teal-600">
-                    <Store className="w-7 h-7 mb-0.5 opacity-70" />
-                    <span className="text-[9px] font-extrabold uppercase">Store</span>
-                  </div>
-                )}
+          {/* Middle Column (Desktop): Clean Business Info & Action Buttons */}
+          <div className="p-4 sm:p-5 md:p-0 md:col-span-7 lg:col-span-4 flex flex-col justify-center space-y-3">
+            {/* Badges Row */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">
+                {business.category}
+              </span>
+              {business.subscription === 'Pro' ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-1 rounded-lg border border-amber-300">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-400" />
+                  <span>Gold Partner</span>
+                </span>
+              ) : (business.verified || business.subscription === 'Starter') ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-1 rounded-lg border border-teal-200/80">
+                  <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
+                  <span>Verified</span>
+                </span>
+              ) : null}
+              {hasDelivery && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/80">
+                  <Truck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Delivery</span>
+                </span>
+              )}
+            </div>
 
-                {/* Owner Change Logo Overlay */}
-                {isOwnerOrAdmin && (
-                  <label
-                    htmlFor="storefront-avatar-upload"
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white cursor-pointer z-20"
-                    title="Change Logo / Profile Photo"
-                  >
-                    <Camera className="w-4 h-4 mb-0.5 text-teal-300" />
-                    <span className="text-[8px] font-black uppercase tracking-wider">Logo</span>
-                    <input
-                      type="file"
-                      id="storefront-avatar-upload"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleAvatarUpload}
-                    />
-                  </label>
-                )}
+            {/* Shop Name */}
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+              {business.name}
+            </h1>
+
+            {/* Clean 2-Line Ratings, Location & Timing */}
+            <div className="space-y-1.5 text-xs sm:text-sm text-slate-600">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1 text-slate-900 font-bold">
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-500 shrink-0" />
+                  <span>{business.rating ? business.rating.toFixed(1) : '5.0'}</span>
+                  <span className="text-slate-400 font-normal">({business.reviewCount || 0})</span>
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
+                  <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                  <span>
+                    {(business.location || 'Boisar').toLowerCase().includes('boisar')
+                      ? business.location
+                      : `${business.location}, Boisar`}
+                  </span>
+                </span>
               </div>
 
-              {/* Badges on the right */}
-              <div className="flex flex-wrap items-center justify-end gap-1.5 pb-1">
-                <span className="text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">
-                  {business.category}
+              <div className="inline-flex items-center gap-1.5 font-semibold text-xs">
+                <span className={`w-2 h-2 rounded-full ${timing.isOpenNow ? 'bg-emerald-500' : 'bg-slate-400'}`} />
+                <span className={timing.isOpenNow ? 'text-emerald-700' : 'text-slate-500'}>
+                  {timing.isOpenNow ? 'Open Now' : 'Closed'}
                 </span>
-                {business.subscription === 'Pro' ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-900 bg-amber-50 px-2 py-1 rounded-lg border border-amber-300">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-600 fill-amber-400" />
-                    <span>Gold Partner</span>
-                  </span>
-                ) : (business.verified || business.subscription === 'Starter') ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-1 rounded-lg border border-teal-200/80">
-                    <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
-                    <span>Verified</span>
-                  </span>
-                ) : null}
-                {hasDelivery && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200/80">
-                    <Truck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Delivery</span>
-                  </span>
-                )}
+                <span className="text-slate-400 font-normal">({timing.text})</span>
               </div>
             </div>
 
-            <div className="md:flex md:items-center md:justify-between md:gap-6">
-              <div className="min-w-0">
-                {/* Shop Name - 100% Clear & Prominent */}
-                <div className="pt-1 pb-1">
-                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
-                    {business.name}
-                  </h1>
-                </div>
+            {/* Clean 3-Button Action Row */}
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-2.5 pt-2 border-t border-slate-100">
+              <a
+                href={business.phone ? `tel:${business.phone.replace(/\D/g, '')}` : '#'}
+                onClick={() => trackClick('phoneClicks')}
+                className="py-2.5 px-4 rounded-xl bg-teal-800 hover:bg-teal-900 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Phone className="w-3.5 h-3.5 shrink-0" />
+                <span>Call</span>
+              </a>
+              <a
+                href={getWhatsAppUrl(business.whatsapp || business.phone, `Hi ${business.name}, I found your storefront on Majh Boisar and would like to ask a few questions.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackClick('whatsappClicks')}
+                className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                <span>WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setEnquiryModalOpen(true)}
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>Enquire</span>
+              </button>
+            </div>
+          </div>
 
-                {/* Ratings, Location & 12-Hour Timing in 1 Clean Line */}
-                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-600 pb-3 md:pb-0">
-                  <span className="inline-flex items-center gap-1 text-slate-800 font-bold text-xs">
-                    <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500 shrink-0" />
-                    <span>{business.rating ? business.rating.toFixed(1) : '5.0'}</span>
-                    <span className="text-slate-400 font-normal">({business.reviewCount || 0} reviews)</span>
-                  </span>
+          {/* Right Column (Desktop): Store Details Quick Panel (Uses Empty Right Space!) */}
+          <div className="hidden lg:flex lg:col-span-4 flex-col justify-center border-l border-slate-100 pl-6 space-y-2.5 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Store Details</span>
+              {business.verified && (
+                <span className="text-[10.5px] font-bold text-teal-700 bg-teal-50 border border-teal-200/70 px-2 py-0.5 rounded-full">
+                  ✓ Verified
+                </span>
+              )}
+            </div>
 
-                  <span className="text-slate-300">•</span>
+            {business.description && (
+              <p className="text-slate-600 leading-relaxed line-clamp-2">
+                {business.description.replace(/\[Created by Admin\]\s*/gi, '').trim()}
+              </p>
+            )}
 
-                  <span className="flex items-center gap-1 text-slate-600 font-medium text-xs">
-                    <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                    <span>{business.location}, Boisar</span>
-                  </span>
+            <div className="flex items-start gap-2 text-slate-700">
+              <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+              <span className="leading-snug line-clamp-2 font-medium">{cleanAddress}</span>
+            </div>
 
-                  <span className="text-slate-300">•</span>
+            <div className="flex items-center gap-2 text-slate-700">
+              <Clock className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              <span className="font-medium">{timing.text}</span>
+            </div>
 
-                  {/* 12-Hour Timing */}
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                    <span className={`w-2 h-2 rounded-full ${timing.isOpenNow ? 'bg-emerald-500' : 'bg-slate-400'}`} />
-                    <span className={timing.isOpenNow ? 'text-emerald-700 font-bold' : 'text-slate-500 font-bold'}>
-                      {timing.isOpenNow ? 'Open Now' : 'Closed'}
-                    </span>
-                    <span className="text-slate-400 font-normal">({timing.text})</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Action Buttons Row: Clean, Balanced Minimal 3-Button Grid */}
-              <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 md:shrink-0">
-                <a
-                  href={business.phone ? `tel:${business.phone.replace(/\D/g, '')}` : '#'}
-                  onClick={() => trackClick('phoneClicks')}
-                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
-                >
-                  <Phone className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Call</span>
+            <div className="flex items-center gap-2 text-slate-700">
+              <Phone className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+              {isLoggedIn ? (
+                <a href={`tel:${business.phone}`} className="font-bold text-slate-900 hover:text-teal-700">
+                  {business.phone}
                 </a>
-
-                <a
-                  href={getWhatsAppUrl(business.whatsapp || business.phone, `Hi ${business.name}, I found your storefront on Majh Boisar and would like to ask a few questions.`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackClick('whatsappClicks')}
-                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer shadow-xs"
-                >
-                  <MessageSquare className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>WhatsApp</span>
-                </a>
-
+              ) : (
                 <button
                   type="button"
-                  onClick={() => setEnquiryModalOpen(true)}
-                  className="py-2 px-3 md:px-4 md:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer"
+                  onClick={() => setLoginModalOpen(true)}
+                  className="font-bold text-teal-700 hover:underline cursor-pointer"
                 >
-                  <Mail className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                  <span>Enquire</span>
+                  Login to view number
                 </button>
-              </div>
+              )}
             </div>
-            </div>
-
           </div>
+
         </div>
 
         {/* 2. STOREFRONT MAIN NAVIGATION TABS */}
@@ -1316,17 +1290,15 @@ _Please confirm order acceptance & delivery time._`;
                     e.stopPropagation();
                     setActiveTab(tab.id);
                   }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 select-none ${
-                    activeTab === tab.id
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 select-none ${activeTab === tab.id
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   <span className="pointer-events-none">{tab.label}</span>
                   {typeof tab.count === 'number' && tab.count > 0 && (
-                    <span className={`pointer-events-none text-[10px] font-extrabold px-1.5 py-0.2 rounded-md ${
-                      activeTab === tab.id ? 'bg-slate-100 text-slate-700' : 'bg-slate-200/60 text-slate-600'
-                    }`}>
+                    <span className={`pointer-events-none text-[10px] font-extrabold px-1.5 py-0.2 rounded-md ${activeTab === tab.id ? 'bg-slate-100 text-slate-700' : 'bg-slate-200/60 text-slate-600'
+                      }`}>
                       {tab.count}
                     </span>
                   )}
@@ -1442,7 +1414,7 @@ _Please confirm order acceptance & delivery time._`;
                   </div>
 
                   {filteredProducts.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
                       {filteredProducts.map((prod) => {
                         const inCart = cart[prod.id];
                         const priceNum = parseFloat(prod.price as any) || 0;
@@ -1690,17 +1662,17 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
 
               return (
                 <div className="space-y-6">
-                  {/* Search Bar (Short, Compact & Sleek) */}
+                  {/* Search Bar + Full-Width Segmented Filter */}
                   {(hasProducts || hasServices) && (
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-1">
-                      <div className="relative flex-1">
+                    <div className="space-y-2 mb-1">
+                      <div className="relative w-full">
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="text"
-                          placeholder={hasProducts && hasServices ? "Search items..." : hasProducts ? "Search products..." : "Search services..."}
+                          placeholder={hasProducts && hasServices ? "Search products or services..." : hasProducts ? "Search products..." : "Search services..."}
                           value={catalogSearch}
                           onChange={(e) => setCatalogSearch(e.target.value)}
-                          className="w-full pl-8.5 pr-7 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 shadow-2xs transition-all"
+                          className="w-full pl-9 pr-8 py-2 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-teal-600 transition-all"
                         />
                         {catalogSearch && (
                           <button
@@ -1708,25 +1680,24 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
                             onClick={() => setCatalogSearch('')}
                             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </div>
 
                       {/* Filter pills ONLY if both products AND services exist */}
                       {hasProducts && hasServices && (
-                        <div className="flex items-center bg-slate-100 p-0.5 rounded-xl shrink-0 self-start sm:self-auto relative z-10 select-none">
+                        <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl relative z-10 select-none sm:inline-flex sm:w-auto">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               setCatalogFilter('all');
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                              catalogFilter === 'all'
-                                ? 'bg-white text-slate-900 shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-900'
-                            }`}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${catalogFilter === 'all'
+                              ? 'bg-white text-teal-800 shadow-2xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                              }`}
                           >
                             All ({business.products.length + business.services.length})
                           </button>
@@ -1736,11 +1707,10 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
                               e.stopPropagation();
                               setCatalogFilter('products');
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                              catalogFilter === 'products'
-                                ? 'bg-white text-slate-900 shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-900'
-                            }`}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${catalogFilter === 'products'
+                              ? 'bg-white text-teal-800 shadow-2xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                              }`}
                           >
                             Products ({business.products.length})
                           </button>
@@ -1750,11 +1720,10 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
                               e.stopPropagation();
                               setCatalogFilter('services');
                             }}
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
-                              catalogFilter === 'services'
-                                ? 'bg-white text-slate-900 shadow-2xs'
-                                : 'text-slate-500 hover:text-slate-900'
-                            }`}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${catalogFilter === 'services'
+                              ? 'bg-white text-teal-800 shadow-2xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                              }`}
                           >
                             Services ({business.services.length})
                           </button>
@@ -1780,10 +1749,7 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
             {activeTab === 'gallery' && (
               <div className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-3xl shadow-sm text-left space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="text-sm font-black text-slate-900">Photos Gallery ({allImages.length})</h3>
-                    <p className="text-[11px] text-slate-500 font-medium">Real photos of {business.name}, shop interior &amp; products</p>
-                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">Photos Gallery ({allImages.length})</h3>
                 </div>
 
                 {allImages.length > 0 ? (
@@ -1825,13 +1791,10 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
                 {/* Review Form */}
                 <div id="review-form-anchor" className="bg-white border border-slate-200/90 p-5 sm:p-6 rounded-3xl shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
-                        <Edit3 className="w-4 h-4 text-teal-650" />
-                        <span>Rate &amp; Review this Store</span>
-                      </h3>
-                      <p className="text-[11px] text-slate-400 font-medium">Share your genuine experience to help other Boisar residents</p>
-                    </div>
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                      <Edit3 className="w-4 h-4 text-teal-700" />
+                      <span>Rate &amp; Review this Store</span>
+                    </h3>
                   </div>
 
                   <form onSubmit={handleReviewSubmit} className="space-y-3">
@@ -2672,6 +2635,54 @@ Hi ${business.name}, I want to book/enquire about this service listed on Majh Bo
           </div>
         </div>
       )}
+
+      {/* Sticky Mobile Bottom Action Bar (Call + WhatsApp) */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-3 py-2.5 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <img
+              src={(allImages && allImages[0]) || (business.image || '').split('||gallery_sep||')[0] || '/imagess/MajhBoisar%20Local%20Directory%20Banner.webp'}
+              alt={business.name}
+              className="w-10 h-10 rounded-lg object-cover bg-slate-100 border border-slate-200/80 shrink-0"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold text-slate-900 truncate leading-tight">
+                {business.name}
+              </p>
+              <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5 flex items-center gap-1">
+                {Number(business.rating || 0) > 0 && (
+                  <>
+                    <span className="text-amber-500 font-bold">★ {Number(business.rating).toFixed(1)}</span>
+                    <span className="text-slate-300">·</span>
+                  </>
+                )}
+                <span className="truncate">{(business.location || 'Boisar').split(',')[0].trim()}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <a
+              href={business.phone ? `tel:${business.phone.replace(/\D/g, '')}` : '#'}
+              onClick={() => trackClick('phoneClicks')}
+              className="bg-teal-800 hover:bg-teal-900 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1 transition-all whitespace-nowrap"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call</span>
+            </a>
+            <a
+              href={getWhatsAppUrl(business.whatsapp || business.phone, `Hi ${business.name}, I found your business on Majh Boisar and would like to enquire.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick('whatsappClicks')}
+              className="bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-full flex items-center gap-1 transition-all whitespace-nowrap"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
 
     </div>
   );

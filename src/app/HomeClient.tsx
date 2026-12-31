@@ -38,6 +38,7 @@ const HotelBookingModal = dynamic(() => import('@/components/LocalHub/HotelBooki
 const ResortVillaModal = dynamic(() => import('@/components/LocalHub/ResortVillaModal'), { ssr: false });
 const ReportModal = dynamic(() => import('@/components/ReportModal'), { ssr: false });
 const ExitAppModal = dynamic(() => import('@/components/ExitAppModal'), { ssr: false });
+import TopBusinessesSection from '@/components/TopBusinessesSection';
 import MMTCategoryIcon from '@/components/MMTCategoryIcon';
 import { CATEGORY_CATALOG, getCategorySearchSuggestions } from '@/lib/categoryMapping';
 import { BOISAR_ICONIC_PLACES, IconicPlace } from '@/lib/placesData';
@@ -580,7 +581,7 @@ function getCategoryImage(name: string): string {
 }
 
 export default function HomeClient({ initialSpecialCategory }: { initialSpecialCategory?: 'influencers' | 'properties' | 'helpers' | 'caterers' | null } = {}) {
-  const { userName, currentRole, isLoggedIn, loggedInUser, loginModalOpen, setLoginModalOpen, adModalOpen, setAdModalOpen, showToast } = useApp();
+  const { userName, currentRole, isAdmin, isLoggedIn, loggedInUser, loginModalOpen, setLoginModalOpen, adModalOpen, setAdModalOpen, showToast } = useApp();
   const { t } = useLanguage();
   const router = useRouter();
   const [businesses, setBusinesses] = useState<Business[]>([]);
@@ -2169,18 +2170,18 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
   const displayedCategories = isCategoriesExpanded ? categories : categories.slice(0, 16);
 
   return (
-    <div className="min-h-screen pb-2 sm:pb-3 text-slate-800 font-sans bg-white">
+    <div className="min-h-screen pb-6 text-slate-800 font-sans bg-slate-50">
       <div
         className="w-full"
         style={{
           backgroundImage:
-            "linear-gradient(105deg, #7100bd 0%, #a02cdb 52%, #e5b5f7 100%)",
+            "linear-gradient(135deg, #0f766e 0%, #0d9488 58%, #115e59 100%)",
         }}
       >
 
         {/* 1. Hero Search Panel */}
         <div
-          className="relative border-b border-slate-150 pt-2.5 pb-3 sm:pt-4 sm:pb-5 overflow-visible z-40"
+          className="relative border-b border-white/15 pt-2.5 pb-3 sm:pt-4 sm:pb-5 overflow-visible z-40"
         >
           {/* Large watermark MB Logo centered in the background - clear and prominent */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0 overflow-hidden">
@@ -2402,222 +2403,172 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           </div>
         </div>
 
-        {/* 2. Quick Services & Hubs — Clean White Cards */}
-        <div className="w-full border-b border-slate-200/70 py-3 sm:py-4.5">
-          <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3.5 items-stretch">
+        {/* 2. Quick Services & Hubs — 6 Clean Cards (3x2 Mobile, 6x1 Desktop, Image 2 Style) */}
+        <div className="w-full py-3.5 sm:py-5">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5 items-stretch">
               {/* 1. Properties */}
               <Link
                 href="/properties"
                 onClick={() => { setActiveSpecialCategory('properties'); setSelectedProfile(null); }}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-purple-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-purple-700 transition-colors text-center leading-tight line-clamp-1">
-                    Properties
-                  </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
                   <img
-                    src="/imagess/home icons/properties.webp"
+                    src="/8%20images/Properties.png"
                     alt="Properties"
-                    width={88}
-                    height={88}
+                    width={160}
+                    height={120}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="eager"
                   />
+                </div>
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
+                    Properties
+                  </h3>
                 </div>
               </Link>
 
               {/* 2. Jobs */}
               <Link
                 href="/jobs"
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-indigo-700 transition-colors text-center leading-tight line-clamp-1">
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <img
+                    src="/8%20images/Jobs.png"
+                    alt="Jobs"
+                    width={160}
+                    height={120}
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    loading="eager"
+                  />
+                </div>
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
                     Jobs
                   </h3>
                 </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-                  <img
-                    src="/imagess/home icons/jobs.webp"
-                    alt="Jobs"
-                    width={88}
-                    height={88}
-                    decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
-                    loading="eager"
-                  />
-                </div>
               </Link>
 
-              {/* 3. Services */}
+              {/* 3. Food & Dining */}
               <div
-                onClick={() => router.push('/services')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                onClick={() => router.push('/food')}
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-amber-700 transition-colors text-center leading-tight line-clamp-1">
-                    Services
-                  </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
                   <img
-                    src="/imagess/home icons/servies.webp"
-                    alt="Services"
-                    width={88}
-                    height={88}
+                    src="/8%20images/Food-Dining.png"
+                    alt="Food & Dining"
+                    width={160}
+                    height={120}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="eager"
                   />
+                </div>
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
+                    Food &amp; Dining
+                  </h3>
                 </div>
               </div>
 
               {/* 4. Hotels */}
               <div
                 onClick={() => router.push('/hotels')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-yellow-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-yellow-800 transition-colors text-center leading-tight line-clamp-1">
-                    Hotels
-                  </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
                   <img
-                    src="/imagess/home icons/hotels.webp"
+                    src="/8%20images/Hotels.png"
                     alt="Hotels"
-                    width={88}
-                    height={88}
+                    width={160}
+                    height={120}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                     loading="eager"
                   />
                 </div>
-              </div>
-
-              {/* 5. Hospitals */}
-              <div
-                onClick={() => router.push('/search?category=Hospitals')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-              >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-rose-700 transition-colors text-center leading-tight line-clamp-1">
-                    Hospitals
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
+                    Hotels
                   </h3>
                 </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
+              </div>
+
+              {/* 5. Services */}
+              <div
+                onClick={() => router.push('/services')}
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
+              >
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
                   <img
-                    src="/imagess/home icons/hosptial.webp"
-                    alt="Hospitals"
-                    width={88}
-                    height={88}
+                    src="/8%20images/Services.png"
+                    alt="Services"
+                    width={160}
+                    height={120}
                     decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
-                    loading="lazy"
+                    className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                    loading="eager"
                   />
+                </div>
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
+                    Services
+                  </h3>
                 </div>
               </div>
 
               {/* 6. Travels */}
               <div
                 onClick={() => router.push('/hire-vehicle')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-sky-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
+                className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-sky-700 transition-colors text-center leading-tight line-clamp-1">
+                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <img
+                    src="/8%20images/Travels.png"
+                    alt="Travels"
+                    width={160}
+                    height={120}
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    loading="eager"
+                  />
+                </div>
+                <div className="py-2 px-1.5 text-center bg-white">
+                  <h3 className="text-[11.5px] sm:text-xs md:text-[13px] font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
                     Travels
                   </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-                  <img
-                    src="/imagess/home icons/travels.webp"
-                    alt="Travels"
-                    width={88}
-                    height={88}
-                    decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-
-              {/* 7. Food and Dining */}
-              <div
-                onClick={() => router.push('/food')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-orange-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-              >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[10px] min-[350px]:text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-[#ff5200] transition-colors text-center leading-tight">
-                    Food and Dining
-                  </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-                  <img
-                    src="/imagess/hero/Gourmet Dining Under a Silver Cloche.png"
-                    alt="Food and Dining"
-                    width={96}
-                    height={96}
-                    decoding="async"
-                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-22 lg:h-22 object-contain scale-110 transition-transform duration-300 group-hover:scale-120 drop-shadow-sm"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-
-              {/* 8. Blood Donors */}
-              <div
-                onClick={() => router.push('/blood-donation')}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-red-400 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 p-2 sm:p-2.5 flex flex-col items-center justify-between text-center cursor-pointer group"
-              >
-                <div className="min-h-[28px] sm:min-h-[32px] flex items-center justify-center w-full px-0.5">
-                  <h3 className="text-[10px] min-[350px]:text-[11px] sm:text-xs md:text-[13px] font-bold text-slate-800 group-hover:text-[#e50914] transition-colors text-center leading-tight">
-                    Blood Donors
-                  </h3>
-                </div>
-                <div className="w-full h-16 sm:h-20 lg:h-22 flex items-center justify-center mt-0.5">
-                  <img
-                    src="/imagess/home icons/blood donor.webp"
-                    alt="Blood Donors"
-                    width={88}
-                    height={88}
-                    decoding="async"
-                    className="w-14 h-14 sm:w-18 sm:h-18 lg:w-20 lg:h-20 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-110"
-                    loading="lazy"
-                  />
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-{/* 4. Foodie & Dining Portal (Hi Foodie, Dine in Boisar!) */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6">
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-3.5 text-left">
-          {/* Top Greeting Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xl shrink-0">🍕</span>
-              <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
-                  Hi Foodie, Dine in Boisar!
-                </h3>
-              </div>
-            </div>
+
+      {/* 4. Food & Cravings (Boxless Glassmorphic Rail) */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-5 sm:mt-6">
+        <div className="space-y-3.5 text-left">
+          {/* Header */}
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight">
+              Food &amp; Cravings
+            </h3>
 
             <button
               onClick={() => router.push('/food')}
-              className="text-xs font-extrabold text-[#ff5200] hover:text-orange-700 bg-orange-50 hover:bg-orange-100 px-3 py-1.5 rounded-full flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+              className="text-xs font-semibold text-teal-800 bg-white/70 hover:bg-white backdrop-blur-md border border-slate-200/80 shadow-xs px-3 py-1.5 rounded-full flex items-center gap-0.5 cursor-pointer shrink-0 transition-all active:scale-95"
             >
               <span>See all</span>
-              <span>→</span>
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Quick Meal Type Circular Images */}
+          {/* Quick Meal Type Glassmorphic Circular Tiles */}
           <div className="flex items-start sm:justify-center md:justify-evenly gap-3.5 sm:gap-6 md:gap-8 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
             {[
               { id: 'lunch', label: 'Lunch', query: 'Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=240&h=240&fit=crop&auto=format&q=80' },
@@ -2634,29 +2585,30 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => router.push(`/food?category=${encodeURIComponent(meal.query)}`)}
                 className="snap-start shrink-0 flex flex-col items-center gap-1.5 cursor-pointer group active:scale-95 focus:outline-none"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden ring-2 ring-slate-100 shadow-xs group-hover:ring-[#ff5200] transition-all duration-200 group-hover:scale-105">
-                  <img
-                    src={meal.img}
-                    alt={meal.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full p-1 bg-white/65 backdrop-blur-md border border-white/90 shadow-sm group-hover:shadow-md group-hover:border-teal-300/80 transition-all duration-200 group-hover:scale-105">
+                  <div className="w-full h-full rounded-full overflow-hidden">
+                    <img
+                      src={meal.img}
+                      alt={meal.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 </div>
-                <span className="text-[11px] sm:text-xs font-bold text-slate-800 group-hover:text-[#ff5200] whitespace-nowrap transition-colors">
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-800 group-hover:text-teal-700 whitespace-nowrap transition-colors">
                   {meal.label}
                 </span>
               </button>
             ))}
           </div>
-
         </div>
       </div>
 
-      {/* 3. Grid of Category Blocks (MakeMyTrip Style Single Card with 4 Columns on Mobile) */}
-      <div className="w-full bg-gradient-to-br from-teal-50/70 via-white to-rose-50/40 py-3 sm:py-5">
-        <div className="mx-auto max-w-[1720px] px-3 sm:px-6 lg:px-8">
-          <div className="p-3 sm:p-4 transition-all">
+      {/* 3. Grid of Category Blocks (Clean White Band, Aligned to max-w-7xl) */}
+      <div className="w-full bg-white border-y border-slate-200/80 py-3 sm:py-5 mt-4 sm:mt-6">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="py-2 sm:py-3 transition-all">
             {/* Header inside the card */}
             <div className="flex items-center justify-between pb-3 mb-4">
               <div className="flex items-center gap-2">
@@ -2680,9 +2632,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               </button>
             </div>
 
-            {/* Exactly 4 Columns on Mobile & Responsive Grid, Clean Unboxed Items */}
-            <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-y-6 sm:gap-y-7 gap-x-2 sm:gap-x-4">
+            {/* Exactly 4 Columns on Mobile & Responsive Grid, Clean Studio Photo Icons */}
+            <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-y-5 sm:gap-y-6 gap-x-2.5 sm:gap-x-4">
               {displayedCategories.map((cat) => {
+                const assetFile = `${cat.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
                 return (
                   <Link
                     key={cat.name}
@@ -2690,11 +2643,17 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     prefetch={false}
                     className="group flex flex-col items-center justify-start text-center cursor-pointer active:scale-95 transition-transform"
                   >
-                    {/* Clean 3D Isometric Icon (MMT Style) */}
-                    <div className="relative w-[66px] h-[66px] sm:w-20 sm:h-20 md:w-20 md:h-20 lg:w-24 lg:h-24 rounded-[22px] sm:rounded-[26px] border border-slate-200 bg-white shadow-[4px_5px_0_rgba(15,23,42,0.10)] flex items-center justify-center transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[5px_7px_0_rgba(13,148,136,0.14)]">
-                      <div className="flex items-center justify-center scale-110 md:scale-110">
-                        {cat.icon}
-                      </div>
+                    {/* Clean Studio WebP Image */}
+                    <div className="relative w-[68px] h-[68px] sm:w-20 sm:h-20 md:w-22 md:h-22 lg:w-24 lg:h-24 rounded-2xl sm:rounded-[22px] border border-slate-200/80 bg-[#f0f1f3] overflow-hidden shadow-xs flex items-center justify-center transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:border-teal-300">
+                      <img
+                        src={`/8%20images/assets/${assetFile}`}
+                        alt={cat.name}
+                        width={96}
+                        height={96}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
                     </div>
 
                     {/* Clean Text Label (2 lines max, centered, readable) */}
@@ -2709,6 +2668,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         </div>
       </div>
 
+      {/* Top Businesses in Boisar (Admin-curated showcase) */}
+      <TopBusinessesSection businesses={businesses} isAdmin={isAdmin} />
+
       {/* 4. Verified Services & Financial Rails */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-7 sm:mt-10">
         <div className="space-y-7 sm:space-y-10">
@@ -2717,12 +2679,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             {/* Left-Aligned Section Header with Indigo Underline + Shop All Link */}
             <div className="flex items-end justify-between gap-2 mb-3 sm:mb-3.5 px-1">
               <div className="text-left">
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
+                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight inline-block">
                   Stores &amp; <span className="border-b-4 border-indigo-500 pb-0.5">Shopping</span>
                 </h3>
-                <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                  Explore Boisar&apos;s Best Stores &amp; Markets
-                </p>
               </div>
               <span className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
                 Coming Soon
@@ -2730,22 +2689,22 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             </div>
 
             {/* MajhBoisar Shopping (Coming Soon, Non-clickable) + Desktop Side-by-Side MajhBoisarAD Banner */}
-            <div className="px-1 grid grid-cols-1 md:grid-cols-12 md:gap-5 items-stretch">
+            <div className="px-1 md:max-w-[880px] md:mx-auto md:flex md:items-stretch md:gap-4">
               <div
-                className="relative block w-full md:col-span-8 aspect-[16/9] sm:aspect-[21/9] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs select-none"
+                className="relative block w-full md:flex-[1.78] aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-xs select-none"
               >
                 <img
                   src="/majhboisar-shopping-banner.jpg"
                   alt="MajhBoisar Shopping - Coming Soon"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-contain sm:object-cover bg-white"
+                  className="w-full h-full object-cover"
                 />
               </div>
 
               <Link
                 href="/advertise"
-                className="hidden md:block md:col-span-4 group w-full h-full rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-0.5"
+                className="hidden md:block md:flex-1 aspect-square group rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
               >
                 <img
                   src="/grow-your-business-locally.png"
@@ -2762,12 +2721,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           <div className="py-1">
             {/* Left-Aligned Section Header with Amber Underline */}
             <div className="text-left mb-3.5 sm:mb-4 px-1">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight inline-block">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight inline-block">
                 Loans &amp; Insurance in <span className="border-b-4 border-amber-500 pb-0.5">Boisar</span>
               </h3>
-              <p className="text-[11px] min-[400px]:text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 tracking-wide">
-                Lowest Interest Rates • Cashless Insurance &amp; Family Cover
-              </p>
             </div>
 
             {/* Carousel Container with Left & Right Arrow Buttons */}
@@ -2804,25 +2760,25 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       id: 'home-loan',
                       title: 'Home Loan',
                       subtitle: 'From 8.4% ROI • Zero Prepay',
-                      image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/home-loan.webp'
                     },
                     {
                       id: 'personal-loan',
                       title: 'Personal Loan',
                       subtitle: 'In 24h • Instant Disbursal',
-                      image: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/personal-loan.webp'
                     },
                     {
                       id: 'business-loan',
                       title: 'Business Loan',
                       subtitle: '₹50L Limit • Collateral Free',
-                      image: 'https://images.unsplash.com/photo-1664575602276-acd073f104c1?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/business-loan.webp'
                     },
                     {
                       id: 'gold-loan',
                       title: 'Gold Loan',
                       subtitle: 'Instant Cash • Low Interest',
-                      image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/gold-loan.webp'
                     }
                   ],
                   // Slide 2 (4 items in 2x2 grid)
@@ -2831,25 +2787,25 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       id: 'vehicle-loan',
                       title: 'Vehicle Loan',
                       subtitle: '100% On-road • Fast Approval',
-                      image: '/loans/vehicle-loan.jpg'
+                      image: '/8%20images/images/vehicle-loan.webp'
                     },
                     {
                       id: 'education-loan',
                       title: 'Education Loan',
                       subtitle: 'Global & India • Low Margin',
-                      image: '/loans/education-loan.jpg'
+                      image: '/8%20images/images/education-loan.webp'
                     },
                     {
                       id: 'property-loan',
                       title: 'Loan Against Property',
                       subtitle: 'Up to ₹5 Cr • Low Interest',
-                      image: '/loans/loan-against-property.jpg'
+                      image: '/8%20images/images/loan-against-property.webp'
                     },
                     {
                       id: 'commercial-loan',
                       title: 'Commercial Loan',
                       subtitle: 'Tarapur MIDC & Boisar Hub',
-                      image: '/loans/commercial-loan.jpg'
+                      image: '/8%20images/images/commercial-loan.webp'
                     }
                   ],
                   // Slide 3 (Insurance Plans)
@@ -2858,25 +2814,25 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       id: 'health-insurance',
                       title: 'Health Insurance',
                       subtitle: 'Cashless • 10,000+ Hospitals',
-                      image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/health-insurance.webp'
                     },
                     {
                       id: 'term-life',
                       title: 'Term Life Cover',
                       subtitle: '₹1 Cr Cover • From ₹490/mo',
-                      image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/term-life-cover.webp'
                     },
                     {
                       id: 'vehicle-insurance',
                       title: 'Vehicle Cover',
                       subtitle: 'In 2 Mins • Zero Dep Included',
-                      image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/vehicle-cover.webp'
                     },
                     {
                       id: 'shop-insurance',
                       title: 'Shop & Godown',
                       subtitle: 'Tarapur MIDC • Fire & Theft',
-                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/shop-godown.webp'
                     }
                   ],
                   // Slide 4 (More Insurance Plans)
@@ -2885,25 +2841,25 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       id: 'home-insurance',
                       title: 'Home & Flat',
                       subtitle: 'From ₹3/Day • Structure & Assets',
-                      image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/home-flat.webp'
                     },
                     {
                       id: 'travel-insurance',
                       title: 'Travel Policy',
                       subtitle: 'Worldwide • Flight & Medical',
-                      image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/travel-policy.webp'
                     },
                     {
                       id: 'fire-insurance',
                       title: 'Fire & Burglary',
                       subtitle: 'Factory, Warehouse & Stock',
-                      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/fire-burglary.webp'
                     },
                     {
                       id: 'senior-health',
                       title: 'Senior Citizen Care',
                       subtitle: 'Pre-existing Illness Covered',
-                      image: 'https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=600&q=80'
+                      image: '/8%20images/images/senior-citizen-care.webp'
                     }
                   ]
                 ].map((slide, slideIdx) => (
@@ -2915,27 +2871,22 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                       <div
                         key={loan.id}
                         onClick={() => router.push(`/category/${getCategorySlug(loan.title)}`)}
-                        className="group relative aspect-[1.15/1] sm:aspect-[1.3/1] md:aspect-[1.4/1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer border border-slate-200/90 bg-slate-900"
+                        className="group rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer border border-slate-200/90 bg-white flex flex-col"
                       >
-                        {/* Full-bleed photo */}
-                        <img decoding="async" src={loan.image}
-                          alt={loan.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                        />
-                        {/* Dark gradient overlay matching reference */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
+                        {/* Clean Studio Image (No Overlay) */}
+                        <div className="w-full aspect-[4/3] overflow-hidden bg-slate-100">
+                          <img decoding="async" src={loan.image}
+                            alt={loan.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                          />
+                        </div>
 
-                        {/* Bottom Content Bar matching user's image */}
-                        <div className="absolute bottom-2.5 sm:bottom-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 z-10 pointer-events-none text-left">
-                          <h4 className="text-white font-black text-xs sm:text-sm lg:text-base leading-tight drop-shadow-md">
+                        {/* Clean Title Below Image */}
+                        <div className="py-2.5 px-2.5 text-center bg-white">
+                          <h4 className="text-slate-900 group-hover:text-teal-700 font-bold text-xs sm:text-[13px] leading-tight truncate transition-colors">
                             {loan.title}
                           </h4>
-                          {loan.subtitle && (
-                            <p className="text-white/80 text-[10px] sm:text-xs font-semibold mt-0.5 truncate hidden min-[360px]:block">
-                              {loan.subtitle}
-                            </p>
-                          )}
                         </div>
                       </div>
                     ))}
@@ -2947,12 +2898,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
 
 
-          {/* Direct WhatsApp Assistance Footer (Short & Compact) */}
-          <div className="max-w-xl mx-auto py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2.5 text-left shadow-2xs">
-            <div className="min-w-0 flex-1">
-              <p className="text-[11.5px] sm:text-xs md:text-[13px] font-black text-slate-900 leading-tight">Need Help or List Business?</p>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium leading-tight mt-0.5">Chat with Boisar Team</p>
-            </div>
+          {/* Direct WhatsApp Assistance Footer (Simple Single Line) */}
+          <div className="max-w-xl mx-auto py-2.5 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2.5 text-left shadow-2xs">
+            <p className="text-xs sm:text-[13px] font-bold text-slate-900 leading-tight truncate">
+              Need Help or List Business?
+            </p>
             <a
               href="https://wa.me/917769947217?text=Hi%20Majh%20Boisar,%20I%20need%20help%20with%20Loans/Insurance/Digital%20Marketing/Store"
               target="_blank"
@@ -2963,21 +2913,61 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               <ChevronRight className="w-3 h-3" />
             </a>
           </div>
+
+          {/* Hospitals & Blood Donors Quick Links (Moved Below — Image 3 Style) */}
+          <div className="grid grid-cols-2 gap-3 max-w-xl mx-auto pt-1">
+            <Link
+              href="/search?category=Hospitals"
+              className="bg-white border border-slate-200 hover:border-teal-400 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#f0f1f3] overflow-hidden shrink-0">
+                  <img
+                    src="/8%20images/assets/hospitals.webp"
+                    alt="Hospitals"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight">
+                  Hospitals
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 shrink-0" />
+            </Link>
+
+            <Link
+              href="/blood-donation"
+              className="bg-white border border-slate-200 hover:border-rose-400 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#ebedf0] overflow-hidden shrink-0">
+                  <img
+                    src="/8%20images/Sealed%20A%2B%20blood%20donation%20bag-1.png"
+                    alt="Blood Donors"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <span className="text-[11.5px] sm:text-sm font-bold text-slate-900 group-hover:text-rose-700 transition-colors leading-tight whitespace-nowrap">
+                  Blood Donors
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-rose-700 shrink-0" />
+            </Link>
+          </div>
         </div>
       </div>
 
 
-      {/* 8. Iconic Places You Need to See (Boisar & Palghar Travel Destinations placed at the bottom of the page) */}
-      <div className="mx-auto max-w-7xl px-4 sm:mt-6 sm:px-6 lg:px-8 mt-5 mb-2 sm:mb-3">
-        <div className="flex items-center justify-between mb-3.5 sm:mb-4">
-          <div>
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#064e3b] tracking-tight">
-              Iconic places you need to see
-            </h2>
-            <p className="text-[11px] sm:text-xs text-slate-500 font-semibold mt-0.5">
-              Must-visit beaches, sea forts &amp; scenic spots in &amp; around Boisar
-            </p>
-          </div>
+      {/* 8. Places Around Boisar */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 mb-3">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight">
+            Places Around Boisar
+          </h2>
 
           {/* Carousel Arrow Controls */}
           <div className="hidden sm:flex items-center gap-2">
@@ -2985,22 +2975,22 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               type="button"
               onClick={scrollIconicLeft}
               aria-label="Previous Destinations"
-              className="w-8 h-8 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-700 hover:text-slate-950 hover:bg-slate-50 transition-all active:scale-95 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition-all active:scale-95 cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+              <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
             </button>
             <button
               type="button"
               onClick={scrollIconicRight}
               aria-label="Next Destinations"
-              className="w-8 h-8 rounded-full bg-[#064e3b] text-white shadow-xs hover:bg-[#043d2e] flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+              className="w-8 h-8 rounded-full bg-teal-700 text-white shadow-xs hover:bg-teal-800 flex items-center justify-center transition-all active:scale-95 cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
             </button>
           </div>
         </div>
 
-        {/* Destination Cards Track */}
+        {/* Clean Unobstructed Destination Cards Track */}
         <div
           ref={iconicScrollRef}
           className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1 snap-x snap-mandatory"
@@ -3009,29 +2999,29 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             <div
               key={place.id}
               onClick={() => setSelectedIconicPlace(place)}
-              className="w-[170px] min-[400px]:w-[195px] sm:w-[220px] md:w-[240px] aspect-[3.2/4.2] sm:aspect-[3.2/4.4] rounded-2xl sm:rounded-3xl overflow-hidden relative shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer shrink-0 snap-start border border-slate-100"
+              className="w-[185px] sm:w-[225px] md:w-[250px] rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer shrink-0 snap-start flex flex-col text-left"
             >
-              <img decoding="async" src={place.image}
-                alt={place.name}
-                loading="lazy"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = '/places/chinchani-beach.jpg';
-                }}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
-
-              <div className="absolute top-3 left-3 z-10">
-                <span className="bg-white/90 backdrop-blur-xs text-[#064e3b] text-[9.5px] sm:text-[10.5px] font-black px-2 py-0.5 rounded-full shadow-xs">
-                  {place.category}
-                </span>
+              <div className="w-full aspect-[4/3] bg-slate-100 overflow-hidden">
+                <img
+                  decoding="async"
+                  src={place.image}
+                  alt={place.name}
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = '/places/kelve-beach.jpg';
+                  }}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
+                />
               </div>
 
-              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 z-10">
-                <h3 className="text-white font-extrabold text-base sm:text-lg lg:text-xl leading-tight drop-shadow-sm group-hover:text-emerald-300 transition-colors">
-                  {place.name}
+              <div className="p-2.5 sm:p-3 flex flex-col gap-0.5">
+                <span className="text-[10px] font-semibold text-teal-700 truncate">
+                  {place.category}
+                </span>
+                <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 leading-tight truncate transition-colors">
+                  {place.shortName || place.name}
                 </h3>
-                <p className="text-white/80 text-[11px] sm:text-xs font-medium mt-0.5 truncate">
+                <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
                   {place.distance}
                 </p>
               </div>
@@ -3301,15 +3291,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             src={activePhoto}
                             alt={propTitle}
                             onClick={() => setFullImagePreview(activePhoto)}
-                            className="w-full h-full object-contain relative z-[1] cursor-pointer"
+                            className="w-full h-full object-cover relative z-[1] cursor-pointer"
                           />
-
-                          {/* Watermark / Logo Overlay */}
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[2] opacity-35">
-                            <span className="text-white font-black tracking-widest text-lg sm:text-2xl drop-shadow-md select-none">
-                              MAJH BOISAR
-                            </span>
-                          </div>
 
                           {/* Photos counter badge */}
                           <div className="absolute top-3 left-3 bg-slate-900/85 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1.5 z-10 pointer-events-none">
@@ -3405,101 +3388,51 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             </div>
                           </div>
 
-                          {/* 4. Area & Loan Box (Image 2) */}
-                          <div className="bg-white border-y border-slate-200 py-3 px-4 sm:px-6 shadow-2xs">
-                            <div className="grid grid-cols-2 divide-x divide-slate-200">
-                              <div className="text-center">
-                                <div className="text-sm sm:text-base font-black text-slate-900">
-                                  {selectedProfile.carpetArea || selectedProfile.superArea || '650 SqFt'}
-                                </div>
-                                <div className="text-[10.5px] text-slate-400 font-semibold mt-0.5">
-                                  Built Up Area
-                                </div>
-                              </div>
-                              <div className="text-center flex flex-col items-center justify-center">
-                                <div className="flex items-center gap-1 text-xs sm:text-sm font-black text-slate-800">
-                                  <Coins className="w-3.5 h-3.5 text-amber-500" />
-                                  <span>{selectedProfile.isLoanApproved ? 'Pre-Approved Loan' : 'Loan Available'}</span>
-                                </div>
-                                <div className="text-[10px] text-emerald-600 font-bold mt-0.5">
-                                  Verified Bank Partners
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 5. Estimated EMI & Apply Loan Box (Image 2) */}
-                          <div className="bg-white border-y border-slate-200 p-3.5 sm:p-5 shadow-2xs">
-                            <div className="bg-slate-50/90 border border-slate-200 rounded-xl p-3 sm:p-4 flex items-center justify-between gap-3">
-                              <div>
-                                <div className="text-sm sm:text-base font-black text-slate-900 leading-tight">
-                                  ₹ {calculateEstimatedEmi(selectedProfile.price).toLocaleString('en-IN')}/Month
-                                </div>
-                                <div className="text-[10px] text-slate-500 font-medium mt-0.5">
-                                  Estimated EMI
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <div className="hidden sm:block text-right">
-                                  <span className="text-xs font-black text-slate-800 block">Need Home Loan?</span>
-                                  <span className="text-[10px] text-slate-400 block">Lowest Rates in Boisar</span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setHomeLoanModalOpen(true)}
-                                  className="bg-[#e50914] hover:bg-[#c90812] active:scale-95 text-white font-black text-xs px-3.5 py-1.5 rounded-lg shadow-xs transition-all cursor-pointer whitespace-nowrap"
-                                >
-                                  Apply Loan
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 6. Overview Section (Image 3) */}
-                          <div className="bg-white border-y border-slate-200 p-4 sm:p-6 space-y-3.5 shadow-2xs">
+                          {/* 4. Clean Overview Section */}
+                          <div className="bg-white border-y border-slate-200 p-4 sm:p-6 space-y-3">
                             <div className="border-b-2 border-[#e50914] inline-block pb-1">
-                              <h3 className="text-sm sm:text-base font-black text-slate-900">Overview</h3>
+                              <h3 className="text-sm sm:text-base font-bold text-slate-900">Overview</h3>
                             </div>
 
-                            {/* 2-Column Overview Grid */}
+                            {/* Single Clean 2-Column Overview Grid */}
                             <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200">
                               {/* Row 1 */}
                               <div className="grid grid-cols-2 divide-x divide-slate-200">
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Bed className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Bed className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
                                       {selectedProfile.bedrooms || '1'} Bedroom
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">No. of Bedroom</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Bedrooms</div>
                                   </div>
                                 </div>
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Calendar className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Bath className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900 truncate">
-                                      {selectedProfile.createdAt ? new Date(selectedProfile.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {selectedProfile.bathrooms || '1'} Bathroom
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">Posted On</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Bathrooms</div>
                                   </div>
                                 </div>
                               </div>
 
                               {/* Row 2 */}
                               <div className="grid grid-cols-2 divide-x divide-slate-200">
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Bath className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Maximize2 className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
-                                      {selectedProfile.bathrooms || '1'} Bathroom
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {selectedProfile.carpetArea || selectedProfile.superArea || '650 sqft'}
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">No. of Bathroom</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Area</div>
                                   </div>
                                 </div>
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Key className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Key className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
                                       {selectedProfile.status || selectedProfile.possession || 'Immediately'}
                                     </div>
                                     <div className="text-[10px] text-slate-400 font-medium">Possession</div>
@@ -3509,103 +3442,45 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
                               {/* Row 3 */}
                               <div className="grid grid-cols-2 divide-x divide-slate-200">
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Home className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Car className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
-                                      {selectedProfile.balconies ? `${selectedProfile.balconies} Balcony` : 'NA'}
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {selectedProfile.parking || 'Bike & Car'}
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">Balcony</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Parking</div>
                                   </div>
                                 </div>
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Building className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Compass className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900 truncate">
-                                      {selectedProfile.projectName || selectedProfile.category || 'Apartment'}
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {selectedProfile.facing || 'East'}
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">Apartment</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Facing</div>
                                   </div>
                                 </div>
                               </div>
 
                               {/* Row 4 */}
                               <div className="grid grid-cols-2 divide-x divide-slate-200">
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Car className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
-                                      {selectedProfile.parking || 'Bike & Car'}
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {selectedProfile.ownership || 'Freehold'}
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">Parking</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Ownership</div>
                                   </div>
                                 </div>
-                                <div className="p-3 sm:p-3.5 flex items-start gap-2.5">
-                                  <Zap className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                <div className="p-3 flex items-start gap-2.5">
+                                  <Calendar className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
                                   <div>
-                                    <div className="text-xs sm:text-sm font-black text-slate-900">
-                                      {selectedProfile.powerBackup || 'Full'}
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                      {selectedProfile.createdAt ? new Date(selectedProfile.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent'}
                                     </div>
-                                    <div className="text-[10px] text-slate-400 font-medium">Power Backup</div>
+                                    <div className="text-[10px] text-slate-400 font-medium">Posted On</div>
                                   </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Detailed Specifications Table */}
-                            <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-200 text-xs">
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <Building className="w-4 h-4 text-slate-400" />
-                                  <span>Builtup Area</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.superArea || selectedProfile.carpetArea || '650 Sq.Ft'}
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <Compass className="w-4 h-4 text-slate-400" />
-                                  <span>Facing</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.facing || 'East'}
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <Layers className="w-4 h-4 text-slate-400" />
-                                  <span>Floor</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.floor ? `${selectedProfile.floor}/${selectedProfile.totalFloors || 4}` : '2/4'}
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <ShieldCheck className="w-4 h-4 text-slate-400" />
-                                  <span>Gated Security</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.gatedSecurity || 'Yes'}
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <FileText className="w-4 h-4 text-slate-400" />
-                                  <span>Ownership</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.ownership || 'Freehold'}
-                                </div>
-                              </div>
-                              <div className="grid grid-cols-2 p-3 items-center">
-                                <div className="flex items-center gap-2 text-slate-500 font-semibold">
-                                  <CheckCircle className="w-4 h-4 text-slate-400" />
-                                  <span>Transaction</span>
-                                </div>
-                                <div className="font-bold text-slate-900">
-                                  {selectedProfile.transactionType || 'Resale'}
                                 </div>
                               </div>
                             </div>
@@ -3906,93 +3781,95 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 </div>
               ) : activeSpecialCategory === 'properties' && propertyMode === null ? (
                 <div className="w-full bg-white min-h-full flex flex-col pb-20 sm:pb-24">
-                  {/* NoBroker Style Buy/Rent/Commercial Hero Section */}
-                  <div className="bg-white border-b border-slate-200/80 px-3 sm:px-6 py-2.5 sm:py-3 text-center shadow-2xs">
-                    <div className="max-w-2xl mx-auto space-y-2.5">
+                  {/* Clean NoBroker-Style Buy/Rent/Commercial Header */}
+                  <div className="bg-white border-b border-slate-200/80 px-3 sm:px-6 pt-2.5 pb-3">
+                    <div className="max-w-5xl mx-auto space-y-2.5">
 
                       {/* 1. Three Tabs (Buy / Rent / Commercial) with active red underline */}
-                      <div className="flex items-center justify-center gap-10 sm:gap-16 border-b border-slate-200/80 pt-1">
-                        {[
-                          { id: 'buy', label: 'Buy' },
-                          { id: 'rent', label: 'Rent' },
-                          { id: 'commercial', label: 'Commercial' }
-                        ].map((tab) => {
-                          const isActive = activePropertyTab === tab.id;
-                          return (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              onClick={() => {
-                                setActivePropertyTab(tab.id as any);
-                                if (tab.id === 'commercial') {
-                                  setPropertyTypeFilter('Commercial');
-                                } else {
-                                  setPropertyTypeFilter('All Types');
-                                }
-                              }}
-                              className={`text-base sm:text-lg font-black tracking-tight transition-all cursor-pointer pb-2 sm:pb-2.5 relative px-1.5 sm:px-2 ${isActive
-                                ? 'text-[#e50914]'
-                                : 'text-slate-500 hover:text-slate-800'
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100">
+                        <div className="flex items-center gap-6 sm:gap-10">
+                          {[
+                            { id: 'buy', label: 'Buy' },
+                            { id: 'rent', label: 'Rent' },
+                            { id: 'commercial', label: 'Commercial' }
+                          ].map((tab) => {
+                            const isActive = activePropertyTab === tab.id;
+                            return (
+                              <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => {
+                                  setActivePropertyTab(tab.id as any);
+                                  if (tab.id === 'commercial') {
+                                    setPropertyTypeFilter('Commercial');
+                                  } else {
+                                    setPropertyTypeFilter('All Types');
+                                  }
+                                }}
+                                className={`text-sm sm:text-base font-bold tracking-tight transition-all cursor-pointer pb-2.5 relative px-0.5 ${
+                                  isActive
+                                    ? 'text-[#e50914]'
+                                    : 'text-slate-500 hover:text-slate-800'
                                 }`}
-                            >
-                              {tab.label}
-                              {isActive && (
-                                <span className="absolute bottom-0 inset-x-0 h-[3px] bg-[#e50914] rounded-full shadow-xs" />
-                              )}
-                            </button>
-                          );
-                        })}
+                              >
+                                {tab.label}
+                                {isActive && (
+                                  <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#e50914] rounded-full" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!isLoggedIn) {
+                              showToast("Please login first to post your property.", "info", 4000);
+                              setLoginModalOpen(true);
+                              return;
+                            }
+                            setPostPropertyModalOpen(true);
+                          }}
+                          className="mb-1.5 inline-flex items-center gap-1 bg-[#e50914] hover:bg-[#c90812] active:scale-95 text-white text-[11px] sm:text-xs font-bold px-3 py-1.5 rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                        >
+                          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                          <span className="hidden sm:inline">Post Free Ad</span>
+                          <span className="sm:hidden">Post</span>
+                        </button>
                       </div>
 
-                      {/* 2. Compact Dark Promo Card: "Looking for Tenants / Buyers ?" */}
-                      <div className="bg-[#36241c] rounded-xl p-2.5 sm:p-3 text-white relative overflow-hidden shadow-xs border border-amber-950/40 text-left">
-                        {/* Content Left */}
-                        <div className="max-w-[64%] sm:max-w-[68%] space-y-1 z-10 relative">
-                          <h3 className="text-xs sm:text-[13px] font-black text-white tracking-tight leading-tight">
-                            Looking for Tenants / Buyers ?
-                          </h3>
-                          <div className="space-y-0.5 text-[9.5px] sm:text-[10px] text-amber-100/90 font-semibold">
-                            <div className="flex items-center gap-1.5">
-                              <Zap className="w-3 h-3 text-amber-400 shrink-0" />
-                              <span>Faster &amp; Verified Tenants/Buyers</span>
-                            </div>
-                          </div>
+                      {/* 2. Clean Search Bar */}
+                      <div className="flex items-center gap-2 bg-slate-100/90 border border-slate-200 focus-within:border-[#e50914] focus-within:bg-white rounded-xl px-3 py-2 transition-all">
+                        <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                        <input
+                          type="text"
+                          value={propertySearchQuery}
+                          onChange={(e) => setPropertySearchQuery(e.target.value)}
+                          placeholder="Search 1 BHK, Ostwal Empire, Tarapur, shop..."
+                          className="w-full bg-transparent text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 outline-none min-w-0"
+                        />
+                        {propertySearchQuery && (
                           <button
                             type="button"
-                            onClick={() => {
-                              if (!isLoggedIn) {
-                                showToast("Please login first to post your property.", "info", 4000);
-                                setLoginModalOpen(true);
-                                return;
-                              }
-                              setPostPropertyModalOpen(true);
-                            }}
-                            className="mt-0.5 bg-[#e50914] hover:bg-[#c90812] active:scale-95 text-white text-[10px] sm:text-xs font-black px-3 py-1 rounded-md shadow-xs transition-all inline-flex items-center gap-1 cursor-pointer"
+                            onClick={() => setPropertySearchQuery('')}
+                            className="p-0.5 text-slate-400 hover:text-slate-700 shrink-0 cursor-pointer"
                           >
-                            <span>Post FREE Property Ad</span>
+                            <X className="w-3.5 h-3.5" />
                           </button>
-                        </div>
-
-                        {/* 3D House & Key Illustration Right */}
-                        <div className="absolute right-0 bottom-0 top-0 w-[36%] sm:w-[32%] flex items-center justify-end pointer-events-none overflow-hidden">
-                          <img
-                            src="/imagess/nobroker_3d_house.jpg"
-                            alt="Looking for Tenants / Buyers"
-                            className="w-full h-full object-cover object-center"
-                          />
-                          <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#36241c] to-transparent pointer-events-none" />
-                        </div>
+                        )}
                       </div>
 
-                      {/* Clean Locality Filter Chips */}
-                      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1.5 px-0.5 select-none text-xs sm:text-[13px] justify-start sm:justify-center scroll-smooth">
+                      {/* 3. Clean Locality Filter Pills */}
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 select-none">
                         <button
                           type="button"
                           onClick={() => setPropertyAreaFilter('All Areas')}
-                          className={`px-3.5 sm:px-4 py-1.5 rounded-full font-black whitespace-nowrap transition-all cursor-pointer shrink-0 border ${propertyAreaFilter === 'All Areas'
-                            ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
-                            : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200 hover:border-slate-300'
-                            }`}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border ${
+                            propertyAreaFilter === 'All Areas'
+                              ? 'bg-[#e50914] text-white border-[#e50914]'
+                              : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                          }`}
                         >
                           All Areas
                         </button>
@@ -4001,10 +3878,11 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                             key={area}
                             type="button"
                             onClick={() => setPropertyAreaFilter(area === propertyAreaFilter ? 'All Areas' : area)}
-                            className={`px-3.5 sm:px-4 py-1.5 rounded-full font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${propertyAreaFilter === area
-                              ? 'bg-[#e50914] text-white border-[#e50914] shadow-sm'
-                              : 'bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:border-slate-300 shadow-2xs'
-                              }`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 border active:scale-95 ${
+                              propertyAreaFilter === area
+                                ? 'bg-[#e50914] text-white border-[#e50914]'
+                                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                            }`}
                           >
                             {area}
                           </button>
@@ -4137,28 +4015,28 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                                         </div>
                                       </div>
                                     ) : (
-                                      <div className="w-full relative bg-slate-50 pt-2.5 px-2.5 overflow-hidden shrink-0">
+                                      <div className="w-full relative bg-slate-900 overflow-hidden shrink-0">
                                         {propGallery.length <= 1 ? (
-                                          <div className="w-full h-56 sm:h-64 rounded-2xl bg-slate-900 overflow-hidden relative shadow-2xs flex items-center justify-center">
+                                          <div className="w-full h-52 sm:h-60 bg-slate-900 overflow-hidden relative flex items-center justify-center">
                                             <img
                                               src={propGallery[0]}
                                               alt={property.name || property.category}
                                               decoding="async"
-                                              className="max-w-full max-h-full w-auto h-auto object-contain"
+                                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                             />
                                           </div>
                                         ) : (
                                           <div
-                                            className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-0.5 select-none"
+                                            className="flex items-center gap-0.5 overflow-x-auto no-scrollbar snap-x snap-mandatory select-none"
                                           >
                                             {propGallery.map((imgUrl: string, idx: number) => (
                                               <div
                                                 key={idx}
-                                                className="w-[60%] sm:w-[50%] shrink-0 h-56 sm:h-64 rounded-2xl overflow-hidden bg-slate-900 snap-start relative shadow-2xs border border-slate-200/50 flex items-center justify-center"
+                                                className="w-[75%] sm:w-[65%] shrink-0 h-52 sm:h-60 overflow-hidden bg-slate-900 snap-start relative flex items-center justify-center"
                                               >
                                                 <img decoding="async" src={imgUrl}
                                                   alt={`${property.name || property.category} photo ${idx + 1}`}
-                                                  className="max-w-full max-h-full w-auto h-auto object-contain"
+                                                  className="w-full h-full object-cover"
                                                   loading="lazy"
                                                 />
                                               </div>
