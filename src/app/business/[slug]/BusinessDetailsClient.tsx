@@ -96,6 +96,21 @@ export default function BusinessDetailsPage({ initialBusiness, businessSlug }: B
   const [loading, setLoading] = useState(initialBusiness ? false : true);
   const [activeTab, setActiveTab] = useState<'marketplace' | 'gallery' | 'reviews' | 'faqs'>('marketplace');
 
+  // Auto-open Reviews tab when opened from Review QR (?review=1 or #reviews)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isReviewTarget =
+      window.location.hash === '#reviews' ||
+      new URLSearchParams(window.location.search).get('review') === '1';
+    if (isReviewTarget) {
+      setActiveTab('reviews');
+      setTimeout(() => {
+        const el = document.getElementById('reviews-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 250);
+    }
+  }, []);
+
   // Filter within marketplace (all, products, services)
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'products' | 'services'>('all');
   const [catalogSearch, setCatalogSearch] = useState('');

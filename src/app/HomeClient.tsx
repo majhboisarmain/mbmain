@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
@@ -2413,15 +2414,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => { setActiveSpecialCategory('properties'); setSelectedProfile(null); }}
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Properties.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Properties.png"
                     alt="Properties"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2436,15 +2437,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 href="/jobs"
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Jobs.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Jobs.png"
                     alt="Jobs"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2459,15 +2460,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => router.push('/food')}
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Food-Dining.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Food-Dining.png"
                     alt="Food & Dining"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2482,15 +2483,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => router.push('/hotels')}
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Hotels.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Hotels.png"
                     alt="Hotels"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2505,15 +2506,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => router.push('/services')}
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Services.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Services.png"
                     alt="Services"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2528,15 +2529,15 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 onClick={() => router.push('/hire-vehicle')}
                 className="bg-white rounded-2xl overflow-hidden border border-white/80 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-200 flex flex-col cursor-pointer group"
               >
-                <div className="w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
-                  <img
-                    src="/8%20images/Travels.png"
+                <div className="relative w-full aspect-[4/3] bg-[#ebedf0] overflow-hidden">
+                  <Image
+                    src="/8 images/Travels.png"
                     alt="Travels"
-                    width={160}
-                    height={120}
-                    decoding="async"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    loading="eager"
+                    fill
+                    priority
+                    quality={80}
+                    sizes="(max-width: 1024px) 33vw, 17vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="py-2 px-1.5 text-center bg-white">
@@ -2550,26 +2551,40 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         </div>
       </div>
 
-      {/* 4. Food & Cravings (Boxless Glassmorphic Rail) */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-5 sm:mt-6">
-        <div className="space-y-3.5 text-left">
+      {/* 4. Food & Cravings (Premium Dark Restaurant Glassmorphic Band) */}
+      <div className="relative w-full overflow-hidden bg-[#1a0f0a] py-6 sm:py-8">
+        {/* Subtle Atmospheric Restaurant Photo Backdrop */}
+        <img
+          src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&auto=format&fit=crop&q=60"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-30 scale-105 blur-[2px]"
+        />
+        <div className="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-[#1a0f0a]/90 via-[#2c1509]/75 to-[#1a0f0a]/90" />
+        {/* Warm Ambient Glow Orbs */}
+        <div className="pointer-events-none select-none absolute -top-16 left-1/4 w-56 h-56 rounded-full bg-orange-500/20 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 right-1/4 w-56 h-56 rounded-full bg-amber-400/15 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4 text-left">
           {/* Header */}
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight drop-shadow-xs">
               Food &amp; Cravings
             </h3>
 
             <button
               onClick={() => router.push('/food')}
-              className="text-xs font-semibold text-teal-800 bg-white/70 hover:bg-white backdrop-blur-md border border-slate-200/80 shadow-xs px-3 py-1.5 rounded-full flex items-center gap-0.5 cursor-pointer shrink-0 transition-all active:scale-95"
+              className="text-xs font-semibold text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 shadow-sm px-3.5 py-1.5 rounded-full flex items-center gap-0.5 cursor-pointer shrink-0 transition-all active:scale-95"
             >
               <span>See all</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Quick Meal Type Glassmorphic Circular Tiles */}
-          <div className="flex items-start sm:justify-center md:justify-evenly gap-3.5 sm:gap-6 md:gap-8 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
+          {/* Quick Meal Type Glassmorphic Cards */}
+          <div className="flex items-stretch sm:justify-center md:justify-evenly gap-2.5 sm:gap-4 md:gap-5 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
             {[
               { id: 'lunch', label: 'Lunch', query: 'Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=240&h=240&fit=crop&auto=format&q=80' },
               { id: 'dinner', label: 'Dinner', query: 'Family Dining', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=240&h=240&fit=crop&auto=format&q=80' },
@@ -2577,26 +2592,26 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               { id: 'nearme', label: 'Near Me', query: 'All', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=240&h=240&fit=crop&auto=format&q=80' },
               { id: 'breakfast', label: 'Breakfast', query: 'Pure Veg & Thali', img: 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=240&h=240&fit=crop&auto=format&q=80' },
               { id: 'cafes', label: 'Cafes', query: 'Cafe', img: 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?w=240&h=240&fit=crop&auto=format&q=80' },
-              { id: 'sweets', label: 'Sweets & Bakery', query: 'Desserts & Bakery', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=240&h=240&fit=crop&auto=format&q=80' }
+              { id: 'sweets', label: 'Bakery', query: 'Desserts & Bakery', img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=240&h=240&fit=crop&auto=format&q=80' }
             ].map(meal => (
               <button
                 key={meal.id}
                 type="button"
                 onClick={() => router.push(`/food?category=${encodeURIComponent(meal.query)}`)}
-                className="snap-start shrink-0 flex flex-col items-center gap-1.5 cursor-pointer group active:scale-95 focus:outline-none"
+                className="snap-start shrink-0 flex flex-col items-center gap-2 p-1.5 pb-3.5 sm:p-2 sm:pb-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 hover:border-white/35 shadow-lg shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[78px] sm:w-[90px]"
               >
-                <div className="w-[62px] h-[62px] sm:w-[70px] sm:h-[70px] rounded-full p-1 bg-white/65 backdrop-blur-md border border-white/90 shadow-sm group-hover:shadow-md group-hover:border-teal-300/80 transition-all duration-200 group-hover:scale-105">
+                <div className="w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-md overflow-hidden shrink-0">
                   <div className="w-full h-full rounded-full overflow-hidden">
                     <img
                       src={meal.img}
                       alt={meal.label}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
                 </div>
-                <span className="text-[11px] sm:text-xs font-semibold text-slate-800 group-hover:text-teal-700 whitespace-nowrap transition-colors">
+                <span className="text-[11px] sm:text-xs font-semibold text-white/95 group-hover:text-white whitespace-nowrap transition-colors">
                   {meal.label}
                 </span>
               </button>
@@ -2606,14 +2621,14 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       </div>
 
       {/* 3. Grid of Category Blocks (Clean White Band, Aligned to max-w-7xl) */}
-      <div className="w-full bg-white border-y border-slate-200/80 py-3 sm:py-5 mt-4 sm:mt-6">
+      <div className="w-full bg-white border-b border-slate-200/80 py-3 sm:py-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="py-2 sm:py-3 transition-all">
             {/* Header inside the card */}
             <div className="flex items-center justify-between pb-3 mb-4">
               <div className="flex items-center gap-2">
                 <span className="h-6 w-1.5 rounded-full bg-[#008080] shrink-0"></span>
-                <h2 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Explore Categories
                 </h2>
               </div>
@@ -2679,8 +2694,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             {/* Left-Aligned Section Header with Indigo Underline + Shop All Link */}
             <div className="flex items-end justify-between gap-2 mb-3 sm:mb-3.5 px-1">
               <div className="text-left">
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight inline-block">
-                  Stores &amp; <span className="border-b-4 border-indigo-500 pb-0.5">Shopping</span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                  Stores &amp; Shopping
                 </h3>
               </div>
               <span className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
@@ -2721,8 +2736,8 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           <div className="py-1">
             {/* Left-Aligned Section Header with Amber Underline */}
             <div className="text-left mb-3.5 sm:mb-4 px-1">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight inline-block">
-                Loans &amp; Insurance in <span className="border-b-4 border-amber-500 pb-0.5">Boisar</span>
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                Loans &amp; Insurance in Boisar
               </h3>
             </div>
 
@@ -2898,27 +2913,28 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
 
 
-          {/* Direct WhatsApp Assistance Footer (Simple Single Line) */}
-          <div className="max-w-xl mx-auto py-2.5 px-3.5 sm:px-4 rounded-xl sm:rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2.5 text-left shadow-2xs">
-            <p className="text-xs sm:text-[13px] font-bold text-slate-900 leading-tight truncate">
-              Need Help or List Business?
-            </p>
-            <a
-              href="https://wa.me/917769947217?text=Hi%20Majh%20Boisar,%20I%20need%20help%20with%20Loans/Insurance/Digital%20Marketing/Store"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-full bg-[#0d6e5a] hover:bg-[#0a5848] text-white text-[10.5px] sm:text-xs font-black transition-all shadow-xs shrink-0 inline-flex items-center gap-1 active:scale-95"
-            >
-              <span>WhatsApp</span>
-              <ChevronRight className="w-3 h-3" />
-            </a>
-          </div>
+          {/* Need Help + Hospitals + Blood Donors (1 Single Row on Desktop, Stacked on Mobile) */}
+          <div className="grid grid-cols-2 lg:grid-cols-12 gap-3 items-stretch">
+            {/* Direct WhatsApp Assistance */}
+            <div className="col-span-2 lg:col-span-6 py-2.5 px-3.5 sm:px-4 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-2.5 text-left shadow-2xs">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 leading-tight truncate">
+                Need Help or List Business?
+              </p>
+              <a
+                href="https://wa.me/917769947217?text=Hi%20Majh%20Boisar,%20I%20need%20help%20with%20Loans/Insurance/Digital%20Marketing/Store"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-[11px] sm:text-xs font-bold transition-all shadow-xs shrink-0 inline-flex items-center gap-1 active:scale-95"
+              >
+                <span>WhatsApp</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
 
-          {/* Hospitals & Blood Donors Quick Links (Moved Below — Image 3 Style) */}
-          <div className="grid grid-cols-2 gap-3 max-w-xl mx-auto pt-1">
+            {/* Hospitals */}
             <Link
               href="/search?category=Hospitals"
-              className="bg-white border border-slate-200 hover:border-teal-400 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
+              className="col-span-1 lg:col-span-3 bg-white border border-slate-200 hover:border-teal-400 rounded-2xl p-2.5 sm:px-3.5 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-[#f0f1f3] overflow-hidden shrink-0">
@@ -2930,24 +2946,26 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight">
+                <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors leading-tight truncate">
                   Hospitals
                 </span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 shrink-0" />
             </Link>
 
+            {/* Blood Donors */}
             <Link
               href="/blood-donation"
-              className="bg-white border border-slate-200 hover:border-rose-400 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
+              className="col-span-1 lg:col-span-3 bg-white border border-slate-200 hover:border-rose-400 rounded-2xl p-2.5 sm:px-3.5 flex items-center justify-between gap-2 shadow-2xs hover:shadow-sm transition-all active:scale-95 group"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#ebedf0] overflow-hidden shrink-0">
-                  <img
-                    src="/8%20images/Sealed%20A%2B%20blood%20donation%20bag-1.png"
+                <div className="relative w-10 h-10 rounded-xl bg-[#ebedf0] overflow-hidden shrink-0">
+                  <Image
+                    src="/8 images/Sealed A+ blood donation bag-1.png"
                     alt="Blood Donors"
-                    loading="lazy"
-                    decoding="async"
+                    width={48}
+                    height={48}
+                    quality={75}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -2965,7 +2983,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       {/* 8. Places Around Boisar */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 mb-3">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
             Places Around Boisar
           </h2>
 
@@ -2990,7 +3008,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           </div>
         </div>
 
-        {/* Clean Unobstructed Destination Cards Track */}
+        {/* Full-Bleed Portrait Destination Cards Track */}
         <div
           ref={iconicScrollRef}
           className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar scroll-smooth py-1 snap-x snap-mandatory"
@@ -2999,29 +3017,31 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
             <div
               key={place.id}
               onClick={() => setSelectedIconicPlace(place)}
-              className="w-[185px] sm:w-[225px] md:w-[250px] rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer shrink-0 snap-start flex flex-col text-left"
+              className="w-[175px] min-[400px]:w-[195px] sm:w-[220px] md:w-[240px] aspect-[3.2/4.2] sm:aspect-[3.2/4.4] rounded-2xl overflow-hidden relative shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 group cursor-pointer shrink-0 snap-start border border-slate-200/60"
             >
-              <div className="w-full aspect-[4/3] bg-slate-100 overflow-hidden">
-                <img
-                  decoding="async"
-                  src={place.image}
-                  alt={place.name}
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/places/kelve-beach.jpg';
-                  }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-                />
-              </div>
+              <img
+                decoding="async"
+                src={place.image}
+                alt={place.name}
+                loading="lazy"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/places/kelve-beach.jpg';
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-              <div className="p-2.5 sm:p-3 flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold text-teal-700 truncate">
+              <div className="absolute top-2.5 left-2.5 z-10">
+                <span className="bg-white/90 backdrop-blur-xs text-slate-900 text-[9.5px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
                   {place.category}
                 </span>
-                <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 group-hover:text-teal-700 leading-tight truncate transition-colors">
+              </div>
+
+              <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-3.5 z-10 text-left">
+                <h3 className="text-white font-bold text-sm sm:text-base leading-tight drop-shadow-sm line-clamp-2">
                   {place.shortName || place.name}
                 </h3>
-                <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                <p className="text-white/80 text-[10.5px] sm:text-xs font-medium mt-0.5 truncate">
                   {place.distance}
                 </p>
               </div>

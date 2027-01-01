@@ -169,7 +169,7 @@ export default function TopBusinessesSection({ businesses, isAdmin = false }: To
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5 text-left">
         {/* Heading Row — Single Clean Line */}
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight truncate">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">
             Top Businesses
           </h2>
 

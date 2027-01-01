@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import BusinessRegistrationWizard from '@/components/BusinessRegistrationWizard';
+import BusinessQrButton from '@/components/BusinessQrModal';
 import { useApp } from '@/context/AppContext';
 import { getAllHotels, normalizeHotelAmenity, deduplicateRules } from '@/lib/hotelsData';
 import {
@@ -4323,10 +4324,10 @@ _Powered by Majh Boisar (majhboisar.com)_`
         <div className="max-w-[420px] w-full bg-white border border-slate-200/80 rounded-3xl shadow-2xl overflow-hidden text-center animate-in fade-in duration-200">
 
           {/* Purple Gradient Hero Banner (Matches Login Modal & District Theme) */}
-          <div className="relative py-7 sm:py-8 bg-gradient-to-br from-[#7B2CBF] via-[#6C47FF] to-[#8A3FFC] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+          <div className="relative py-7 sm:py-8 bg-gradient-to-br from-[#0f766e] via-[#0d9488] to-[#115e59] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
             {/* Decorative glowing circles */}
             <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none" />
-            <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-purple-400/20 rounded-full blur-lg pointer-events-none" />
+            <div className="absolute -bottom-8 -left-8 w-36 h-36 bg-teal-300/20 rounded-full blur-lg pointer-events-none" />
 
             {/* OG Majh Boisar Logo in crisp white pill */}
             <div className="bg-white px-5 py-2 rounded-2xl shadow-lg relative z-10 flex items-center justify-center border border-white/60">
@@ -4362,7 +4363,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
-                className="w-full bg-gradient-to-r from-[#6C47FF] via-[#7B2CBF] to-[#8A3FFC] hover:opacity-95 active:scale-[0.98] text-white font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-r from-[#0f766e] via-[#0d9488] to-[#115e59] hover:opacity-95 active:scale-[0.98] text-white font-black text-xs sm:text-sm py-3.5 rounded-2xl shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Phone className="w-4 h-4" />
                 <span>Continue with Mobile OTP</span>
@@ -4380,7 +4381,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
               <div className="pt-2 border-t border-slate-100">
                 <Link
                   href="/hotels"
-                  className="text-xs text-purple-600 hover:text-purple-800 transition-colors font-bold inline-flex items-center gap-1"
+                  className="text-xs text-teal-700 hover:text-teal-900 transition-colors font-bold inline-flex items-center gap-1"
                 >
                   <span>Hotel owner? Register here</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -5304,6 +5305,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                           <strong className="text-rose-600 font-black text-[11px] uppercase">{business.subscription}</strong>
                         </div>
 
+                        <BusinessQrButton businessName={business.name} businessSlugOrId={(business as any).slug || business.id} category={business.category} />
                         <div className="flex items-center gap-1">
                           <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                           <strong className="text-slate-700 text-[11px] font-bold">{business.rating} ({business.reviewCount})</strong>
@@ -5358,7 +5360,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                               key={tab.val}
                               onClick={() => setActiveSubTab(tab.val as any)}
                               className={`px-3 py-2 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeSubTab === tab.val
-                                ? 'border-purple-600 text-purple-800 font-black bg-purple-50/50 rounded-t-xl border-t border-x border-purple-200'
+                                ? 'border-teal-700 text-teal-800 font-bold bg-teal-50/60 rounded-t-lg'
                                 : 'border-transparent text-slate-500 hover:text-slate-800'
                                 }`}
                             >
@@ -7721,29 +7723,27 @@ _Powered by Majh Boisar (majhboisar.com)_`
                 {activeSubTab === 'analytics' && (
                   <div className="space-y-6">
                     {/* Plan badge */}
-                    <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700">
-                        📊 Analytics — Available on all plans
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">Analytics</h3>
+                      <span className="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700">
+                        {currentPlan} Plan
                       </span>
-                      {currentPlan === 'Free' && (
-                        <span className="text-[9px] text-slate-400 font-semibold">Upgrade to Pro for Weekly Charts</span>
-                      )}
                     </div>
 
                     {/* Stats Counters Grid (Mobile-friendly 2x2 grid) */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
                       {[
-                        { label: 'Profile Views', val: business.views || 0, icon: <Eye className="w-4 h-4 text-teal-600" /> },
-                        { label: 'Phone Clicks', val: business.phoneClicks || 0, icon: <Phone className="w-4 h-4 text-emerald-600" /> },
-                        { label: 'WhatsApp Clicks', val: business.whatsappClicks || 0, icon: <MessageSquare className="w-4 h-4 text-teal-500" /> },
-                        { label: 'Verified Leads', val: (business.leads || []).length, icon: <ClipboardCheck className="w-4 h-4 text-rose-500" /> }
+                        { label: 'Profile Views', val: business.views || 0, icon: <Eye className="w-4 h-4 text-slate-700" /> },
+                        { label: 'Phone Calls', val: business.phoneClicks || 0, icon: <Phone className="w-4 h-4 text-slate-700" /> },
+                        { label: 'WhatsApp Chats', val: business.whatsappClicks || 0, icon: <MessageSquare className="w-4 h-4 text-slate-700" /> },
+                        { label: 'Total Leads', val: (business.leads || []).length, icon: <ClipboardCheck className="w-4 h-4 text-slate-700" /> }
                       ].map((stat, i) => (
-                        <div key={i} className="border border-slate-200 rounded-xl p-3 bg-white shadow-xs flex items-center justify-between">
-                          <div>
-                            <p className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">{stat.label}</p>
-                            <h4 className="text-base sm:text-lg font-black text-slate-800 mt-0.5">{stat.val}</h4>
+                        <div key={i} className="border border-slate-200 rounded-2xl p-3.5 sm:p-4 bg-white shadow-2xs flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-slate-500 font-medium truncate">{stat.label}</p>
+                            <h4 className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{stat.val}</h4>
                           </div>
-                          <div className="p-2 rounded-lg bg-slate-50 border border-slate-100 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
                             {stat.icon}
                           </div>
                         </div>
@@ -7786,7 +7786,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                               <Star className="w-4 h-4 text-amber-500 fill-amber-500/10" />
                               <span>Ratings Distribution</span>
                             </h3>
-                            <p className="text-[10px] text-slate-405 mb-4">Breakdown of customer star ratings score.</p>
+                            <p className="text-[10px] text-slate-600 mb-4">Breakdown of customer star ratings score.</p>
 
                             <div className="space-y-2.5 text-xs text-slate-700">
                               {[
@@ -7810,29 +7810,32 @@ _Powered by Majh Boisar (majhboisar.com)_`
                             </div>
                           </div>
 
-                          <div className="border-t border-slate-105 pt-3.5 mt-3 text-[10px] text-slate-405 leading-relaxed">
+                          <div className="border-t border-slate-105 pt-3.5 mt-3 text-[10px] text-slate-600 leading-relaxed">
                             Total customer reviews logged:{' '}
                             <strong className="text-slate-800 font-extrabold text-xs">{business.reviews.length} ratings</strong>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
-                        <span className="text-2xl shrink-0">📊</span>
-                        <div>
-                          <p className="text-xs font-black text-amber-800">Full Analytics Charts — Growth &amp; Pro Plans (from ₹499/mo)</p>
-                          <p className="text-[10px] text-amber-700 font-semibold mt-1 leading-relaxed">
-                            Your <strong>{currentPlan}</strong> plan includes basic view/click counts above.
-                            Upgrade to a <strong>Paid Plan</strong> to unlock Traffic Charts, Ratings breakdown, and Weekly performance reports.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setActiveSubTab('subscription')}
-                            className="mt-3 bg-gradient-to-r from-teal-500 to-emerald-500 text-white text-[10px] font-black px-4 py-2 rounded-xl cursor-pointer hover:shadow-md transition-all"
-                          >
-                            View Upgrade Plans →
-                          </button>
+                      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-2xs">
+                        <div className="flex items-start gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                            <TrendingUp className="w-4 h-4" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-900">Unlock Weekly Traffic Charts</p>
+                            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                              Upgrade to Growth or Pro (from ₹499/mo) for views graphs &amp; weekly reports.
+                            </p>
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveSubTab('subscription')}
+                          className="shrink-0 w-full sm:w-auto bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition-colors active:scale-95"
+                        >
+                          View Plans
+                        </button>
                       </div>
                     )}
                   </div>
@@ -8300,10 +8303,8 @@ _Powered by Majh Boisar (majhboisar.com)_`
                       {/* Leads Header */}
                       <div className="flex items-center justify-between border-b border-slate-100 pb-3 flex-wrap gap-2 text-left">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Customer Leads</h3>
-                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span>✓ Direct</span>
-                          </span>
+                          <h3 className="text-sm sm:text-base font-bold text-slate-900">Customer Leads</h3>
+                          <span className="bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-semibold px-2 py-0.5 rounded-full">Direct</span>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -8471,9 +8472,9 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     {/* Products */}
                     <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                          <span>Product Inventory Catalog</span>
-                          <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-655 font-bold">{(business.products || []).length} listed</span>
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                          <span>Products</span>
+                          <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-700 font-bold">{(business.products || []).length} listed</span>
                         </h3>
                         <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
                           Plan limit: {(business.products || []).length}/{catalogLimit} products
@@ -8496,40 +8497,40 @@ _Powered by Majh Boisar (majhboisar.com)_`
                           </div>
                         </div>
                       ) : (
-                        <form onSubmit={handleAddProduct} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
+                        <form onSubmit={handleAddProduct} className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
                           <p className="font-extrabold text-[10px] text-slate-550 uppercase tracking-wider">Add New Product</p>
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Product Name</label>
+                              <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Product Name</label>
                               <input
                                 type="text"
                                 required
                                 value={prodName}
                                 onChange={(e) => setProdName(e.target.value)}
                                 placeholder="e.g. Copper Pipe"
-                                className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Price (INR)</label>
+                              <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Price (INR)</label>
                               <input
                                 type="number"
                                 required
                                 value={prodPrice}
                                 onChange={(e) => setProdPrice(e.target.value)}
                                 placeholder="e.g. 1500"
-                                className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                               />
                             </div>
                           </div>
                           <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description (Optional)</label>
+                            <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Description (Optional)</label>
                             <input
                               type="text"
                               value={prodDesc}
                               onChange={(e) => setProdDesc(e.target.value)}
                               placeholder="e.g. Durable 1/2 inch copper coil tubing"
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                             />
                           </div>
 
@@ -8590,7 +8591,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                             className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
                             <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
-                            <span>{addingProduct ? 'Adding...' : 'Insert Product'}</span>
+                            <span>{addingProduct ? 'Adding...' : 'Add Product'}</span>
                           </button>
                         </form>
                       )}
@@ -8598,7 +8599,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                       {/* Products list */}
                       <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
                         {(business.products || []).length === 0 ? (
-                          <p className="text-xs text-slate-455 py-4 text-center">No products listed.</p>
+                          <p className="text-xs text-slate-600 py-4 text-center">No products listed.</p>
                         ) : (
                           (business.products || []).map((prod) => (
                             <div key={prod.id} className="bg-slate-50 border border-slate-200 p-3.5 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
@@ -8624,7 +8625,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteProduct(prod.id)}
-                                  className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
+                                  className="p-1.5 rounded bg-white text-slate-600 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
                                   title="Delete Product"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -8639,8 +8640,8 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     {/* Services */}
                     <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
                       <div className="flex items-center justify-between flex-wrap gap-2">
-                        <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                          <span>Services Catalog</span>
+                        <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                          <span>Services</span>
                           <span className="text-[10px] bg-slate-50 px-2 py-0.5 border border-slate-200 rounded text-teal-650 font-bold">{(business.services || []).length} active</span>
                         </h3>
                         <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-full">
@@ -8664,37 +8665,37 @@ _Powered by Majh Boisar (majhboisar.com)_`
                           </div>
                         </div>
                       ) : (
-                        <form onSubmit={handleAddService} className="bg-slate-50 border border-slate-205 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
+                        <form onSubmit={handleAddService} className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-3.5 text-xs shadow-inner">
                           <p className="font-extrabold text-[10px] text-slate-555 uppercase tracking-wider">Add New Service</p>
                           <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Name</label>
+                            <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Service Name</label>
                             <input
                               type="text"
                               required
                               value={srvName}
                               onChange={(e) => setSrvName(e.target.value)}
                               placeholder="e.g. General leakage consulting"
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                             />
                           </div>
                           <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Consultation / Service Price (Optional)</label>
+                            <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Consultation / Service Price (Optional)</label>
                             <input
                               type="number"
                               value={srvPrice}
                               onChange={(e) => setSrvPrice(e.target.value)}
                               placeholder="e.g. 500 (Leave blank for Price on Request)"
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none"
                             />
                           </div>
                           <div>
-                            <label className="block text-[9px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Service Description (Optional)</label>
+                            <label className="block text-[9px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Service Description (Optional)</label>
                             <textarea
                               rows={2}
                               value={srvDesc}
                               onChange={(e) => setSrvDesc(e.target.value)}
                               placeholder="Describe what is included in this service (scope, terms, deliverables)..."
-                              className="w-full bg-white border border-slate-250 rounded-lg px-2.5 py-2 text-xs focus:outline-none resize-none"
+                              className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs focus:outline-none resize-none"
                             />
                           </div>
                           <button
@@ -8703,7 +8704,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                             className="w-full bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
                             <Plus className="w-4 h-4 text-rose-455 animate-pulse" />
-                            <span>{addingService ? 'Adding...' : 'Insert Service'}</span>
+                            <span>{addingService ? 'Adding...' : 'Add Service'}</span>
                           </button>
                         </form>
                       )}
@@ -8711,7 +8712,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                       {/* Services List */}
                       <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
                         {(business.services || []).length === 0 ? (
-                          <p className="text-xs text-slate-455 py-4 text-center">No services listed.</p>
+                          <p className="text-xs text-slate-600 py-4 text-center">No services listed.</p>
                         ) : (
                           (business.services || []).map((srv) => (
                             <div key={srv.id} className="bg-slate-50 border border-slate-200 p-3 rounded-xl flex items-center justify-between gap-4 text-xs shadow-sm">
@@ -8734,7 +8735,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteService(srv.id)}
-                                  className="p-1.5 rounded bg-white text-slate-455 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
+                                  className="p-1.5 rounded bg-white text-slate-600 hover:text-rose-500 transition-colors border border-slate-200 cursor-pointer shadow-sm"
                                   title="Delete Service"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -8753,7 +8754,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                 {activeSubTab === 'property_leads' && (
                   <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4 text-left">
                     <div>
-                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                         <Mail className="w-4 h-4 text-teal-650" />
                         <span>Real Estate Property Leads & Inquiries</span>
                       </h3>
@@ -8839,18 +8840,17 @@ _Powered by Majh Boisar (majhboisar.com)_`
                 {activeSubTab === 'reviews' && (
                   <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm space-y-4">
                     <div>
-                      <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Customer Reviews</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">View all customer feedback. <strong className="text-teal-700">Reply</strong> requires Pro plan.</p>
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">Customer Reviews</h3>
                     </div>
 
                     {!canRespondToReviews && (
-                      <UpgradeNudge feature="Respond to Customer Reviews" requiredPlan="Pro (₹149/mo)" />
+                      <UpgradeNudge feature="Respond to Customer Reviews" requiredPlan="Pro" />
                     )}
 
                     {business.reviews.length === 0 ? (
                       <div className="text-center py-12">
                         <MessageSquare className="w-10 h-10 text-slate-350 mx-auto mb-3" />
-                        <p className="text-xs text-slate-455">No customer reviews posted yet for this listing.</p>
+                        <p className="text-xs text-slate-600">No customer reviews posted yet for this listing.</p>
                       </div>
                     ) : (
                       <div className="space-y-4">
@@ -8887,7 +8887,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                         setActiveReplyId(rev.id);
                                         setReplyText(reviewReplies[rev.id]);
                                       }}
-                                      className="text-[10px] font-bold text-teal-655 hover:underline mt-2 cursor-pointer"
+                                      className="text-[10px] font-bold text-teal-700 hover:underline mt-2 cursor-pointer"
                                     >
                                       Edit Response
                                     </button>
@@ -8899,7 +8899,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                       value={replyText}
                                       onChange={(e) => setReplyText(e.target.value)}
                                       placeholder="Thank the customer, clarify queries, or log business updates..."
-                                      className="w-full bg-white border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 text-slate-800"
+                                      className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 text-slate-800"
                                       rows={2}
                                     />
                                     <div className="flex gap-2">
@@ -8916,7 +8916,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                           setActiveReplyId(null);
                                           setReplyText('');
                                         }}
-                                        className="px-3.5 py-1.5 border border-slate-250 bg-white text-slate-500 rounded-lg cursor-pointer text-[10px]"
+                                        className="px-3.5 py-1.5 border border-slate-200 bg-white text-slate-500 rounded-lg cursor-pointer text-[10px]"
                                       >
                                         Cancel
                                       </button>
@@ -8973,8 +8973,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     )}
 
                     <div>
-                      <h3 className="text-xs font-black text-slate-855 uppercase tracking-wider">Edit Business Profile Details</h3>
-                      <p className="text-xs text-slate-500 mt-0.5">Update listing name, category, cover images, contact details, and locations visible to customers.</p>
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">Business Profile Settings</h3>
                     </div>
 
                     {updateProfileSuccess && (
@@ -8994,18 +8993,18 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     <form onSubmit={handleUpdateProfileSubmit} className="space-y-4 text-xs text-slate-700">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Business Name *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Business Name *</label>
                           <input
                             type="text"
                             required
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
                         <div className="relative">
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Category *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Category *</label>
                           <div className="relative">
                             <input
                               type="text"
@@ -9014,7 +9013,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                               onFocus={() => { setIsSettingsCatDropdownOpen(true); setSettingsCatSearch(''); }}
                               onChange={(e) => { setSettingsCatSearch(e.target.value); setIsSettingsCatDropdownOpen(true); }}
                               onBlur={() => setTimeout(() => setIsSettingsCatDropdownOpen(false), 180)}
-                              className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 pr-8"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500 pr-8"
                               readOnly={false}
                             />
                             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs">▾</span>
@@ -9046,34 +9045,34 @@ _Powered by Majh Boisar (majhboisar.com)_`
                       </div>
 
                       <div>
-                        <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Description *</label>
+                        <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Description *</label>
                         <textarea
                           required
                           rows={3}
                           value={editDescription}
                           onChange={(e) => setEditDescription(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                         />
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Address *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Address *</label>
                           <input
                             type="text"
                             required
                             value={editAddress}
                             onChange={(e) => setEditAddress(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Location Area *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Location Area *</label>
                           <select
                             value={editLocation}
                             onChange={(e) => setEditLocation(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-teal-500 cursor-pointer"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs focus:outline-none focus:border-teal-500 cursor-pointer"
                           >
                             {locationsList.map((loc) => (
                               <option key={loc} value={loc}>
@@ -9086,90 +9085,90 @@ _Powered by Majh Boisar (majhboisar.com)_`
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Phone Number *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Phone Number *</label>
                           <input
                             type="text"
                             required
                             value={editPhone}
                             onChange={(e) => setEditPhone(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">WhatsApp Number *</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">WhatsApp Number *</label>
                           <input
                             type="text"
                             required
                             value={editWhatsapp}
                             onChange={(e) => setEditWhatsapp(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Email Address</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Email Address</label>
                           <input
                             type="email"
                             value={editEmail}
                             onChange={(e) => setEditEmail(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Website URL</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Website URL</label>
                           <input
                             type="text"
                             value={editWebsite}
                             onChange={(e) => setEditWebsite(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Google Maps Link</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Google Maps Link</label>
                           <input
                             type="text"
                             value={editGoogleMaps}
                             onChange={(e) => setEditGoogleMaps(e.target.value)}
                             placeholder="https://maps.google.com/..."
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Instagram URL</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Instagram URL</label>
                           <input
                             type="url"
                             value={editInstagram}
                             onChange={(e) => setEditInstagram(e.target.value)}
                             placeholder="https://instagram.com/..."
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">Facebook URL</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Facebook URL</label>
                           <input
                             type="url"
                             value={editFacebook}
                             onChange={(e) => setEditFacebook(e.target.value)}
                             placeholder="https://facebook.com/..."
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
                         <div>
-                          <label className="block text-[10px] text-slate-405 font-bold uppercase tracking-wider mb-1.5">YouTube URL</label>
+                          <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">YouTube URL</label>
                           <input
                             type="url"
                             value={editYoutube}
                             onChange={(e) => setEditYoutube(e.target.value)}
                             placeholder="https://youtube.com/..."
-                            className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-teal-500"
                           />
                         </div>
                       </div>
@@ -9221,7 +9220,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                                 }));
                                 showToast('⚡ Mon–Sat same timing (Sun Closed)!', 'success');
                               }}
-                              className="text-[9.5px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-250 px-2 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
+                              className="text-[9.5px] font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 px-2 py-1 rounded-lg transition-all active:scale-95 cursor-pointer shadow-2xs"
                               title="Set Mon-Sat same timing and Sunday Closed"
                             >
                               Mon–Sat (Sun Off)
@@ -9284,7 +9283,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
 
                       {/* Cover Image Uploader */}
                       <div className="space-y-2 text-left">
-                        <label className="block text-[10px] text-slate-455 font-bold uppercase tracking-wider mb-1.5">Cover Image</label>
+                        <label className="block text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-1.5">Cover Image</label>
                         <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 p-4 rounded-xl">
                           {editImage && (
                             <div className="h-16 w-28 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
@@ -9331,7 +9330,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                         <div className="flex justify-between items-center">
                           <div>
                             <label className="block text-[10px] text-slate-600 font-black uppercase tracking-wider">📷 Gallery Photos</label>
-                            <p className="text-[9px] text-slate-405 font-semibold mt-0.5">Showcase your shop inside profile view. Limit based on plan.</p>
+                            <p className="text-[9px] text-slate-600 font-semibold mt-0.5">Showcase your shop inside profile view. Limit based on plan.</p>
                           </div>
                           <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[9px] font-black px-2 py-0.5 rounded-full">
                             {editGalleryPhotos.length} / {planLimits[currentPlan]?.photos ?? 3} Uploaded
@@ -9425,7 +9424,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                       <button
                         type="submit"
                         disabled={updatingProfile}
-                        className="btn-teal text-white font-extrabold text-xs px-6 py-2.5 rounded-xl shadow-md cursor-pointer transition-all disabled:opacity-50"
+                        className="bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs cursor-pointer transition-colors active:scale-[0.98] disabled:opacity-50"
                       >
                         {updatingProfile ? 'Saving Changes...' : 'Save Profile Changes'}
                       </button>
@@ -9515,15 +9514,12 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   <div className="bg-white border border-slate-200 p-4 sm:p-5 rounded-2xl shadow-xs space-y-5">
 
                     {/* Clean & Simple Header */}
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-4 flex-wrap gap-3">
-                      <div>
-                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">Your Listing Plan</h3>
-                        <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Simple pricing. Instant online activation via Cashfree.</p>
-                      </div>
-                      <div className="bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl text-right">
-                        <span className="text-[10px] text-emerald-700 uppercase tracking-wider font-bold block">Active Plan</span>
-                        <strong className="text-emerald-900 font-extrabold text-sm">{business.subscription || 'Free'}</strong>
-                      </div>
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 gap-3">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">Your Listing Plan</h3>
+                      <span className="shrink-0 inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-600" />
+                        <span>{business.subscription || 'Free'}</span>
+                      </span>
                     </div>
 
                     {/* Plan comparison table style */}
@@ -9768,7 +9764,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 mt-6">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div>
-                          <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                          <h4 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                             <span>📜 Order & Subscription Invoices</span>
                             <span className="text-[10px] bg-teal-50 text-teal-700 font-bold px-2 py-0.5 rounded-full border border-teal-200">
                               {billingHistory.length} Recorded
@@ -9945,7 +9941,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
               <div className="flex items-center gap-1.5">
-                <Coins className="w-4 h-4 text-teal-655" />
+                <Coins className="w-4 h-4 text-teal-700" />
                 <h3 className="font-extrabold text-[11px] sm:text-xs text-slate-900 uppercase tracking-wider">Secure Checkout</h3>
               </div>
               <button
@@ -10041,7 +10037,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                         <span className="text-base sm:text-lg font-black text-slate-800">
                           {planInfo.price}
                         </span>
-                        <span className="text-[9px] text-slate-405 font-semibold block">/ month</span>
+                        <span className="text-[9px] text-slate-600 font-semibold block">/ month</span>
                       </div>
                     </div>
                   </div>
@@ -10125,7 +10121,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
               <button
                 type="button"
                 onClick={() => setCheckoutModalOpen(false)}
-                className="flex-1 py-2 sm:py-2.5 rounded-xl border border-slate-250 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs cursor-pointer text-center"
+                className="flex-1 py-2 sm:py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs cursor-pointer text-center"
               >
                 Go Back
               </button>
@@ -10291,7 +10287,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   required
                   value={editPropTitle}
                   onChange={(e) => setEditPropTitle(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -10304,7 +10300,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     value={editPropPrice}
                     onChange={(e) => setEditPropPrice(e.target.value)}
                     placeholder="e.g. ₹35.5 Lakhs"
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
                   />
                 </div>
 
@@ -10316,7 +10312,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     value={editPropArea}
                     onChange={(e) => setEditPropArea(e.target.value)}
                     placeholder="e.g. 720 sq.ft"
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
                   />
                 </div>
               </div>
@@ -10327,7 +10323,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   <select
                     value={editPropLocation}
                     onChange={(e) => setEditPropLocation(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
                   >
                     <option value="Boisar West">Boisar West</option>
                     <option value="Boisar East">Boisar East</option>
@@ -10341,7 +10337,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   <select
                     value={editPropStatus}
                     onChange={(e) => setEditPropStatus(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500 cursor-pointer"
                   >
                     <option value="Ready to Move">Ready to Move</option>
                     <option value="Under Construction">Under Construction</option>
@@ -10358,7 +10354,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     value={editPropContactName}
                     onChange={(e) => setEditPropContactName(e.target.value)}
                     placeholder="Owner / Agent Name"
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
                   />
                 </div>
 
@@ -10369,7 +10365,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                     value={editPropContactPhone}
                     onChange={(e) => setEditPropContactPhone(e.target.value)}
                     placeholder="10-digit Mobile Number"
-                    className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500"
                   />
                 </div>
               </div>
@@ -10859,7 +10855,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editProdName}
                   onChange={(e) => setEditProdName(e.target.value)}
                   placeholder="e.g. Copper Pipe"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -10872,7 +10868,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editProdPrice}
                   onChange={(e) => setEditProdPrice(e.target.value)}
                   placeholder="e.g. 1500"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -10883,7 +10879,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editProdDesc}
                   onChange={(e) => setEditProdDesc(e.target.value)}
                   placeholder="e.g. Premium copper pipe, 1/2 inch thickness"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -10993,7 +10989,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editSrvName}
                   onChange={(e) => setEditSrvName(e.target.value)}
                   placeholder="e.g. General leakage consulting"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -11005,7 +11001,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editSrvPrice}
                   onChange={(e) => setEditSrvPrice(e.target.value)}
                   placeholder="e.g. 500 (Leave blank for Price on Request)"
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-500"
                 />
               </div>
 
@@ -11016,7 +11012,7 @@ _Powered by Majh Boisar (majhboisar.com)_`
                   value={editSrvDesc}
                   onChange={(e) => setEditSrvDesc(e.target.value)}
                   placeholder="Describe what is included in this service (scope, terms, deliverables)..."
-                  className="w-full bg-slate-50 border border-slate-250 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500 resize-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-teal-500 resize-none"
                 />
               </div>
 
