@@ -2552,7 +2552,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       </div>
 
       {/* 4. Food & Cravings (Premium Dark Restaurant Glassmorphic Band) */}
-      <div className="relative w-full overflow-hidden bg-[#1a0f0a] py-6 sm:py-8 rounded-b-[42px] sm:rounded-b-[56px] shadow-sm">
+      <div className="relative w-full overflow-hidden bg-[#1a0f0a] py-3.5 sm:py-5 rounded-b-[28px] sm:rounded-b-[36px] shadow-sm">
         {/* Subtle Atmospheric Restaurant Photo Backdrop */}
         <img
           src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&auto=format&fit=crop&q=60"
@@ -2567,16 +2567,16 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         <div className="pointer-events-none select-none absolute -top-16 left-1/4 w-56 h-56 rounded-full bg-orange-500/20 blur-3xl" />
         <div className="pointer-events-none select-none absolute -bottom-16 right-1/4 w-56 h-56 rounded-full bg-amber-400/15 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-4 text-left">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-2.5 text-left">
           {/* Header */}
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight drop-shadow-xs">
+            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight drop-shadow-xs">
               Food &amp; Cravings
             </h3>
 
             <button
               onClick={() => router.push('/food')}
-              className="text-xs font-semibold text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 shadow-sm px-3.5 py-1.5 rounded-full flex items-center gap-0.5 cursor-pointer shrink-0 transition-all active:scale-95"
+              className="text-[11px] sm:text-xs font-semibold text-white bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 shadow-sm px-3 py-1 rounded-full flex items-center gap-0.5 cursor-pointer shrink-0 transition-all active:scale-95"
             >
               <span>See all</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -2584,7 +2584,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
           </div>
 
           {/* Quick Meal Type Glassmorphic Cards */}
-          <div className="flex items-stretch sm:justify-center md:justify-evenly gap-2.5 sm:gap-4 md:gap-5 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory">
+          <div className="flex items-stretch sm:justify-center md:justify-evenly gap-2 sm:gap-3.5 md:gap-4 overflow-x-auto py-1 scrollbar-none snap-x snap-mandatory">
             {[
               { id: 'lunch', label: 'Lunch', query: 'Thali', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=240&h=240&fit=crop&auto=format&q=80' },
               { id: 'dinner', label: 'Dinner', query: 'Family Dining', img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=240&h=240&fit=crop&auto=format&q=80' },
@@ -2598,9 +2598,9 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                 key={meal.id}
                 type="button"
                 onClick={() => router.push(`/food?category=${encodeURIComponent(meal.query)}`)}
-                className="snap-start shrink-0 flex flex-col items-center gap-2 p-1.5 pb-3.5 sm:p-2 sm:pb-4 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 hover:border-white/35 shadow-lg shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[78px] sm:w-[90px]"
+                className="snap-start shrink-0 flex flex-col items-center gap-1.5 p-1 pb-2.5 sm:p-1.5 sm:pb-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 hover:border-white/35 shadow-md shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[66px] sm:w-[76px]"
               >
-                <div className="w-[64px] h-[64px] sm:w-[72px] sm:h-[72px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-md overflow-hidden shrink-0">
+                <div className="w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-sm overflow-hidden shrink-0">
                   <div className="w-full h-full rounded-full overflow-hidden">
                     <img
                       src={meal.img}
@@ -2611,7 +2611,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
                     />
                   </div>
                 </div>
-                <span className="text-[11px] sm:text-xs font-semibold text-white/95 group-hover:text-white whitespace-nowrap transition-colors">
+                <span className="text-[10px] sm:text-[11px] font-semibold text-white/95 group-hover:text-white whitespace-nowrap transition-colors">
                   {meal.label}
                 </span>
               </button>

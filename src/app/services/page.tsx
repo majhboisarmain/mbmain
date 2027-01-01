@@ -1340,12 +1340,14 @@ function ServicesPageContent() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
       
-      {/* 1. Clean Header + Horizontal Category Filter Pills */}
-      <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 pt-3.5 pb-3">
-        <div className="max-w-7xl mx-auto space-y-3 text-left">
-          {/* Row 1: Back Icon, Full Title & Add Service */}
+      {/* 1. Brand Teal Gradient Header + Vertical White Cards */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#0f2933] via-[#134e5e] to-[#0b1f26] rounded-b-[26px] sm:rounded-b-[32px] shadow-md px-3.5 sm:px-6 lg:px-8 pt-3 pb-3.5 sm:pb-4">
+        <div className="pointer-events-none select-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="relative z-10 max-w-7xl mx-auto space-y-2.5 text-left">
+          {/* Row 1: Frosted Glass Back Icon, White Title & Crisp White Add Button */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1357,19 +1359,19 @@ function ServicesPageContent() {
                 }}
                 aria-label="Go back"
                 title="Back"
-                className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full border border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-95 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
               </button>
-              <h1 className="text-[15px] sm:text-xl font-black text-slate-900 tracking-tight truncate">
-                Home Services in <span className="text-teal-700">Boisar</span>
+              <h1 className="text-[15px] sm:text-xl font-bold text-white tracking-tight truncate">
+                Home Services in <span className="text-teal-100">Boisar</span>
               </h1>
             </div>
 
             <button
               type="button"
               onClick={handleOpenHelperModal}
-              className="inline-flex items-center gap-1 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 bg-white hover:bg-teal-50 active:scale-95 text-teal-800 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 rounded-full shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">Add Your Service</span>
@@ -1377,24 +1379,24 @@ function ServicesPageContent() {
             </button>
           </div>
 
-          {/* Row 2: Clean Light Rounded-Tile Service Strip (Urban-Style) */}
-          <div className="flex items-stretch gap-2 sm:gap-2.5 overflow-x-auto pb-1 scrollbar-hide scroll-smooth snap-x snap-mandatory" ref={serviceRailRef}>
+          {/* Row 2: Clean White Vertical Cards (Title Top + Full-Bleed Image Bottom) */}
+          <div className="flex items-stretch gap-2 overflow-x-auto py-1.5 px-0.5 scrollbar-hide scroll-smooth snap-x snap-mandatory" ref={serviceRailRef}>
             {[
-              { name: 'All', label: 'All Services', img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'House Maid', label: 'House Maid', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Electricians', label: 'Electrician', img: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Plumbers', label: 'Plumber', img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'RO Purifier', label: 'RO Purifier', img: 'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'AC Service', label: 'AC Service', img: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Cook / Chef', label: 'Cook / Chef', img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Car Driver', label: 'Car Driver', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Carpenters', label: 'Carpenter', img: 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Painters', label: 'Painter', img: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Deep Clean', label: 'Deep Clean', img: 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Pest Control', label: 'Pest Control', img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Packers & Movers', label: 'Movers', img: 'https://images.unsplash.com/photo-1600518464441-9154a4dea21b?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'CCTV & Security', label: 'CCTV', img: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=240&h=240&fit=crop&auto=format&q=80' },
-              { name: 'Auto Mechanic', label: 'Mechanic', img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=240&h=240&fit=crop&auto=format&q=80' }
+              { name: 'All', label: 'All Services', img: '/8%20images/images-22/public/home-services/all-services.png' },
+              { name: 'House Maid', label: 'House Maid', img: '/8%20images/images-22/public/home-services/house-maid.png' },
+              { name: 'Electricians', label: 'Electrician', img: '/8%20images/images-22/public/home-services/electrician.png' },
+              { name: 'Plumbers', label: 'Plumber', img: '/8%20images/images-22/public/home-services/plumber.png' },
+              { name: 'RO Purifier', label: 'RO Purifier', img: '/8%20images/images-22/public/home-services/ro-purifier.png' },
+              { name: 'AC Service', label: 'AC Service', img: '/8%20images/images-22/public/home-services/ac-service.png' },
+              { name: 'Cook / Chef', label: 'Cook / Chef', img: '/8%20images/images-22/public/home-services/cook-chef.png' },
+              { name: 'Car Driver', label: 'Car Driver', img: '/8%20images/images-22/public/home-services/car-driver.png' },
+              { name: 'Carpenters', label: 'Carpenter', img: '/8%20images/images-22/public/home-services/carpenter.png' },
+              { name: 'Painters', label: 'Painter', img: '/8%20images/images-22/public/home-services/painter.png' },
+              { name: 'Deep Clean', label: 'Deep Clean', img: '/8%20images/images-22/public/home-services/deep-clean.png' },
+              { name: 'Pest Control', label: 'Pest Control', img: '/8%20images/images-22/public/home-services/pest-control.png' },
+              { name: 'Packers & Movers', label: 'Movers', img: '/8%20images/images-22/public/home-services/movers.png' },
+              { name: 'CCTV & Security', label: 'CCTV', img: '/8%20images/images-22/public/home-services/cctv.png' },
+              { name: 'Auto Mechanic', label: 'Mechanic', img: '/8%20images/images-22/public/home-services/mechanic.png' }
             ].map((item) => {
               const isSelected = selectedCategory === item.name;
               return (
@@ -1410,24 +1412,27 @@ function ServicesPageContent() {
                       setHelperFilter('All Helpers');
                     }
                   }}
-                  className={`snap-start shrink-0 w-[72px] sm:w-[82px] flex flex-col items-center gap-1.5 p-1.5 pb-2 rounded-2xl border transition-all cursor-pointer group active:scale-95 ${
+                  className={`snap-start relative shrink-0 w-[78px] sm:w-[92px] h-[98px] sm:h-[112px] rounded-2xl overflow-hidden flex flex-col justify-between transition-all cursor-pointer group active:scale-95 ${
                     isSelected
-                      ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
-                      : 'bg-slate-50/90 hover:bg-teal-50/60 text-slate-700 border-slate-200/90 hover:border-teal-300'
+                      ? 'border-2 border-amber-300 bg-white shadow-lg shadow-teal-950/30 -translate-y-0.5'
+                      : 'border border-white/70 bg-white/95 hover:bg-white shadow-sm hover:shadow-md'
                   }`}
                 >
-                  <div className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 ${isSelected ? 'ring-2 ring-white/40' : 'bg-white border border-slate-200/70'}`}>
+                  <div className="relative z-10 w-full px-1 pt-1.5 pb-0.5 text-center">
+                    <span className={`block text-[10px] sm:text-[11px] font-bold leading-tight line-clamp-2 ${isSelected ? 'text-teal-800' : 'text-slate-900'}`}>
+                      {item.label}
+                    </span>
+                  </div>
+                  <div className="relative flex-1 w-full overflow-hidden">
                     <img
                       src={item.img}
                       alt={item.label}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                     />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-white to-transparent" />
                   </div>
-                  <span className="text-[10px] sm:text-[10.5px] font-bold leading-tight text-center whitespace-nowrap truncate max-w-full px-0.5">
-                    {item.label}
-                  </span>
                 </button>
               );
             })}

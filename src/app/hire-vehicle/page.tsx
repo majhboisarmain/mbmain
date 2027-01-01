@@ -457,12 +457,14 @@ function HireVehicleContent() {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 pb-16 text-left">
 
-      {/* 1. Clean Header + Horizontal Category Filter Pills */}
-      <div className="bg-white border-b border-slate-200 px-3 sm:px-6 lg:px-8 pt-3.5 pb-3">
-        <div className="max-w-7xl mx-auto space-y-3 text-left">
-          {/* Row 1: Back Icon, Full Title & Add Vehicle */}
+      {/* 1. Brand Teal Gradient Header + Vertical White Cards (Matches Home Services) */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#0f2933] via-[#134e5e] to-[#0b1f26] rounded-b-[26px] sm:rounded-b-[32px] shadow-md px-3.5 sm:px-6 lg:px-8 pt-3 pb-3.5 sm:pb-4">
+        <div className="pointer-events-none select-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="relative z-10 max-w-7xl mx-auto space-y-2.5 text-left">
+          {/* Row 1: Frosted Glass Back Icon, White Title & Crisp White Add Button */}
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -474,19 +476,19 @@ function HireVehicleContent() {
                 }}
                 aria-label="Go back"
                 title="Back"
-                className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-95 text-slate-700 flex items-center justify-center shrink-0 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-full border border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-95 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
               </button>
-              <h1 className="text-[15px] sm:text-xl font-black text-slate-900 tracking-tight truncate">
-                Travels &amp; Hire in <span className="text-teal-700">Boisar</span>
+              <h1 className="text-[15px] sm:text-xl font-bold text-white tracking-tight truncate">
+                Travels &amp; Hire in <span className="text-teal-100">Boisar</span>
               </h1>
             </div>
 
             <button
               type="button"
               onClick={handleOpenAddModal}
-              className="inline-flex items-center gap-1 bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-[11px] sm:text-xs font-bold px-2.5 sm:px-3.5 py-1.5 rounded-lg shadow-2xs transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 bg-white hover:bg-teal-50 active:scale-95 text-teal-800 text-[11px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 rounded-full shadow-sm transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden sm:inline">Add Your Vehicle</span>
@@ -494,16 +496,16 @@ function HireVehicleContent() {
             </button>
           </div>
 
-          {/* Row 2: Compact Wide Photo-Overlay Vehicle Cards */}
-          <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 scrollbar-hide scroll-smooth snap-x snap-mandatory">
+          {/* Row 2: Clean White Vertical Cards (Title Top + Full-Bleed Image Bottom) */}
+          <div className="flex items-stretch gap-2 overflow-x-auto py-1.5 px-0.5 scrollbar-hide scroll-smooth snap-x snap-mandatory">
             {[
-              { id: 'all', name: 'All Vehicles', label: 'All Rides', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'car', name: 'Car & Cab', label: 'Car & Cab', img: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'bus', name: 'Bus & Traveler', label: 'Bus & Traveler', img: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'tempo', name: 'Tempo & Shifting', label: 'Tempo', img: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'auto', name: 'Auto Rickshaw', label: 'Auto Rickshaw', img: 'https://images.unsplash.com/photo-1596707324311-64d8dbda2f9c?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'bike', name: 'Bike Rental', label: 'Bike Rental', img: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=360&h=240&fit=crop&auto=format&q=80' },
-              { id: 'commercial', name: 'Commercial', label: 'Commercial', img: 'https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'all', name: 'All Vehicles', label: 'All Rides', img: '/8%20images/images-22/public/travels/all-rides.png' },
+              { id: 'car', name: 'Car & Cab', label: 'Car & Cab', img: '/8%20images/images-22/public/travels/car-cab.png' },
+              { id: 'bus', name: 'Bus & Traveler', label: 'Bus & Traveler', img: '/8%20images/images-22/public/travels/bus-traveler.png' },
+              { id: 'tempo', name: 'Tempo & Shifting', label: 'Tempo', img: '/8%20images/images-22/public/travels/tempo.png' },
+              { id: 'auto', name: 'Auto Rickshaw', label: 'Auto Rickshaw', img: '/8%20images/images-22/public/travels/auto-rickshaw.png' },
+              { id: 'bike', name: 'Bike Rental', label: 'Bike Rental', img: '/8%20images/images-22/public/travels/bike-rental.png' },
+              { id: 'commercial', name: 'Commercial', label: 'Commercial', img: '/8%20images/images-22/public/travels/commercial.png' },
             ].map((cat) => {
               const isSelected = selectedCategory === cat.name;
               return (
@@ -511,23 +513,27 @@ function HireVehicleContent() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.name)}
-                  className={`snap-start relative shrink-0 w-[116px] sm:w-[136px] aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer group transition-all active:scale-95 text-left ${
+                  className={`snap-start relative shrink-0 w-[78px] sm:w-[92px] h-[98px] sm:h-[112px] rounded-2xl overflow-hidden flex flex-col justify-between transition-all cursor-pointer group active:scale-95 ${
                     isSelected
-                      ? 'ring-2 ring-teal-600 ring-offset-2 shadow-md'
-                      : 'border border-slate-200 hover:border-teal-400 shadow-2xs'
+                      ? 'border-2 border-amber-300 bg-white shadow-lg shadow-teal-950/30 -translate-y-0.5'
+                      : 'border border-white/70 bg-white/95 hover:bg-white shadow-sm hover:shadow-md'
                   }`}
                 >
-                  <img
-                    src={cat.img}
-                    alt={cat.label}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className={`absolute inset-0 ${isSelected ? 'bg-gradient-to-t from-teal-950/90 via-teal-900/35 to-transparent' : 'bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent'}`} />
-                  <span className="absolute bottom-2 left-2.5 right-2 text-[11px] sm:text-xs font-bold text-white leading-tight truncate drop-shadow-xs">
-                    {cat.label}
-                  </span>
+                  <div className="relative z-10 w-full px-1 pt-1.5 pb-0.5 text-center">
+                    <span className={`block text-[10px] sm:text-[11px] font-bold leading-tight line-clamp-2 ${isSelected ? 'text-teal-800' : 'text-slate-900'}`}>
+                      {cat.label}
+                    </span>
+                  </div>
+                  <div className="relative flex-1 w-full overflow-hidden">
+                    <img
+                      src={cat.img}
+                      alt={cat.label}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-white to-transparent" />
+                  </div>
                 </button>
               );
             })}
@@ -611,13 +617,14 @@ function HireVehicleContent() {
                             alt={v.name}
                             className="relative z-1 max-w-full max-h-full w-auto h-auto object-contain group-hover/img:scale-[1.03] transition-transform duration-500"
                           />
+                          <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/50 to-transparent z-[5]" />
                           <div className="absolute top-2.5 left-2.5 z-10">
-                            <span className="bg-slate-900/90 text-white text-[9.5px] font-black px-2.5 py-1 rounded-lg">
+                            <span className="bg-slate-950/60 backdrop-blur-md border border-white/15 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
                               {v.category}
                             </span>
                           </div>
-                          <div className="absolute top-2.5 right-2.5 z-10">
-                            <span className="bg-blue-600 text-white text-xs font-black px-2.5 py-1 rounded-lg shadow-sm">
+                          <div className="absolute top-2.5 right-2.5 z-10 max-w-[56%]">
+                            <span className="block truncate bg-white/95 backdrop-blur-md border border-white/70 text-teal-800 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                               {v.ratePerKm}
                             </span>
                           </div>
@@ -721,19 +728,20 @@ function HireVehicleContent() {
                         alt={v.name}
                         className="relative z-1 max-w-full max-h-full w-auto h-auto object-contain"
                       />
-                      <div className="absolute top-2 left-2 z-10 flex items-center gap-1.5">
+                      <div className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/50 to-transparent z-[5]" />
+                      <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
                         {v.featured && (
-                          <span className="bg-amber-400 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                          <span className="bg-amber-400 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                             ★ Top
                           </span>
                         )}
-                        <span className="bg-slate-900/85 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
+                        <span className="bg-slate-950/60 backdrop-blur-md border border-white/15 text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
                           {v.category}
                         </span>
                       </div>
                       {v.ratePerKm && (
-                        <div className="absolute top-2 right-2 z-10">
-                          <span className="bg-teal-700 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
+                        <div className="absolute top-2.5 right-2.5 z-10 max-w-[56%]">
+                          <span className="block truncate bg-white/95 backdrop-blur-md border border-white/70 text-teal-800 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">
                             {v.ratePerKm}
                           </span>
                         </div>

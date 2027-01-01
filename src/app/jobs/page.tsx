@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
   Search, Briefcase, Luggage, Bookmark, MapPin, Building2, Phone, MessageSquare,
-  PlusCircle, CheckCircle2, ArrowRight, Sparkles, Trash2, Clock, AlertCircle, X
+  PlusCircle, CheckCircle2, ArrowLeft, ArrowRight, Sparkles, Trash2, Clock, AlertCircle, X
 } from 'lucide-react';
 
 interface Job {
@@ -60,6 +61,7 @@ function JobLogo({ image, name }: { image?: string | null; name?: string }) {
 }
 
 export default function JobsBoard() {
+  const router = useRouter();
   const { isLoggedIn, setLoginModalOpen, showToast, loggedInUser } = useApp();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
@@ -348,19 +350,38 @@ export default function JobsBoard() {
   return (
     <div className="min-h-screen bg-slate-100 font-sans pb-20 text-left text-slate-900">
 
-      {/* Clean Professional Header (Aligned to max-w-7xl) */}
-      <div className="bg-white border-b border-slate-200 py-3.5 px-3 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-3">
+      {/* Clean Deep Midnight Slate-Teal Header (Matches Home Services & Travels) */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#0f2933] via-[#134e5e] to-[#0b1f26] rounded-b-[26px] sm:rounded-b-[32px] shadow-md py-3.5 px-3.5 sm:px-6 lg:px-8">
+        <div className="pointer-events-none select-none absolute -top-16 -right-12 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-teal-400/10 blur-3xl" />
+        <div className="relative z-10 max-w-7xl mx-auto space-y-3">
 
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-[15px] sm:text-xl font-bold text-slate-900 tracking-tight truncate">
-              <span className="sm:hidden">Jobs in Boisar</span>
-              <span className="hidden sm:inline">Jobs in Boisar &amp; Tarapur MIDC</span>
-            </h1>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && window.history.length > 1) {
+                    router.back();
+                  } else {
+                    router.push('/');
+                  }
+                }}
+                aria-label="Go back"
+                title="Back"
+                className="w-8 h-8 rounded-full border border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md active:scale-95 text-white flex items-center justify-center shrink-0 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 stroke-[2.25]" />
+              </button>
+              <h1 className="text-[15px] sm:text-xl font-bold text-white tracking-tight truncate">
+                <span className="sm:hidden">Jobs in <span className="text-teal-200">Boisar</span></span>
+                <span className="hidden sm:inline">Jobs in <span className="text-teal-200">Boisar &amp; Tarapur MIDC</span></span>
+              </h1>
+            </div>
             <button
               type="button"
-              onClick={() => setShowPostModal(true)}
-              className="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-[11px] sm:text-xs px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-lg transition-all cursor-pointer inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+              onClick={handleOpenPostModal}
+              className="bg-white hover:bg-teal-50 active:scale-95 text-teal-800 font-bold text-[11px] sm:text-xs px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-sm transition-all cursor-pointer inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
               <span className="sm:hidden">+ Post</span>
               <span className="hidden sm:inline">+ Post a Vacancy</span>
@@ -369,35 +390,36 @@ export default function JobsBoard() {
 
           {/* Search Box & Filters */}
           <div className="space-y-2.5">
-            <form onSubmit={handleSearch} className="w-full bg-slate-50 border border-slate-200 focus-within:border-slate-400 focus-within:bg-white p-1 rounded-full shadow-2xs flex items-center gap-1.5 transition-all">
+            <form onSubmit={handleSearch} className="w-full bg-white/95 border border-white/60 focus-within:ring-2 focus-within:ring-teal-300/50 p-1 rounded-2xl shadow-lg shadow-black/20 flex items-center gap-1.5 transition-all">
               <div className="flex-1 flex items-center pl-3 gap-2 min-w-0">
-                <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                <Search className="w-4 h-4 text-teal-700 shrink-0" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search job title or skill..."
-                  className="w-full text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent"
+                  placeholder="Search job title, internship or skill..."
+                  className="w-full text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none bg-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-full transition-all cursor-pointer shrink-0"
+                className="bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer shrink-0"
               >
                 Search
               </button>
             </form>
 
-            {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-0.5">
-              {['All', 'Full Time', 'Part Time', 'Saved'].map((type) => (
+            {/* Filter Pills (Includes Internship) */}
+            <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-0.5 scrollbar-hide">
+              {['All', 'Full Time', 'Part Time', 'Internship', 'Saved'].map((type) => (
                 <button
                   key={type}
                   onClick={() => setTypeFilter(type)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${typeFilter === type
-                      ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border backdrop-blur-md active:scale-95 ${
+                    typeFilter === type
+                      ? 'bg-white text-teal-900 border-white shadow-sm'
+                      : 'bg-white/12 text-white/95 border-white/20 hover:bg-white/22'
+                  }`}
                 >
                   {type === 'Saved' && <Bookmark className="w-3.5 h-3.5" />}
                   <span>{type}</span>
@@ -781,6 +803,7 @@ export default function JobsBoard() {
                     >
                       <option value="Full Time">Full Time</option>
                       <option value="Part Time">Part Time</option>
+                      <option value="Internship">Internship</option>
                     </select>
                   </div>
                 </div>

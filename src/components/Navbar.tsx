@@ -378,8 +378,18 @@ export default function Navbar() {
   ];
   const isHotelDetailPage =
     pathname.startsWith('/hotels/') && !hotelSeoSubroutes.includes(pathname);
+  const hideNavbarRoutes = [
+    '/hotels',
+    '/hire-vehicle',
+    '/services',
+    '/home-services',
+    '/jobs',
+  ];
+  const isHiddenNavbarPage =
+    isHotelDetailPage ||
+    hideNavbarRoutes.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 
-  if (isHotelDetailPage) {
+  if (isHiddenNavbarPage) {
     return null;
   }
 
@@ -600,22 +610,20 @@ export default function Navbar() {
             </Link>
 
             {/* CTA Button: Dashboard for registered business owners, List Your Business for normal users */}
-            {mounted && (
+            {mounted && isLoggedIn && (
               hasUserListing ? (
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
                   title="Business Dashboard"
                 >
-                  <LayoutDashboard className="w-3.5 h-3.5 text-white shrink-0" />
                   <span>Dashboard</span>
                 </Link>
               ) : (
                 <Link
                   href="/dashboard?register=true"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1 px-4 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>List Business</span>
                 </Link>
               )
@@ -730,17 +738,25 @@ export default function Navbar() {
                   </span>
                 </button>
               ) : (
-                <button
-                  onClick={() => {
-                    setLoginModalOpen(true);
-                    setProfileDropdownOpen(false);
-                    setHelpDropdownOpen(false);
-                  }}
-                  className="w-9 h-9 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 flex items-center justify-center shadow-2xs active:scale-95 transition-all cursor-pointer"
-                  title="Sign In"
-                >
-                  <User className="w-4 h-4 text-teal-800 stroke-[2.2]" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLoginModalOpen(true);
+                      setProfileDropdownOpen(false);
+                      setHelpDropdownOpen(false);
+                    }}
+                    className="px-4 py-1.5 rounded-full bg-white hover:bg-teal-50 text-teal-700 border border-teal-700 text-xs font-bold active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    Login
+                  </button>
+                  <Link
+                    href="/dashboard?register=true"
+                    className="px-4 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    List Business
+                  </Link>
+                </div>
               )}
 
               {/* Profile/Sign-In Dropdown */}
@@ -945,25 +961,41 @@ export default function Navbar() {
           </div>
 
           {/* Mobile Profile / Menu Button */}
-          <div className="flex md:hidden items-center gap-2 shrink-0 relative z-30 ml-auto">
+          <div className="flex md:hidden items-center gap-1.5 shrink-0 relative z-30 ml-auto">
             {mounted && (
-              hasUserListing ? (
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
-                  title="Business Dashboard"
-                >
-                  <LayoutDashboard className="w-3.5 h-3.5 text-white shrink-0" />
-                  <span>Dashboard</span>
-                </Link>
+              isLoggedIn ? (
+                hasUserListing ? (
+                  <Link
+                    href="/dashboard"
+                    className="flex items-center px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                    title="Business Dashboard"
+                  >
+                    Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    href="/dashboard?register=true"
+                    className="flex items-center px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                  >
+                    List Business
+                  </Link>
+                )
               ) : (
-                <Link
-                  href="/dashboard?register=true"
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>List Business</span>
-                </Link>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setLoginModalOpen(true)}
+                    className="px-3.5 py-1.5 rounded-full bg-white hover:bg-teal-50 text-teal-700 border border-teal-700 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    Login
+                  </button>
+                  <Link
+                    href="/dashboard?register=true"
+                    className="px-3.5 py-1.5 rounded-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all active:scale-95 shrink-0 whitespace-nowrap"
+                  >
+                    Register
+                  </Link>
+                </div>
               )
             )}
 
@@ -973,7 +1005,7 @@ export default function Navbar() {
                 setMobileMenuOpen(!mobileMenuOpen);
               }}
               aria-label={isLoggedIn ? "Account Profile Menu" : "Open Navigation Menu"}
-              className="w-9 h-9 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 active:scale-95 border border-teal-200 flex items-center justify-center transition-all cursor-pointer touch-manipulation"
+              className="w-8 h-8 rounded-full bg-white text-teal-800 hover:bg-teal-50 active:scale-95 border border-teal-700/30 flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0"
             >
               {mobileMenuOpen ? (
                 <X className="w-4 h-4 text-teal-800 stroke-[2.2]" />
