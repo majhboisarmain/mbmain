@@ -283,16 +283,55 @@ export async function PUT(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    if (!isAdminRequest(request)) {
-      return unauthorizedResponse('Super Admin permission required to delete vehicle rentals');
-    }
-
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
+    const userPhone = searchParams.get('userPhone') || '';
     if (!id) return badRequestResponse('Vehicle ID is required');
 
-    await pool.query(`DELETE FROM "VehicleRental" WHERE "id" = $1`, [parseInt(id)]);
-    return NextResponse.json({ success: true });
+    const numericId = parseInt(id, 10);
+    if (isNaN(numericId)) return badRequestResponse('Invalid Vehicle ID');
+
+    if (isAdminRequest(request)) {
+      await pool.query(`DELETE FROM "VehicleRental" WHERE "id" = $1`, [numericId]);
+      return NextResponse.json({ success: true });
+    }
+
+    // Allow owner to directly delete ONLY their own unapproved (verified = false) listing
+    const cleanUserPhone = userPhone.replace(/\D/g, '').slice(-10);
+    if (cleanUserPhone.length < 10) {
+      return unauthorizedResponse('Super Admin permission required to delete verified vehicle rentals');
+    }
+
+    const existing = await pool.query(
+      `SELECT "id", "phone", "verified" FROM "VehicleRental" WHERE "id" = $1 LIMIT 1`,
+      [numericId]
+    );
+    if (existing.rows.length === 0) {
+      return badRequestResponse('Vehicle not found');
+    }
+
+    const row = existing.rows[0];
+    const rowPhone = String(row.phone || '').replace(/\D/g, '').slice(-10);
+
+    if (row.verified === true) {
+      return unauthorizedResponse('Approved listings require an admin deletion request');
+    }
+
+    if (rowPhone !== cleanUserPhone) {
+      return unauthorizedResponse('You can only delete your own pending listing');
+    }
+
+    await pool.query(`DELETE FROM "VehicleRental" WHERE "id" = $1`, [numericId]);
+    try {
+      await pool.query(
+        `DELETE FROM "DeletionRequest" WHERE "type" = 'vehicle' AND "itemId" = $1`,
+        [String(numericId)]
+      );
+    } catch {
+      // ignore if no matching deletion request exists
+    }
+
+    return NextResponse.json({ success: true, deletedDirectly: true });
   } catch (error: any) {
     return internalServerErrorResponse('/api/vehicles DELETE', error);
   }

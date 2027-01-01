@@ -956,16 +956,16 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
                 </div>
               </div>
 
-              <div className="bg-slate-900 text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between">
-                <div className="text-[11px] text-slate-300 font-semibold">
+              <div className="bg-teal-50/80 border border-teal-200 text-slate-900 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                <div className="text-[11px] text-slate-600 font-semibold">
                   <span>Subtotal: ₹{subtotal.toFixed(0)}</span>
                   {gstRate > 0 && <span className="ml-2">• GST: ₹{gstAmount.toFixed(0)}</span>}
                 </div>
                 <div className="text-right flex items-center gap-2">
-                  <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                  <span className="text-[10px] uppercase tracking-wider text-teal-700 font-bold">
                     Total
                   </span>
-                  <span className="text-lg sm:text-xl font-black text-emerald-400">
+                  <span className="text-lg sm:text-xl font-black text-teal-900">
                     ₹{grandTotal.toLocaleString('en-IN')}
                   </span>
                 </div>
@@ -978,9 +978,9 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveBill('print')}
-                className="w-full h-9 sm:h-10 bg-slate-900 hover:bg-black disabled:opacity-60 text-white font-black text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                className="w-full h-9 sm:h-10 bg-white hover:bg-slate-50 border border-slate-200 disabled:opacity-60 text-slate-800 font-bold text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
-                <Printer className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <Printer className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                 <span className="truncate">{saving ? '...' : 'Save & PDF'}</span>
               </button>
 
@@ -988,7 +988,7 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveBill('whatsapp')}
-                className="w-full h-9 sm:h-10 bg-[#09843c] hover:bg-[#076b30] disabled:opacity-60 text-white font-black text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                className="w-full h-9 sm:h-10 bg-[#0f8a4b] hover:bg-[#0c723d] disabled:opacity-60 text-white font-bold text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer shadow-xs transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">WhatsApp</span>
@@ -998,7 +998,7 @@ export default function BillingPanel({ business, ownerPhone, showToast }: Billin
                 type="button"
                 disabled={saving}
                 onClick={() => handleSaveBill('none')}
-                className="w-full h-9 sm:h-10 bg-[#1546d6] hover:bg-[#1038b0] disabled:opacity-60 text-white font-black text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer shadow-xs"
+                className="w-full h-9 sm:h-10 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-bold text-[11px] sm:text-xs px-2 rounded-xl flex items-center justify-center gap-1 cursor-pointer shadow-xs transition-colors"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">Save Bill</span>

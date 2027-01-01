@@ -228,6 +228,36 @@ function HireVehicleContent() {
   }, [userPhoneClean]);
 
   const handleRequestVehicleDeletion = async (v: VehicleListing) => {
+    // Unapproved (pending verification) listings can be deleted directly by owner
+    if (!v.verified) {
+      if (!confirm(`Delete "${v.vehicleModel}" (${v.name})?\n\nThis listing is not yet approved by admin, so it will be deleted immediately.`)) {
+        return;
+      }
+
+      setRequestingDeleteId(v.id);
+      try {
+        const phoneForAuth = userPhoneClean || (v.phone || '').replace(/\D/g, '').slice(-10);
+        const res = await fetch(
+          `/api/vehicles?id=${encodeURIComponent(v.id)}&userPhone=${encodeURIComponent(phoneForAuth)}`,
+          { method: 'DELETE' }
+        );
+
+        if (res.ok) {
+          setVehicles(prev => prev.filter(item => String(item.id) !== String(v.id)));
+          setPendingDeletions(prev => prev.filter(id => id !== String(v.id)));
+          showToast('Listing deleted successfully.', 'success', 3500);
+        } else {
+          const data = await res.json().catch(() => ({}));
+          showToast(data.error || 'Failed to delete listing. Please try again.', 'error');
+        }
+      } catch {
+        showToast('Network error deleting listing.', 'error');
+      } finally {
+        setRequestingDeleteId(null);
+      }
+      return;
+    }
+
     if (!confirm(`Are you sure you want to remove your listing "${v.vehicleModel}" (${v.name}) from Majh Boisar Travels?\n\nThis will send a deletion request to the Super Admin for verification and permanent removal.`)) {
       return;
     }
@@ -464,23 +494,40 @@ function HireVehicleContent() {
             </button>
           </div>
 
-          {/* Row 2: Clean Scrollable Pill Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-none">
-            {VEHICLE_CATEGORIES.map((cat) => {
+          {/* Row 2: Compact Wide Photo-Overlay Vehicle Cards */}
+          <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 scrollbar-hide scroll-smooth snap-x snap-mandatory">
+            {[
+              { id: 'all', name: 'All Vehicles', label: 'All Rides', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'car', name: 'Car & Cab', label: 'Car & Cab', img: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'bus', name: 'Bus & Traveler', label: 'Bus & Traveler', img: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'tempo', name: 'Tempo & Shifting', label: 'Tempo', img: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'auto', name: 'Auto Rickshaw', label: 'Auto Rickshaw', img: 'https://images.unsplash.com/photo-1596707324311-64d8dbda2f9c?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'bike', name: 'Bike Rental', label: 'Bike Rental', img: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=360&h=240&fit=crop&auto=format&q=80' },
+              { id: 'commercial', name: 'Commercial', label: 'Commercial', img: 'https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?w=360&h=240&fit=crop&auto=format&q=80' },
+            ].map((cat) => {
               const isSelected = selectedCategory === cat.name;
-              const label = cat.id === 'all' ? 'All' : cat.name;
               return (
                 <button
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedCategory(cat.name)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                  className={`snap-start relative shrink-0 w-[116px] sm:w-[136px] aspect-[16/10] rounded-2xl overflow-hidden cursor-pointer group transition-all active:scale-95 text-left ${
                     isSelected
-                      ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-700'
+                      ? 'ring-2 ring-teal-600 ring-offset-2 shadow-md'
+                      : 'border border-slate-200 hover:border-teal-400 shadow-2xs'
                   }`}
                 >
-                  {label}
+                  <img
+                    src={cat.img}
+                    alt={cat.label}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className={`absolute inset-0 ${isSelected ? 'bg-gradient-to-t from-teal-950/90 via-teal-900/35 to-transparent' : 'bg-gradient-to-t from-slate-950/85 via-slate-900/25 to-transparent'}`} />
+                  <span className="absolute bottom-2 left-2.5 right-2 text-[11px] sm:text-xs font-bold text-white leading-tight truncate drop-shadow-xs">
+                    {cat.label}
+                  </span>
                 </button>
               );
             })}
@@ -533,7 +580,7 @@ function HireVehicleContent() {
                           <span className="flex items-center gap-1">
                             ⭐ Aapki Listed Vehicle
                           </span>
-                          {isPendingDeletion ? (
+                          {isPendingDeletion && v.verified ? (
                             <span className="bg-rose-500 text-white text-[9px] px-2 py-0.5 rounded font-black flex items-center gap-1">
                               <Clock className="w-2.5 h-2.5" /> Deletion Pending Approval
                             </span>
@@ -603,7 +650,7 @@ function HireVehicleContent() {
                             </div>
                           </div>
 
-                          {isPendingDeletion && (
+                          {isPendingDeletion && v.verified && (
                             <div className="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-[11px] text-rose-800 space-y-0.5">
                               <p className="font-black flex items-center gap-1">
                                 <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
@@ -617,9 +664,9 @@ function HireVehicleContent() {
                         </div>
                       </div>
 
-                      {/* Action Footer: Delete / Remove Request */}
+                      {/* Action Footer: Direct Delete for Pending, or Removal Request for Approved */}
                       <div className="p-3 pt-0">
-                        {isPendingDeletion ? (
+                        {isPendingDeletion && v.verified ? (
                           <div className="w-full py-2 bg-slate-100 text-slate-500 rounded-xl text-center text-xs font-black flex items-center justify-center gap-1.5 border border-slate-200">
                             <Clock className="w-3.5 h-3.5 text-amber-600" />
                             <span>Removal Pending Admin Approval</span>
@@ -632,7 +679,11 @@ function HireVehicleContent() {
                             className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 active:scale-98 font-black text-xs py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                           >
                             <Trash2 className="w-3.5 h-3.5 text-rose-600" />
-                            <span>{requestingDeleteId === v.id ? 'Submitting Request...' : 'Remove / Delete Vehicle'}</span>
+                            <span>
+                              {requestingDeleteId === v.id
+                                ? (v.verified ? 'Submitting Request...' : 'Deleting...')
+                                : (v.verified ? 'Remove / Delete Vehicle' : 'Delete Pending Listing')}
+                            </span>
                           </button>
                         )}
                       </div>

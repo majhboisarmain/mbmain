@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import {
   Search, Briefcase, Luggage, Bookmark, MapPin, Building2, Phone, MessageSquare,
-  PlusCircle, CheckCircle2, ArrowRight, Sparkles, Trash2, Clock, AlertCircle, X,
-  ChevronLeft, ChevronRight
+  PlusCircle, CheckCircle2, ArrowRight, Sparkles, Trash2, Clock, AlertCircle, X
 } from 'lucide-react';
 
 interface Job {
@@ -68,7 +67,6 @@ export default function JobsBoard() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [showPostModal, setShowPostModal] = useState(false);
   const [savedJobIds, setSavedJobIds] = useState<number[]>([]);
-  const roleRailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -411,118 +409,6 @@ export default function JobsBoard() {
             </div>
           </div>
 
-        </div>
-      </div>
-
-      {/* ── EXPLORE JOB ROLES (MATCHES HOMEPAGE DARK GLASS CAPSULE BAND) ── */}
-      <div className="relative w-full overflow-hidden bg-[#0b1920] py-3.5 sm:py-5 rounded-b-[28px] sm:rounded-b-[36px] shadow-sm">
-        <img
-          src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&auto=format&fit=crop&q=60"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-25 scale-105 blur-[2px]"
-        />
-        <div className="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-[#0b1920]/95 via-[#102a32]/80 to-[#0b1920]/95" />
-        <div className="pointer-events-none select-none absolute -top-16 left-1/4 w-56 h-56 rounded-full bg-teal-500/20 blur-3xl" />
-        <div className="pointer-events-none select-none absolute -bottom-16 right-1/4 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
-              Explore Job Roles
-            </h2>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => roleRailRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
-                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Scroll roles left"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => roleRailRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
-                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Scroll roles right"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={roleRailRef}
-            className="flex items-stretch gap-2 sm:gap-3 overflow-x-auto pb-0.5 scrollbar-hide scroll-smooth snap-x snap-mandatory"
-          >
-            {[
-              { label: 'All Jobs', query: '', type: 'All', img: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'MIDC Jobs', query: 'MIDC', type: '', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Accounts', query: 'Account', type: '', img: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Sales', query: 'Sales', type: '', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Office', query: 'Office', type: '', img: 'https://images.unsplash.com/photo-1497215842964-222b430dc094?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Driver', query: 'Driver', type: '', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Hotel', query: 'Hotel', type: '', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Engineer', query: 'Engineer', type: '', img: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Helper', query: 'Helper', type: '', img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&h=300&fit=crop&auto=format&q=80' },
-              { label: 'Saved', query: '', type: 'Saved', img: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=300&h=300&fit=crop&auto=format&q=80' }
-            ].map((role) => {
-              const isActive = role.type === 'Saved'
-                ? typeFilter === 'Saved'
-                : role.type === 'All'
-                  ? typeFilter === 'All' && !query.trim()
-                  : query.trim().toLowerCase() === role.query.toLowerCase();
-              return (
-                <button
-                  key={role.label}
-                  type="button"
-                  onClick={() => {
-                    if (role.type === 'Saved') {
-                      setQuery('');
-                      setTypeFilter(typeFilter === 'Saved' ? 'All' : 'Saved');
-                    } else if (role.type === 'All') {
-                      setQuery('');
-                      setTypeFilter('All');
-                      fetch(`/api/jobs?type=All&query=&status=Open${userPhoneClean ? `&userPhone=${userPhoneClean}` : ''}`, { cache: 'no-store' })
-                        .then((r) => (r.ok ? r.json() : []))
-                        .then((data) => { if (Array.isArray(data)) setJobs(data); })
-                        .catch(() => {});
-                    } else {
-                      const nextQ = isActive ? '' : role.query;
-                      setQuery(nextQ);
-                      setTypeFilter('All');
-                      fetch(`/api/jobs?type=All&query=${encodeURIComponent(nextQ)}&status=Open${userPhoneClean ? `&userPhone=${userPhoneClean}` : ''}`, { cache: 'no-store' })
-                        .then((r) => (r.ok ? r.json() : []))
-                        .then((data) => { if (Array.isArray(data)) setJobs(data); })
-                        .catch(() => {});
-                    }
-                  }}
-                  className={`snap-start shrink-0 flex flex-col items-center gap-1.5 p-1 pb-2.5 sm:p-1.5 sm:pb-3 rounded-full backdrop-blur-md border shadow-md shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[70px] sm:w-[78px] ${
-                    isActive
-                      ? 'bg-teal-600/90 border-teal-300 ring-2 ring-teal-400/50'
-                      : 'bg-white/10 hover:bg-white/20 border-white/15 hover:border-white/35'
-                  }`}
-                >
-                  <div className="w-[54px] h-[54px] sm:w-[62px] sm:h-[62px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-sm overflow-hidden shrink-0">
-                    <div className="w-full h-full rounded-full overflow-hidden">
-                      <img
-                        src={role.img}
-                        alt={role.label}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                  </div>
-                  <span className="text-[10px] sm:text-[10.5px] font-semibold text-white whitespace-nowrap truncate max-w-full px-1">
-                    {role.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
 

@@ -356,14 +356,14 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
   if (!selectedResto) {
     return (
       <div className="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-3">
-        <Utensils className="w-10 h-10 text-orange-500 mx-auto" />
-        <h3 className="text-base font-black text-slate-900">No Restaurant Listed Yet</h3>
+        <Utensils className="w-10 h-10 text-teal-700 mx-auto" />
+        <h3 className="text-base font-bold text-slate-900">No Restaurant Listed Yet</h3>
         <p className="text-xs text-slate-500 max-w-md mx-auto">
           List your restaurant, cafe, or food joint on Majh Boisar to manage your digital menu, outlet details, and live customer orders &amp; sales.
         </p>
         <Link
           href="/food"
-          className="inline-flex items-center gap-1.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-black px-5 py-2.5 rounded-xl transition-all"
+          className="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all"
         >
           <Plus className="w-4 h-4" /> List Your Restaurant
         </Link>
@@ -374,17 +374,17 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
   return (
     <div className="space-y-5 animate-fade-in text-left">
       {/* Header Bar */}
-      <div className="bg-white rounded-3xl border border-orange-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <img
             src={selectedResto.image}
             alt={selectedResto.name}
-            className="w-14 h-14 rounded-2xl object-cover border border-orange-200 shrink-0"
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-slate-200 shrink-0"
           />
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-black text-slate-900">{selectedResto.name}</h2>
-              <span className="bg-orange-50 text-orange-800 border border-orange-200 text-[10px] font-black px-2 py-0.5 rounded-md">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">{selectedResto.name}</h2>
+              <span className="bg-teal-50 text-teal-800 border border-teal-200 text-[10.5px] font-semibold px-2 py-0.5 rounded-md">
                 {selectedResto.category}
               </span>
             </div>
@@ -418,19 +418,19 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
                 }
               }
             }}
-            className={`inline-flex items-center gap-1.5 text-xs font-black px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl border transition-all cursor-pointer ${
               soundEnabled
-                ? 'bg-amber-50 text-amber-900 border-amber-300'
+                ? 'bg-teal-50 text-teal-800 border-teal-200'
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
             title="Toggle order bell sound"
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-amber-600" /> : <VolumeX className="w-3.5 h-3.5" />}
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-teal-700" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span>Bell: {soundEnabled ? 'ON' : 'OFF'}</span>
           </button>
           <Link
             href={`/food?id=${selectedResto.id}`}
-            className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-black text-white text-xs font-black px-3.5 py-2 rounded-xl transition-all"
+            className="inline-flex items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all"
           >
             <ExternalLink className="w-3.5 h-3.5" /> View Live Menu
           </Link>
@@ -482,38 +482,38 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
       {/* 4 Sales & Order KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Total Orders</span>
-          <span className="text-xl font-black text-slate-900 mt-1 flex items-center gap-1.5">
-            <ShoppingBag className="w-4 h-4 text-orange-600" /> {totalOrdersCount}
-          </span>
-        </div>
-        <div className="bg-white border border-emerald-200 rounded-2xl p-3.5 shadow-2xs bg-emerald-50/30">
-          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 block">Total Sales</span>
-          <span className="text-xl font-black text-emerald-900 mt-1 flex items-center gap-1">
-            <IndianRupee className="w-4 h-4 text-emerald-600" /> {totalSalesAmount.toLocaleString('en-IN')}
-          </span>
-        </div>
-        <div className="bg-white border border-amber-200 rounded-2xl p-3.5 shadow-2xs bg-amber-50/30">
-          <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Active Orders</span>
-          <span className="text-xl font-black text-amber-900 mt-1 flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-amber-600" /> {activeOrdersCount}
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 block">Total Orders</span>
+          <span className="text-xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
+            <ShoppingBag className="w-4 h-4 text-teal-700" /> {totalOrdersCount}
           </span>
         </div>
         <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
-          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Completed / Avg</span>
-          <span className="text-base sm:text-lg font-black text-slate-900 mt-1 block">
-            {completedOrdersCount} <span className="text-xs font-bold text-slate-500">(₹{avgOrderValue}/order)</span>
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 block">Total Sales</span>
+          <span className="text-xl font-bold text-slate-900 mt-1 flex items-center gap-1">
+            <IndianRupee className="w-4 h-4 text-teal-700" /> {totalSalesAmount.toLocaleString('en-IN')}
+          </span>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 block">Active Orders</span>
+          <span className="text-xl font-bold text-slate-900 mt-1 flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-teal-700" /> {activeOrdersCount}
+          </span>
+        </div>
+        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs">
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 block">Completed / Avg</span>
+          <span className="text-base sm:text-lg font-bold text-slate-900 mt-1 block">
+            {completedOrdersCount} <span className="text-xs font-medium text-slate-500">(₹{avgOrderValue}/order)</span>
           </span>
         </div>
       </div>
 
       {/* Sub-Tabs */}
-      <div className="flex items-center gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit flex-wrap">
+      <div className="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 w-fit flex-wrap">
         <button
           type="button"
           onClick={() => setActiveTab('orders')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-            activeTab === 'orders' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'orders' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <ChefHat className="w-3.5 h-3.5" /> Orders &amp; Sales ({totalOrdersCount})
@@ -521,8 +521,8 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
         <button
           type="button"
           onClick={() => setActiveTab('menu')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-            activeTab === 'menu' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'menu' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <Utensils className="w-3.5 h-3.5" /> Menu &amp; Dishes ({selectedResto.popularDishes?.length || 0})
@@ -530,8 +530,8 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
         <button
           type="button"
           onClick={() => setActiveTab('details')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
-            activeTab === 'details' ? 'bg-orange-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeTab === 'details' ? 'bg-teal-700 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50'
           }`}
         >
           <Store className="w-3.5 h-3.5" /> Outlet Details
@@ -540,19 +540,19 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
 
       {/* TAB 1: ORDERS & SALES */}
       {activeTab === 'orders' && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="text-sm font-black text-slate-900">Incoming Orders &amp; Sales</h3>
+            <h3 className="text-sm font-bold text-slate-900">Incoming Orders &amp; Sales</h3>
             <div className="flex items-center gap-1.5 flex-wrap">
               {(['all', 'new', 'cooking', 'ready', 'completed'] as const).map((st) => (
                 <button
                   key={st}
                   type="button"
                   onClick={() => setOrderFilter(st)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase cursor-pointer border ${
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold uppercase cursor-pointer border transition-colors ${
                     orderFilter === st
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                      ? 'bg-teal-700 text-white border-teal-700'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   {st}
@@ -572,11 +572,11 @@ export default function RestaurantOwnerDashboard({ userPhone, isAdmin }: Restaur
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-black text-slate-900">{ord.id}</span>
-                      <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded bg-orange-100 text-orange-800">
+                      <span className="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
                         {ord.orderType === 'delivery' ? 'Delivery' : `Table ${ord.tableNumber || '1'}`}
                       </span>
                     </div>
-                    <span className="text-sm font-black text-emerald-700">₹{ord.totalAmount}</span>
+                    <span className="text-sm font-bold text-teal-700">₹{ord.totalAmount}</span>
                   </div>
 
                   <div className="text-xs text-slate-600">
