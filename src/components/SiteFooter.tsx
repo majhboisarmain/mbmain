@@ -13,7 +13,7 @@ export default function SiteFooter() {
   }
 
   return (
-    <footer className="bg-gradient-to-br from-[#0f766e] via-[#0d9488] to-[#115e59] text-white shrink-0 mt-6 sm:mt-8 border-t border-teal-500/30">
+    <footer className="bg-gradient-to-br from-[#0f766e] via-[#0d9488] to-[#115e59] text-white shrink-0 mt-0 border-t border-teal-500/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5">
         <div className="grid grid-cols-2 md:grid-cols-12 gap-5 pb-5 border-b border-white/15">
           {/* Brand */}

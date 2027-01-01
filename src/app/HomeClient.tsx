@@ -2552,7 +2552,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
       </div>
 
       {/* 4. Food & Cravings (Premium Dark Restaurant Glassmorphic Band) */}
-      <div className="relative w-full overflow-hidden bg-[#1a0f0a] py-6 sm:py-8">
+      <div className="relative w-full overflow-hidden bg-[#1a0f0a] py-6 sm:py-8 rounded-b-[42px] sm:rounded-b-[56px] shadow-sm">
         {/* Subtle Atmospheric Restaurant Photo Backdrop */}
         <img
           src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&auto=format&fit=crop&q=60"
@@ -2691,16 +2691,13 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
         <div className="space-y-7 sm:space-y-10">
           {/* Stores & Shopping Section */}
           <div className="py-1">
-            {/* Left-Aligned Section Header with Indigo Underline + Shop All Link */}
-            <div className="flex items-end justify-between gap-2 mb-3 sm:mb-3.5 px-1">
+            {/* Left-Aligned Section Header */}
+            <div className="flex items-center justify-between gap-2 mb-3 sm:mb-3.5 px-1">
               <div className="text-left">
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
                   Stores &amp; Shopping
                 </h3>
               </div>
-              <span className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-extrabold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
-                Coming Soon
-              </span>
             </div>
 
             {/* MajhBoisar Shopping (Coming Soon, Non-clickable) + Desktop Side-by-Side MajhBoisarAD Banner */}
@@ -2708,6 +2705,10 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
               <div
                 className="relative block w-full md:flex-[1.78] aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200/90 bg-white shadow-xs select-none"
               >
+                <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1.5 bg-slate-900/75 backdrop-blur-md text-white text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full shadow-md border border-white/15">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>Coming Soon</span>
+                </span>
                 <img
                   src="/majhboisar-shopping-banner.jpg"
                   alt="MajhBoisar Shopping - Coming Soon"
@@ -2981,7 +2982,7 @@ export default function HomeClient({ initialSpecialCategory }: { initialSpecialC
 
 
       {/* 8. Places Around Boisar */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 mb-3">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 mb-0 pb-2">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
             Places Around Boisar

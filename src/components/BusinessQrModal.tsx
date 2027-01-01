@@ -79,11 +79,16 @@ export default function BusinessQrButton({
   const handlePrint = () => {
     const win = window.open('', '', 'width=520,height=720');
     if (!win) return;
+    const esc = (str: string) =>
+      String(str).replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c)
+      );
+    const safeName = esc(businessName);
     const absPoster = `${window.location.origin}${POSTER_SRC}`;
     win.document.write(`
       <html>
         <head>
-          <title>${businessName} — Review QR Poster</title>
+          <title>${safeName} — Review QR Poster</title>
           <style>
             @page { margin: 0; }
             body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #fff; }

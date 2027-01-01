@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
@@ -8,7 +8,7 @@ import BackButton from '@/components/BackButton';
 import ServiceRegistrationWizard, { ServiceWizardFormValues } from '@/components/ServiceRegistrationWizard';
 import { 
   Wrench, MapPin, Phone, MessageSquare, Plus, CheckCircle, 
-  Star, Camera, Search, ArrowLeft, ChevronRight, Sparkles, 
+  Star, Camera, Search, ArrowLeft, ChevronLeft, ChevronRight, Sparkles, 
   Droplets, Zap, Hammer, Paintbrush, ShieldAlert, Truck, 
   LayoutGrid, Tv, ShieldCheck, Clock, ExternalLink, X,
   CheckCircle2, ArrowUpDown, Filter, Building2, UserCheck,
@@ -458,6 +458,7 @@ function ServicesPageContent() {
   const [selectedArea, setSelectedArea] = useState('All');
   const [showAddForm, setShowAddForm] = useState(false);
   const [showHelperModal, setShowHelperModal] = useState(false);
+  const serviceRailRef = useRef<HTMLDivElement>(null);
 
   // Domestic Helper Filter State
   const [helperFilter, setHelperFilter] = useState<string>('All Helpers');
@@ -1414,6 +1415,107 @@ function ServicesPageContent() {
                   }`}
                 >
                   {cat.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ── POPULAR HOME SERVICES (MATCHES HOMEPAGE DARK GLASS CAPSULE BAND) ── */}
+      <div className="relative w-full overflow-hidden bg-[#0b1f22] py-3.5 sm:py-5 rounded-b-[28px] sm:rounded-b-[36px] shadow-sm">
+        <img
+          src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1400&auto=format&fit=crop&q=60"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-25 scale-105 blur-[2px]"
+        />
+        <div className="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-[#0b1f22]/95 via-[#0f3034]/80 to-[#0b1f22]/95" />
+        <div className="pointer-events-none select-none absolute -top-16 left-1/4 w-56 h-56 rounded-full bg-teal-500/20 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 right-1/4 w-56 h-56 rounded-full bg-emerald-400/15 blur-3xl" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              Popular Home Services
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => serviceRailRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll services left"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => serviceRailRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll services right"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={serviceRailRef}
+            className="flex items-stretch gap-2 sm:gap-3 overflow-x-auto pb-0.5 scrollbar-hide scroll-smooth snap-x snap-mandatory"
+          >
+            {[
+              { name: 'All', label: 'All Services', img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'House Maid', label: 'House Maid', img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Electricians', label: 'Electrician', img: 'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Plumbers', label: 'Plumber', img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'RO Purifier', label: 'RO Purifier', img: 'https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'AC Service', label: 'AC Service', img: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Cook / Chef', label: 'Cook / Chef', img: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Car Driver', label: 'Car Driver', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Carpenters', label: 'Carpenter', img: 'https://images.unsplash.com/photo-1533090161767-e6ffed986c88?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Painters', label: 'Painter', img: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Deep Clean', label: 'Deep Clean', img: 'https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Pest Control', label: 'Pest Control', img: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Packers & Movers', label: 'Movers', img: 'https://images.unsplash.com/photo-1600518464441-9154a4dea21b?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'CCTV & Security', label: 'CCTV', img: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=300&h=300&fit=crop&auto=format&q=80' },
+              { name: 'Auto Mechanic', label: 'Mechanic', img: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=300&h=300&fit=crop&auto=format&q=80' }
+            ].map((item) => {
+              const isSelected = selectedCategory === item.name;
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => {
+                    const nextCat = item.name === 'All' ? 'All' : isSelected ? 'All' : item.name;
+                    setSelectedCategory(nextCat);
+                    if (['House Maid', 'Car Driver', 'Cook / Chef', 'Babysitter', 'Deep Clean', 'Elderly Care'].includes(nextCat)) {
+                      setHelperFilter(nextCat);
+                    } else {
+                      setHelperFilter('All Helpers');
+                    }
+                  }}
+                  className={`snap-start shrink-0 flex flex-col items-center gap-1.5 p-1 pb-2.5 sm:p-1.5 sm:pb-3 rounded-full backdrop-blur-md border shadow-md shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[70px] sm:w-[78px] ${
+                    isSelected
+                      ? 'bg-teal-600/90 border-teal-300 ring-2 ring-teal-400/50'
+                      : 'bg-white/10 hover:bg-white/20 border-white/15 hover:border-white/35'
+                  }`}
+                >
+                  <div className="w-[54px] h-[54px] sm:w-[62px] sm:h-[62px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-sm overflow-hidden shrink-0">
+                    <div className="w-full h-full rounded-full overflow-hidden">
+                      <img
+                        src={item.img}
+                        alt={item.label}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                  </div>
+                  <span className="text-[10px] sm:text-[10.5px] font-semibold text-white whitespace-nowrap truncate max-w-full px-1">
+                    {item.label}
+                  </span>
                 </button>
               );
             })}

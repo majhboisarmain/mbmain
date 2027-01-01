@@ -165,8 +165,8 @@ export default function TopBusinessesSection({ businesses, isAdmin = false }: To
   if (businesses.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4 sm:mt-6">
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3.5 text-left">
+    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8">
+      <div className="space-y-3.5 text-left">
         {/* Heading Row — Single Clean Line */}
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight truncate">
@@ -207,8 +207,8 @@ export default function TopBusinessesSection({ businesses, isAdmin = false }: To
                   onClick={() => setActiveTab(tab)}
                   className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                      ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-teal-300'
                   }`}
                 >
                   {tab}
@@ -228,7 +228,7 @@ export default function TopBusinessesSection({ businesses, isAdmin = false }: To
                 key={biz.id}
                 href={href}
                 prefetch={false}
-                className="bg-white rounded-xl border border-slate-200/90 overflow-hidden hover:border-slate-300 hover:shadow-sm transition-all flex flex-col group"
+                className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-0.5 hover:border-slate-300 transition-all flex flex-col group"
               >
                 <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
                   <img
@@ -253,12 +253,12 @@ export default function TopBusinessesSection({ businesses, isAdmin = false }: To
                     )}
                   </div>
 
-                  <h3 className="text-[12.5px] sm:text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
+                  <h3 className="text-[12.5px] sm:text-[13.5px] font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-teal-700 transition-colors">
                     {biz.name}
                   </h3>
 
                   <p className="mt-auto pt-0.5 text-[11px] text-slate-500 font-medium flex items-center gap-1 truncate">
-                    <MapPin className="w-3 h-3 text-orange-500 shrink-0" />
+                    <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
                     <span className="truncate">{getShortArea(biz.location, biz.locality)}</span>
                   </p>
                 </div>

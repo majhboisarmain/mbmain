@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { 
-  Search, Briefcase, Luggage, Bookmark, MapPin, Building2, Phone, MessageSquare, 
-  PlusCircle, CheckCircle2, ArrowRight, Sparkles, Trash2, Clock, AlertCircle
+import {
+  Search, Briefcase, Luggage, Bookmark, MapPin, Building2, Phone, MessageSquare,
+  PlusCircle, CheckCircle2, ArrowRight, Sparkles, Trash2, Clock, AlertCircle, X,
+  ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 interface Job {
@@ -67,6 +68,7 @@ export default function JobsBoard() {
   const [typeFilter, setTypeFilter] = useState('All');
   const [showPostModal, setShowPostModal] = useState(false);
   const [savedJobIds, setSavedJobIds] = useState<number[]>([]);
+  const roleRailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -91,7 +93,7 @@ export default function JobsBoard() {
       }
       try {
         localStorage.setItem('mb_saved_jobs', JSON.stringify(next));
-      } catch {}
+      } catch { }
       return next;
     });
   };
@@ -178,7 +180,7 @@ export default function JobsBoard() {
           setPendingDeletions(pIds);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   useEffect(() => {
@@ -351,7 +353,7 @@ export default function JobsBoard() {
       {/* Clean Professional Header (Aligned to max-w-7xl) */}
       <div className="bg-white border-b border-slate-200 py-3.5 px-3 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-3">
-          
+
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-[15px] sm:text-xl font-bold text-slate-900 tracking-tight truncate">
               <span className="sm:hidden">Jobs in Boisar</span>
@@ -394,11 +396,10 @@ export default function JobsBoard() {
                 <button
                   key={type}
                   onClick={() => setTypeFilter(type)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
-                    typeFilter === type
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${typeFilter === type
+                      ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
+                    }`}
                 >
                   {type === 'Saved' && <Bookmark className="w-3.5 h-3.5" />}
                   <span>{type}</span>
@@ -413,9 +414,121 @@ export default function JobsBoard() {
         </div>
       </div>
 
+      {/* ── EXPLORE JOB ROLES (MATCHES HOMEPAGE DARK GLASS CAPSULE BAND) ── */}
+      <div className="relative w-full overflow-hidden bg-[#0b1920] py-3.5 sm:py-5 rounded-b-[28px] sm:rounded-b-[36px] shadow-sm">
+        <img
+          src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&auto=format&fit=crop&q=60"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-25 scale-105 blur-[2px]"
+        />
+        <div className="pointer-events-none select-none absolute inset-0 bg-gradient-to-r from-[#0b1920]/95 via-[#102a32]/80 to-[#0b1920]/95" />
+        <div className="pointer-events-none select-none absolute -top-16 left-1/4 w-56 h-56 rounded-full bg-teal-500/20 blur-3xl" />
+        <div className="pointer-events-none select-none absolute -bottom-16 right-1/4 w-56 h-56 rounded-full bg-cyan-400/15 blur-3xl" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-white tracking-tight">
+              Explore Job Roles
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => roleRailRef.current?.scrollBy({ left: -240, behavior: 'smooth' })}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll roles left"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => roleRailRef.current?.scrollBy({ left: 240, behavior: 'smooth' })}
+                className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Scroll roles right"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div
+            ref={roleRailRef}
+            className="flex items-stretch gap-2 sm:gap-3 overflow-x-auto pb-0.5 scrollbar-hide scroll-smooth snap-x snap-mandatory"
+          >
+            {[
+              { label: 'All Jobs', query: '', type: 'All', img: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'MIDC Jobs', query: 'MIDC', type: '', img: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Accounts', query: 'Account', type: '', img: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Sales', query: 'Sales', type: '', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Office', query: 'Office', type: '', img: 'https://images.unsplash.com/photo-1497215842964-222b430dc094?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Driver', query: 'Driver', type: '', img: 'https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Hotel', query: 'Hotel', type: '', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Engineer', query: 'Engineer', type: '', img: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Helper', query: 'Helper', type: '', img: 'https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=300&h=300&fit=crop&auto=format&q=80' },
+              { label: 'Saved', query: '', type: 'Saved', img: 'https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=300&h=300&fit=crop&auto=format&q=80' }
+            ].map((role) => {
+              const isActive = role.type === 'Saved'
+                ? typeFilter === 'Saved'
+                : role.type === 'All'
+                  ? typeFilter === 'All' && !query.trim()
+                  : query.trim().toLowerCase() === role.query.toLowerCase();
+              return (
+                <button
+                  key={role.label}
+                  type="button"
+                  onClick={() => {
+                    if (role.type === 'Saved') {
+                      setQuery('');
+                      setTypeFilter(typeFilter === 'Saved' ? 'All' : 'Saved');
+                    } else if (role.type === 'All') {
+                      setQuery('');
+                      setTypeFilter('All');
+                      fetch(`/api/jobs?type=All&query=&status=Open${userPhoneClean ? `&userPhone=${userPhoneClean}` : ''}`, { cache: 'no-store' })
+                        .then((r) => (r.ok ? r.json() : []))
+                        .then((data) => { if (Array.isArray(data)) setJobs(data); })
+                        .catch(() => {});
+                    } else {
+                      const nextQ = isActive ? '' : role.query;
+                      setQuery(nextQ);
+                      setTypeFilter('All');
+                      fetch(`/api/jobs?type=All&query=${encodeURIComponent(nextQ)}&status=Open${userPhoneClean ? `&userPhone=${userPhoneClean}` : ''}`, { cache: 'no-store' })
+                        .then((r) => (r.ok ? r.json() : []))
+                        .then((data) => { if (Array.isArray(data)) setJobs(data); })
+                        .catch(() => {});
+                    }
+                  }}
+                  className={`snap-start shrink-0 flex flex-col items-center gap-1.5 p-1 pb-2.5 sm:p-1.5 sm:pb-3 rounded-full backdrop-blur-md border shadow-md shadow-black/20 cursor-pointer group active:scale-95 hover:-translate-y-0.5 transition-all duration-200 focus:outline-none w-[70px] sm:w-[78px] ${
+                    isActive
+                      ? 'bg-teal-600/90 border-teal-300 ring-2 ring-teal-400/50'
+                      : 'bg-white/10 hover:bg-white/20 border-white/15 hover:border-white/35'
+                  }`}
+                >
+                  <div className="w-[54px] h-[54px] sm:w-[62px] sm:h-[62px] rounded-full p-0.5 bg-white/30 border border-white/50 shadow-sm overflow-hidden shrink-0">
+                    <div className="w-full h-full rounded-full overflow-hidden">
+                      <img
+                        src={role.img}
+                        alt={role.label}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                  </div>
+                  <span className="text-[10px] sm:text-[10.5px] font-semibold text-white whitespace-nowrap truncate max-w-full px-1">
+                    {role.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Main Jobs Listing Section */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-4 space-y-3">
-        
+
         {/* Count Bar */}
         <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
           <span>{displayedJobs.length} {displayedJobs.length === 1 ? 'Job Vacancy' : 'Job Vacancies'}</span>
@@ -564,9 +677,8 @@ export default function JobsBoard() {
                       title={isSaved ? "Remove bookmark" : "Save job"}
                     >
                       <Bookmark
-                        className={`w-4 h-4 transition-transform active:scale-90 ${
-                          isSaved ? 'fill-slate-900 text-slate-900' : 'stroke-[2]'
-                        }`}
+                        className={`w-4 h-4 transition-transform active:scale-90 ${isSaved ? 'fill-slate-900 text-slate-900' : 'stroke-[2]'
+                          }`}
                       />
                     </button>
                   </div>
@@ -655,20 +767,21 @@ export default function JobsBoard() {
 
       {/* Post Job Modal */}
       {showPostModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl p-5 max-w-md w-full border border-slate-200 shadow-xl space-y-3 text-left animate-in fade-in">
-            
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 sm:p-4">
+          <div className="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full border border-slate-200 shadow-2xl space-y-4 text-left max-h-[90vh] overflow-y-auto">
+
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-black text-slate-900">Post a Job in Boisar</h3>
-                <p className="text-[10.5px] text-slate-500">Reach local job seekers in Boisar &amp; MIDC.</p>
+                <h3 className="text-base font-bold text-slate-900">Post a Job</h3>
+                <p className="text-xs text-slate-500 mt-0.5">Reach local candidates in Boisar &amp; MIDC</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowPostModal(false)}
-                className="text-slate-400 hover:text-slate-600 font-black p-1 text-sm cursor-pointer"
+                aria-label="Close"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer transition-colors"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -677,7 +790,7 @@ export default function JobsBoard() {
                 <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                
+
                 <div className="space-y-1">
                   <h4 className="text-base font-black text-slate-900">Job Sent for Admin Approval! ⏳</h4>
                   <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
@@ -721,64 +834,64 @@ export default function JobsBoard() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handlePostJobSubmit} className="space-y-2">
+              <form onSubmit={handlePostJobSubmit} className="space-y-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Company / Shop Name *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Company / Shop Name *</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Acme Pharma / Royal Hotel"
+                    placeholder="e.g. Royal Hotel / Acme Pharma"
                     value={postCompany}
                     onChange={(e) => setPostCompany(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                    className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Job Title *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Job Title *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Accounts Executive"
                       value={postTitle}
                       onChange={(e) => setPostTitle(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Salary *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Salary *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. ₹20,000 - ₹25,000"
                       value={postSalary}
                       onChange={(e) => setPostSalary(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Location in Boisar *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Location *</label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Tarapur MIDC / Ostwal"
+                      placeholder="e.g. Tarapur MIDC / Boisar West"
                       value={postLocation}
                       onChange={(e) => setPostLocation(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Job Type</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Job Type</label>
                     <select
                       value={postType}
                       onChange={(e) => setPostType(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                      className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none transition-all cursor-pointer"
                     >
                       <option value="Full Time">Full Time</option>
                       <option value="Part Time">Part Time</option>
@@ -787,40 +900,40 @@ export default function JobsBoard() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Contact / WhatsApp Mobile *</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">WhatsApp / Contact Number *</label>
                   <input
                     type="tel"
                     required
                     placeholder="10-digit mobile number"
                     value={postPhone}
                     onChange={(e) => setPostPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white font-mono"
+                    className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none font-mono transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Short Job Details</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Job Details <span className="text-slate-400 font-normal">(optional)</span></label>
                   <textarea
                     rows={2}
-                    placeholder="Skills, timings, etc."
+                    placeholder="Skills, shift timing, experience..."
                     value={postDesc}
                     onChange={(e) => setPostDesc(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white"
+                    className="w-full bg-white border border-slate-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none resize-none transition-all"
                   ></textarea>
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmittingJob}
-                  className="w-full bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-bold text-xs py-2.5 rounded-xl transition-all cursor-pointer shadow-sm flex items-center justify-center gap-2"
+                  className="w-full bg-teal-700 hover:bg-teal-800 disabled:bg-slate-400 text-white font-bold text-sm py-3 rounded-xl transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-2 active:scale-[0.99] mt-1"
                 >
                   {isSubmittingJob ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Submitting for Approval...</span>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Submitting...</span>
                     </>
                   ) : (
-                    <span>Submit Job for Admin Approval →</span>
+                    <span>Post Vacancy</span>
                   )}
                 </button>
               </form>
