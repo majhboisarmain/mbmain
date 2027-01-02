@@ -1005,12 +1005,12 @@ export default function Navbar() {
               onClick={() => {
                 setMobileMenuOpen(!mobileMenuOpen);
               }}
-              aria-label={isLoggedIn ? "Account Profile Menu" : "Open Navigation Menu"}
+              aria-label={mounted && isLoggedIn ? "Account Profile Menu" : "Open Navigation Menu"}
               className="w-8 h-8 rounded-full bg-white text-teal-800 hover:bg-teal-50 active:scale-95 border border-teal-700/30 flex items-center justify-center transition-all cursor-pointer touch-manipulation shrink-0"
             >
               {mobileMenuOpen ? (
                 <X className="w-4 h-4 text-teal-800 stroke-[2.2]" />
-              ) : isLoggedIn ? (
+              ) : mounted && isLoggedIn ? (
                 <span className="font-extrabold text-xs">
                   {userName ? userName.charAt(0).toUpperCase() : 'U'}
                 </span>
