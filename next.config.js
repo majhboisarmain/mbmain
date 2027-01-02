@@ -80,6 +80,15 @@ const nextConfig = {
         ],
       },
       {
+        source: '/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|jpg|jpeg|png|webp|avif|ico|gif|woff2|js|css|json|xml|txt)$).*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+        ],
+      },
+      {
         source: '/:all*(svg|jpg|jpeg|png|webp|avif|ico|gif|woff2)',
         headers: [
           {
