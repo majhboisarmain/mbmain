@@ -384,6 +384,7 @@ export default function Navbar() {
     '/services',
     '/home-services',
     '/jobs',
+    '/food',
   ];
   const isHiddenNavbarPage =
     isHotelDetailPage ||
