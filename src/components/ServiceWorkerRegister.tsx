@@ -6,19 +6,7 @@ export default function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // 1. Unregister any stale service workers so refreshes never serve old cached versions
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .getRegistrations()
-        .then((registrations) => {
-          registrations.forEach((registration) => {
-            registration.unregister().catch(() => {});
-          });
-        })
-        .catch(() => {});
-    }
-
-    // 2. Delete any leftover Cache Storage entries created by older service workers
+    // 1. Delete any leftover Cache Storage entries created by older service workers
     if ("caches" in window) {
       caches
         .keys()
@@ -28,6 +16,17 @@ export default function ServiceWorkerRegister() {
               caches.delete(key).catch(() => {});
             }
           });
+        })
+        .catch(() => {});
+    }
+
+    // 2. Register the network-first service worker (v7) so PWABuilder/TWA checks pass
+    // without ever serving stale HTML or causing reload loops.
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .then((registration) => {
+          registration.update().catch(() => {});
         })
         .catch(() => {});
     }
